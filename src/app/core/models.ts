@@ -1,4 +1,4 @@
-import { Day } from './days';
+import { Day, toDay, toTime } from './days';
 
 export type MedType = 'pill' | 'liquid' | 'topical';
 export type LiquidUnit = 'ml' | 'drops';
@@ -114,8 +114,20 @@ export interface Log {
   amount: number;
   /** Body parts, for topicals. */
   spots: string[];
+  /**
+   * When it was used, as HH:MM, or null when that isn't known. Missing in logs from before
+   * 0.2.0; read it with `timeOf`.
+   */
+  time?: string | null;
   /** When it was logged (ISO). */
   at: string;
+}
+
+/** The time of use. Older logs only know when they were logged, which counts on the same day. */
+export function timeOf(log: Log): string | null {
+  if (log.time !== undefined) return log.time;
+  const at = new Date(log.at);
+  return toDay(at) === log.day ? toTime(at) : null;
 }
 
 /** A dose has one log at most, so its id follows from what it is for. */

@@ -6,11 +6,12 @@ import { ThemeService } from './core/theme.service';
 import { ToastService } from './core/toast';
 import { UpdateService } from './core/update.service';
 import { SpotSheet } from './features/log/spot-sheet';
+import { TimeSheet } from './features/log/time-sheet';
 import { Icon, IconName } from './shared/icon';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Icon, SpotSheet],
+  imports: [RouterOutlet, RouterLink, Icon, SpotSheet, TimeSheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',

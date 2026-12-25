@@ -42,6 +42,9 @@
   background: var(--soft);
 }
 .dose {
+  position: relative;
+}
+.tap {
   width: 100%;
   min-height: 58px;
   display: flex;
@@ -54,6 +57,24 @@
 }
 .done app-med-icon {
   opacity: 0.38;
+}
+/* Lies over the row, just left of the checkmark. */
+.time {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  min-width: 56px;
+  height: 48px;
+  padding: 0 8px;
+  translate: 0 -50%;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font-size: 15px;
+  font-weight: 500;
+}
+.dose:has(.time) .what {
+  padding-right: 58px;
 }
 .what {
   flex: 1;

@@ -102,3 +102,8 @@ export function relativeDay(day: Day, today: Day): string {
   const n = daysBetween(day, today);
   return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : shortDay(day, today);
 }
+
+/** The time of a moment on the clock here, as HH:MM. */
+export function toTime(d: Date): string {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}

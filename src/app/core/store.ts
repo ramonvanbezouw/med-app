@@ -1,7 +1,8 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Day, toDay } from './days';
-import { Change, readAll, write } from './db';
-import { Log, Med, Pack, doseId } from './models';
+import { Day, toDay, toTime } from './days';
+import { BackupData } from './backup';
+import { Change, readAll, replaceAll, write } from './db';
+import { Log, Med, Pack, doseId, timeOf } from './models';
 import { Slot, SlotStatus, slotsOn } from './schedule';
 
 /** All data in memory, written through to the device. A few thousand rows a year at most. */
@@ -25,16 +26,16 @@ export class Store {
   /** Newest first. */
   readonly logs = computed(() =>
     [...this.logMap().values()].sort(
-      (a, b) => b.day.localeCompare(a.day) || b.at.localeCompare(a.at),
+      (a, b) =>
+        b.day.localeCompare(a.day) ||
+        (timeOf(b) ?? '').localeCompare(timeOf(a) ?? '') ||
+        b.at.localeCompare(a.at),
     ),
   );
 
   async load(): Promise<void> {
     try {
-      const { meds, packs, logs } = await readAll();
-      this.medMap.set(new Map(meds.map((m) => [m.id, m])));
-      this.packMap.set(new Map(packs.map((p) => [p.id, p])));
-      this.logMap.set(new Map(logs.map((l) => [l.id, l])));
+      this.show(await readAll());
       // Ask the browser not to clear the data when the phone runs low on space.
       void navigator.storage?.persist?.().catch(() => false);
     } catch {
@@ -43,6 +44,29 @@ export class Store {
     const tick = () => this.today.set(toDay(new Date()));
     document.addEventListener('visibilitychange', tick);
     setInterval(tick, 30_000);
+  }
+
+  private show({ meds, packs, logs }: BackupData): void {
+    this.medMap.set(new Map(meds.map((m) => [m.id, m])));
+    this.packMap.set(new Map(packs.map((p) => [p.id, p])));
+    this.logMap.set(new Map(logs.map((l) => [l.id, l])));
+  }
+
+  snapshot(): BackupData {
+    return { meds: this.meds(), packs: this.packs(), logs: this.logs() };
+  }
+
+  /** Replaces everything with the contents of a backup: all of it, or nothing on a failure. */
+  async restore({ meds, packs, logs }: BackupData): Promise<boolean> {
+    try {
+      await replaceAll({ meds, packs, logs });
+    } catch {
+      this.saveFailed.set(true);
+      return false;
+    }
+    this.saveFailed.set(false);
+    this.show({ meds, packs, logs });
+    return true;
   }
 
   med(id: string): Med | undefined {
@@ -67,7 +91,12 @@ export class Store {
   }
 
   /** Sets what happened to a planned dose. Open and missed both mean: nothing logged. */
-  mark(slot: Slot, status: SlotStatus, spots: string[] = []): Promise<boolean> {
+  mark(
+    slot: Slot,
+    status: SlotStatus,
+    spots: string[] = [],
+    time: string | null = this.nowFor(slot.day),
+  ): Promise<boolean> {
     const id = doseId(slot.med.id, slot.day, slot.moment);
     if (status === 'open' || status === 'missed')
       return this.commit([{ table: 'logs', delete: id }]);
@@ -79,11 +108,17 @@ export class Store {
       status,
       amount: slot.amount,
       spots,
+      time: status === 'taken' ? time : null,
       at: new Date().toISOString(),
     });
   }
 
-  async addExtra(med: Med, day: Day, spots: string[] = []): Promise<Log | null> {
+  async addExtra(
+    med: Med,
+    day: Day,
+    spots: string[] = [],
+    time: string | null = this.nowFor(day),
+  ): Promise<Log | null> {
     const log: Log = {
       id: crypto.randomUUID(),
       medId: med.id,
@@ -92,9 +127,16 @@ export class Store {
       status: 'taken',
       amount: med.extraAmount,
       spots,
+      time,
       at: new Date().toISOString(),
     };
     return (await this.putLog(log)) ? log : null;
+  }
+
+  /** The time to start from: now for today. For another day it isn't known. */
+  nowFor(day: Day): string | null {
+    const now = new Date();
+    return toDay(now) === day ? toTime(now) : null;
   }
 
   putLog(log: Log): Promise<boolean> {

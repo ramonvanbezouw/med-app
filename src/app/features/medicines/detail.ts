@@ -9,7 +9,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
-import { Log, MOMENT_LABEL, Pack } from '../../core/models';
+import { Logger } from '../../core/logger';
+import { Log, MOMENT_LABEL, Pack, timeOf } from '../../core/models';
 import { byUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import {
   amountText,
@@ -41,6 +42,8 @@ import { PackSheet, newPack, packPlace } from './pack-sheet';
 })
 export class DetailPage {
   protected readonly store = inject(Store);
+  protected readonly logger = inject(Logger);
+  protected readonly timeOf = timeOf;
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly confirm = viewChild.required(ConfirmDialog);

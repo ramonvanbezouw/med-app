@@ -51,15 +51,15 @@
                 @for (i of c.items; track i.id) {
                   @if (i.slot; as s) {
                     @if (c.day > store.today()) {
-                      <app-med-icon [look]="s.med.look" [size]="28" [label]="slotLabel(s)" />
+                      <app-med-icon [look]="s.med.look" [size]="34" [label]="slotLabel(s)" />
                     } @else {
                       <button
                         type="button"
                         [class]="s.status"
-                        [attr.aria-label]="slotLabel(s)"
                         (click)="open.set({ medId: s.med.id, day: s.day, moment: s.moment })"
                       >
-                        <app-med-icon [look]="s.med.look" [size]="28" />
+                        <span class="visually-hidden">{{ slotLabel(s) }}</span>
+                        <app-med-icon [look]="s.med.look" [size]="34" />
                       </button>
                     }
                   } @else {

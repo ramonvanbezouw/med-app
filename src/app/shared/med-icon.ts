@@ -163,7 +163,7 @@ export class MedIcon {
   protected readonly chars = computed(() => {
     const { shape, a, b, text } = this.look();
     const t = [...text];
-    if (!t.length || this.size() < 34) return [];
+    if (!t.length) return [];
     const whole = (
       x: number,
       y: number,

@@ -22,6 +22,9 @@
   @if (toast.current(); as t) {
     <div class="toast" role="status" [class.low]="fullscreen()">
       <span>{{ t.text }}</span>
+      @if (t.more; as m) {
+        <button type="button" (click)="toast.more()">{{ m.label }}</button>
+      }
       @if (t.undo) {
         <button type="button" (click)="toast.undo()">Undo</button>
       }
@@ -43,5 +46,8 @@
   }
   @if (logger.spotRequest(); as r) {
     <app-spot-sheet [request]="r" />
+  }
+  @if (logger.timeRequest(); as l) {
+    <app-time-sheet [log]="l" (closed)="logger.timeRequest.set(null)" />
   }
 }

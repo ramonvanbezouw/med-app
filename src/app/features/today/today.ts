@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { MOMENTS, MOMENT_LABEL, Med } from '../../core/models';
+import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
 import { Slot, amountText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
@@ -23,6 +23,7 @@ export class TodayPage {
   protected readonly logger = inject(Logger);
   protected readonly update = inject(UpdateService);
 
+  protected readonly timeOf = timeOf;
   protected readonly date = computed(() => longDay(this.store.today()));
   private readonly slots = computed(() =>
     this.store.meds().flatMap((m) => this.store.slots(m, this.store.today())),

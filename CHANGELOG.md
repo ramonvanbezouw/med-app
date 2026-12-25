@@ -9,6 +9,17 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- **Time of use:** every logged dose and extra use has a time. It is set to now, and you can change it on Today, in the week view and on the medicine's page. For ointments you can set it right where you pick the body parts. Doses you add for an earlier day start without a time.
+- **Backup:** Settings can save everything to a file, and restore it on this or another phone. Restoring replaces what is there, with an undo.
+
+### Fixed
+
+- The week view shows the letters on a medicine's icon, and its icons are larger.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

@@ -4,10 +4,11 @@ import { ThemeChoice, ThemeService } from '../../core/theme.service';
 import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
+import { BackupCard } from './backup-card';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, Icon, AppMark],
+  imports: [RouterLink, Icon, AppMark, BackupCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -47,9 +48,7 @@ import { Icon } from '../../shared/icon';
       </div>
 
       <h2 class="field-title">Your data</h2>
-      <p class="card">
-        Everything stays on this phone. Clearing your browser data also clears Doosje.
-      </p>
+      <app-backup-card />
 
       <div class="about">
         <app-mark />

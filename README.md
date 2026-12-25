@@ -6,7 +6,8 @@ Keeps track of medicines and supplements: what to take today, what was taken, an
 packages are at hand. Phone first, installable as a PWA, and fully offline.
 
 Everything stays on the device, in IndexedDB and unencrypted. There is no server, no account
-and no analytics. Clearing the browser's data also clears Doosje.
+and no analytics. Clearing the browser's data also clears Doosje,
+so Settings can save a backup file and restore it.
 
 ## Development
 
