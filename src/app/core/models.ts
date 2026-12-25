@@ -62,6 +62,11 @@ export interface Plan {
   steps: Step[];
   /** Taper only: carry on with the last step instead of stopping after it. */
   keepLast: boolean;
+  /**
+   * Doses are a suggestion: never missed, and not part of the day's progress. Missing in plans
+   * from before 0.2.0; read it with `isOptional`.
+   */
+  optional?: boolean;
 }
 
 export interface Med {

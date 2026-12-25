@@ -1,9 +1,9 @@
 import { Day } from '../../core/days';
 import { Look, MOMENTS, Med, MedType, Moment, Plan, Shape } from '../../core/models';
-import { latestPlan, samePlan, withPlan } from '../../core/schedule';
+import { isOptional, latestPlan, samePlan, withPlan } from '../../core/schedule';
 
 /** What the add and edit screens work on: a medicine with one plan, without its history. */
-export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> & Omit<Plan, 'from'>;
+export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> & Required<Omit<Plan, 'from'>>;
 
 export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   pill: [
@@ -45,13 +45,16 @@ export function newDraft(today: Day): Draft {
     weekdays: [0, 1, 2, 3, 4],
     steps: [],
     keepLast: false,
+    // Only counts with `extra`, so switching that on makes the schedule optional.
+    optional: true,
   };
 }
 
 export function draftOf(med: Med): Draft {
   const { plans: _, id: __, stopped: ___, ...rest } = med;
   const { from: ____, ...plan } = latestPlan(med);
-  return { ...rest, ...plan };
+  const required = med.extra && plan.kind !== 'needed' && !isOptional(med, latestPlan(med));
+  return { ...rest, ...plan, optional: !required };
 }
 
 /** Another type starts with its own shape, colors and usual extra uses. */
@@ -118,11 +121,14 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
     weekdays: d.kind === 'weekdays' ? [...d.weekdays].sort() : [],
     steps: d.kind === 'alternating' || d.kind === 'taper' ? d.steps : [],
     keepLast: d.kind === 'taper' && d.keepLast,
+    optional: !needed && d.extra && d.optional,
   };
+  // Written down per plan, so switching extra uses on or off leaves past days alone.
+  const earlier = existing?.plans.map((p) => ({ ...p, optional: isOptional(existing, p) })) ?? [];
   const plans =
-    existing && samePlan(latestPlan(existing), plan)
-      ? existing.plans
-      : withPlan(existing?.plans ?? [], plan, today);
+    earlier.length && samePlan(earlier[earlier.length - 1], plan)
+      ? earlier
+      : withPlan(earlier, plan, today);
   return {
     id,
     type,

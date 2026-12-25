@@ -30,7 +30,8 @@ import { spotsText } from './spot-sheet';
       @for (s of slots(); track s.moment) {
         <section>
           <h3>
-            {{ moments[s.moment] }}<span class="soft">, {{ amount(s) }}</span>
+            {{ moments[s.moment]
+            }}<span class="soft">, {{ amount(s) }}{{ s.optional ? ', optional' : '' }}</span>
           </h3>
           @if (s.log?.spots?.length) {
             <p class="soft note">{{ spots(s.log!.spots) }}</p>
@@ -61,7 +62,7 @@ import { spotsText } from './spot-sheet';
               [attr.aria-pressed]="!s.log"
               (click)="mark(s, 'missed')"
             >
-              {{ past() ? 'Missed' : 'Not yet' }}
+              {{ !past() ? 'Not yet' : s.optional ? 'Not used' : 'Missed' }}
             </button>
           </div>
           @if (s.status === 'taken' && s.log; as l) {

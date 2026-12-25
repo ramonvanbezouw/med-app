@@ -130,8 +130,11 @@
       }
     </div>
     <p class="hint soft">
-      Full dot: all taken. Half: partly. Red ring: missed. Outline: still to come. Tap a day to
-      correct it.
+      Full dot: all taken. Half: partly. Red ring: missed. Outline: still to come.
+      @if (anyOptional()) {
+        Small circle: optional.
+      }
+      Tap a day to correct it.
     </p>
   } @else {
     <div class="empty"><h2>Nothing in this week</h2></div>

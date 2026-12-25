@@ -35,6 +35,20 @@ it('makes an as-needed medicine loggable at any time, without planned moments', 
   expect(med.plans[0].doses).toEqual({});
 });
 
+it('makes the schedule optional from today when extra uses are switched on', () => {
+  // As stored before plans had the setting.
+  const med = toMed({ ...base, start: '2026-12-01' }, 'm', '2026-12-01');
+  const { optional: _, ...old } = med.plans[0];
+  const on = toMed({ ...draftOf(med), extra: true }, 'm', today, { ...med, plans: [old] });
+  expect(on.plans.map((p) => [p.from, p.optional])).toEqual([
+    ['2026-12-01', false],
+    [today, true],
+  ]);
+  const required = toMed({ ...draftOf(on), optional: false }, 'm', today, on);
+  expect(required.plans.at(-1)).toMatchObject({ from: today, optional: false });
+  expect(draftOf(required).optional).toBe(false);
+});
+
 it('gives topicals extra uses and no taper', () => {
   const d = withType(withKind(base, 'taper', today), 'topical');
   expect(d).toMatchObject({ extra: true, kind: 'daily' });

@@ -14,7 +14,7 @@ import { Log, MOMENT_LABEL, Pack, timeOf } from '../../core/models';
 import { byUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import {
   amountText,
-  describe,
+  describeUse,
   latestPlan,
   num,
   resumed,
@@ -52,9 +52,7 @@ export class DetailPage {
   protected readonly med = computed(() => this.store.med(this.id()));
   protected readonly plan = computed(() => {
     const m = this.med();
-    if (!m) return '';
-    const text = describe(m, this.store.today());
-    return m.extra && text !== 'As needed' && !m.stopped ? `${text}, plus extra` : text;
+    return m ? describeUse(m, this.store.today()) : '';
   });
 
   /** The staircase of a taper, until it's over. */

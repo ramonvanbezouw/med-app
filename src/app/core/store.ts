@@ -90,7 +90,7 @@ export class Store {
     return this.logs().filter((l) => l.medId === medId && l.day === day && !l.moment);
   }
 
-  /** Sets what happened to a planned dose. Open and missed both mean: nothing logged. */
+  /** Sets what happened to a planned dose. Every other status means: nothing logged. */
   mark(
     slot: Slot,
     status: SlotStatus,
@@ -98,7 +98,7 @@ export class Store {
     time: string | null = this.nowFor(slot.day),
   ): Promise<boolean> {
     const id = doseId(slot.med.id, slot.day, slot.moment);
-    if (status === 'open' || status === 'missed')
+    if (status !== 'taken' && status !== 'skipped')
       return this.commit([{ table: 'logs', delete: id }]);
     return this.putLog({
       id,

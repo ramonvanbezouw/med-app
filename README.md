@@ -32,7 +32,8 @@ through Fontsource. A strict Content Security Policy blocks any outside connecti
 
 - **A dose is planned, not stored.** `core/schedule.ts` works out the doses of a day from a
   medicine's plans. Only what the user logs is stored, so a dose counts as missed when its day
-  is over and nothing was logged.
+  is over and nothing was logged. Optional schedules are the exception: their doses are never
+  missed.
 - **Plans are kept.** Changing a schedule adds a plan from today on, so past days keep the
   schedule they had.
 - **Body parts are stored by name.** `shared/body-shape.ts` holds the drawing and the names.

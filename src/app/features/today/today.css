@@ -100,6 +100,9 @@
   border-radius: 50%;
   color: var(--soft);
 }
+.check.optional {
+  border-style: dashed;
+}
 .check.on {
   border-color: var(--acc);
   background: var(--acc);

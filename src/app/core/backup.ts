@@ -69,6 +69,8 @@ const plan = shape({
   weekdays: listOf(oneOf(0, 1, 2, 3, 4, 5, 6)),
   steps: listOf(shape({ amount, days: whole })),
   keepLast: bool,
+  // Plans from before 0.2.0 don't have it.
+  optional: (v) => v === undefined || bool(v),
 } satisfies Record<keyof Plan, Check>);
 
 const med = shape({

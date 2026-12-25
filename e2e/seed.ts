@@ -157,5 +157,5 @@ export async function openSeeded(page: Page): Promise<void> {
     { meds, packs, logs },
   );
   await page.reload();
-  await page.getByText('of 8 taken').waitFor();
+  await page.getByText('of 6 taken').waitFor();
 }

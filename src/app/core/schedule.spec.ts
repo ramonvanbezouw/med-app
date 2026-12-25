@@ -2,6 +2,7 @@ import { Log, Med, Plan, doseId } from './models';
 import {
   amountText,
   describe as text,
+  describeUse,
   planOn,
   resumed,
   samePlan,
@@ -109,6 +110,22 @@ describe('slotsOn', () => {
       'morning 1 taken',
       'bedtime 2 open',
     ]);
+  });
+});
+
+describe('optional schedules', () => {
+  it('never misses a dose when the medicine can be used at any time, unless it is required', () => {
+    expect(day(med({ extra: true }), '2026-12-24')).toEqual(['morning 1 optional']);
+    expect(day(med({ extra: true }), '2026-12-25')).toEqual(['morning 1 optional']);
+    expect(text(med({ extra: true }), '2026-12-25')).toBe('Morning, every day, optional');
+    const required = med({ extra: true, plans: [plan({ optional: false })] });
+    expect(day(required, '2026-12-24')).toEqual(['morning 1 missed']);
+    expect(describeUse(required, '2026-12-25')).toBe('Morning, every day, plus extra');
+  });
+
+  it('still shows what was logged', () => {
+    const logs = [log({ day: '2026-12-24' })];
+    expect(day(med({ extra: true }), '2026-12-24', undefined, logs)).toEqual(['morning 1 taken']);
   });
 });
 

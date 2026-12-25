@@ -24,18 +24,20 @@
       <a class="btn" routerLink="/medicines/new">Add a medicine</a>
       <a class="link-btn" routerLink="/settings">Restore a backup</a>
     </div>
-  } @else if (total()) {
-    <div class="progress">
-      <div class="numbers">
-        <span>{{ taken() }} of {{ total() }} taken</span>
-        <span class="soft">{{ left() ? left() + ' to go' : 'All done' }}</span>
+  } @else if (groups().length) {
+    @if (total()) {
+      <div class="progress">
+        <div class="numbers">
+          <span>{{ taken() }} of {{ total() }} taken</span>
+          <span class="soft">{{ left() ? left() + ' to go' : 'All done' }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          @for (b of blocks(); track $index) {
+            <i [class]="b"></i>
+          }
+        </div>
       </div>
-      <div class="bar" aria-hidden="true">
-        @for (b of blocks(); track $index) {
-          <i [class]="b"></i>
-        }
-      </div>
-    </div>
+    }
     @for (g of groups(); track g.moment) {
       <section>
         <h2 class="group-title">{{ g.label }}</h2>
@@ -53,7 +55,11 @@
                   <b>{{ s.med.name }}</b>
                   <span class="soft">{{ detail(s) }}</span>
                 </span>
-                <span class="check" [class.on]="s.status === 'taken'">
+                <span
+                  class="check"
+                  [class.on]="s.status === 'taken'"
+                  [class.optional]="s.status === 'optional'"
+                >
                   @if (s.status === 'taken') {
                     <app-icon name="check" [weight]="3" />
                   } @else if (s.status === 'skipped') {

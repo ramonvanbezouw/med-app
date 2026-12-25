@@ -348,6 +348,21 @@
             (change)="patch({ extra: $any($event.target).checked })"
           />
         </label>
+        @if (d.extra) {
+          <label class="between field toggle">
+            <span
+              >Schedule is optional<small class="soft"
+                >Never missed, and not counted in the day's progress</small
+              ></span
+            >
+            <input
+              type="checkbox"
+              role="switch"
+              [checked]="d.optional"
+              (change)="patch({ optional: $any($event.target).checked })"
+            />
+          </label>
+        }
       }
       @if ((d.extra || d.kind === 'needed') && d.type !== 'topical') {
         <div class="between field">
