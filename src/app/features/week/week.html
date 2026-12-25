@@ -1,0 +1,145 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1 tabindex="-1">{{ title() }}</h1>
+      <p aria-live="polite">{{ range() }}</p>
+    </div>
+    <div class="arrows">
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="Previous week"
+        (click)="offset.set(offset() - 1)"
+      >
+        <app-icon name="back" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="Next week"
+        (click)="offset.set(offset() + 1)"
+      >
+        <app-icon name="next" />
+      </button>
+    </div>
+  </header>
+
+  <div class="switch" role="group" aria-label="View">
+    <button type="button" [attr.aria-pressed]="view() === 'box'" (click)="view.set('box')">
+      Box
+    </button>
+    <button type="button" [attr.aria-pressed]="view() === 'meds'" (click)="view.set('meds')">
+      By medicine
+    </button>
+  </div>
+
+  @if (view() === 'box') {
+    @if (box().length) {
+      <div class="box">
+        <div class="seven" aria-hidden="true">
+          @for (d of head(); track d.day) {
+            <div class="day" [class.today]="d.day === store.today()">
+              {{ d.letter }}<b>{{ d.date }}</b>
+            </div>
+          }
+        </div>
+        @for (r of box(); track r.moment) {
+          <h2>{{ r.label }}</h2>
+          <div class="seven">
+            @for (c of r.cells; track c.day) {
+              <div class="cell">
+                @for (i of c.items; track i.id) {
+                  @if (i.slot; as s) {
+                    @if (c.day > store.today()) {
+                      <app-med-icon [look]="s.med.look" [size]="28" [label]="slotLabel(s)" />
+                    } @else {
+                      <button
+                        type="button"
+                        [class]="s.status"
+                        [attr.aria-label]="slotLabel(s)"
+                        (click)="open.set({ medId: s.med.id, day: s.day, moment: s.moment })"
+                      >
+                        <app-med-icon [look]="s.med.look" [size]="28" />
+                      </button>
+                    }
+                  } @else {
+                    <span class="gap"></span>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <div class="legend">
+        <span><i class="sample taken"></i>Taken</span>
+        <span><i class="sample missed"></i>Missed</span>
+        @if (anySkipped()) {
+          <span><i class="sample skipped"></i>Skipped</span>
+        }
+        <span><i class="sample"></i>Still in the box</span>
+      </div>
+      <p class="hint soft">Tap a medicine to correct it.</p>
+    } @else {
+      <div class="empty"><h2>Nothing planned in this week</h2></div>
+    }
+  } @else if (rows().length) {
+    <div class="list">
+      <div class="eight" aria-hidden="true">
+        <span></span>
+        @for (d of head(); track d.day) {
+          <div class="day" [class.today]="d.day === store.today()">
+            {{ d.letter }}<b>{{ d.date }}</b>
+          </div>
+        }
+      </div>
+      @for (r of rows(); track r.med.id) {
+        <section class="row" [style.--c]="r.color" [style.--on]="r.on">
+          <h2>
+            {{ r.med.name }} <span class="soft">{{ r.note }}</span>
+          </h2>
+          <div class="eight">
+            <app-med-icon [look]="r.med.look" [size]="38" />
+            @for (c of r.cells; track c.day) {
+              <button
+                type="button"
+                class="spot"
+                [disabled]="!c.tappable"
+                [attr.aria-label]="c.label"
+                (click)="open.set({ medId: r.med.id, day: c.day, moment: null })"
+              >
+                @if (!r.planned) {
+                  <span class="uses" [class.zero]="!c.uses">{{
+                    c.day > store.today() ? '' : c.uses
+                  }}</span>
+                } @else {
+                  <span
+                    [class]="'dot ' + c.dot"
+                    [style.width.px]="c.dot === 'none' ? null : c.size"
+                    [style.height.px]="c.dot === 'none' ? null : c.size"
+                    >{{ c.text }}</span
+                  >
+                  @if (c.uses) {
+                    <span class="plus">+{{ c.uses }}</span>
+                  }
+                }
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+    <p class="hint soft">
+      Full dot: all taken. Half: partly. Red ring: missed. Outline: still to come. Tap a day to
+      correct it.
+    </p>
+  } @else {
+    <div class="empty"><h2>Nothing in this week</h2></div>
+  }
+</div>
+
+@if (open(); as o) {
+  @if (openMed(); as m) {
+    <app-day-sheet [med]="m" [day]="o.day" [moment]="o.moment" (closed)="open.set(null)" />
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "/med-app/",
+  "name": "Doosje",
+  "short_name": "Doosje",
+  "description": "Keep track of your medicines and supplements, on your own phone.",
+  "lang": "en",
+  "display": "standalone",
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "scope": "./",
+  "start_url": "./",
+  "background_color": "#2F54C8",
+  "theme_color": "#2F54C8",
+  "icons": [
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "icons/maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

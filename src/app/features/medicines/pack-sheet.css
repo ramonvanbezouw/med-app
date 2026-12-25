@@ -1,0 +1,85 @@
+.use-by {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--acc-soft);
+}
+.use-by b,
+.use-by span {
+  display: block;
+}
+.use-by b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.use-by span {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.use-by.urgent {
+  background: var(--bad-soft);
+}
+.use-by.urgent b {
+  color: var(--bad);
+}
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.levels button {
+  min-height: 60px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--acc-soft);
+  font-weight: 500;
+}
+.levels [aria-pressed='true'] {
+  border-color: var(--acc);
+}
+dl {
+  margin-bottom: 14px;
+}
+.pair + .pair {
+  border-top: 1px solid var(--line);
+}
+.gone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 20px;
+  border-radius: 26px;
+  background: var(--acc-soft);
+  font-weight: 500;
+}
+.field {
+  margin-bottom: 20px;
+}
+.below {
+  margin-top: 10px;
+}
+.error {
+  margin: 0 0 12px;
+}
+.date-row {
+  display: grid;
+  grid-template-columns: 5fr 8fr 6fr;
+  gap: 8px;
+}
+.date-row .input {
+  padding: 0 8px;
+}
+.tip {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.within {
+  display: flex;
+  gap: 8px;
+}
+.delete {
+  display: flex;
+  margin: 6px auto 0;
+}

@@ -1,0 +1,143 @@
+<div class="page">
+  <header class="top">
+    <a class="icon-btn" routerLink="/medicines" aria-label="Back to medicines">
+      <app-icon name="back" />
+    </a>
+    <span class="grow"></span>
+    @if (med()) {
+      <a class="link-btn" [routerLink]="['/medicines', id(), 'edit']">Edit</a>
+    }
+  </header>
+
+  @if (med(); as m) {
+    <div class="title">
+      <app-med-icon [look]="m.look" [size]="84" />
+      <div>
+        <h1 tabindex="-1">{{ m.name }}</h1>
+        @if (m.strength) {
+          <p class="soft">{{ m.strength }}</p>
+        }
+        <p class="soft">{{ plan() }}</p>
+      </div>
+    </div>
+
+    @if (taper(); as t) {
+      <section class="card">
+        <div class="between">
+          <h2>Tapering off</h2>
+          <span class="soft">{{ t.count }}</span>
+        </div>
+        <app-stairs [steps]="t.steps" [day]="t.day" />
+        <div class="between small soft">
+          <span>{{ t.start }}</span>
+          <span>{{ t.end }}</span>
+        </div>
+        <p class="says">{{ t.text }}</p>
+      </section>
+    }
+
+    @if (m.type === 'topical') {
+      <section class="card">
+        <h2>Where, last 7 days</h2>
+        @if (where().size) {
+          <app-body-figure class="figure" [counts]="where()" [scale]="0.86" />
+        } @else {
+          <p class="soft says">Not used in the last 7 days.</p>
+        }
+      </section>
+    }
+
+    @if (pattern() || m.notes) {
+      <dl class="card info">
+        @if (pattern()) {
+          <div class="pair">
+            <dt>Repeats</dt>
+            <dd>{{ pattern() }}</dd>
+          </div>
+        }
+        @if (m.notes) {
+          <div class="pair" [class.line]="pattern()">
+            <dt>Notes</dt>
+            <dd>{{ m.notes }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <section class="card packs">
+      <h2>Packages</h2>
+      @for (p of packs(); track p.id; let first = $first) {
+        <button
+          type="button"
+          class="pack"
+          [class.line]="!first"
+          (click)="open.set({ pack: p, isNew: false })"
+        >
+          <span>
+            <b>{{ p.place || 'No place' }}</b>
+            <span class="soft">{{ p.brand }}</span>
+          </span>
+          <span class="right">
+            <span [class.error]="urgent(p)">{{ expiry(p) }}</span>
+            <app-level [level]="p.level" />
+          </span>
+        </button>
+      }
+      <button type="button" class="link-btn" [class.line]="packs().length" (click)="add()">
+        <app-icon name="plus" [size]="20" [weight]="2.2" />Add a package
+      </button>
+    </section>
+
+    <h2 class="group-title">Latest</h2>
+    @if (latest().length) {
+      <div class="rows">
+        @for (l of latest(); track l.id) {
+          <div class="log">
+            <span>
+              <b>{{ what(l) }}</b>
+              <span class="soft">{{ when(l) }}</span>
+            </span>
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Remove ' + what(l) + ', ' + when(l)"
+              (click)="removeLog(l)"
+            >
+              <app-icon name="close" [size]="18" />
+            </button>
+          </div>
+        }
+      </div>
+      @if (logs().length > shown()) {
+        <button type="button" class="link-btn" (click)="shown.set(shown() + 20)">Show more</button>
+      }
+    } @else {
+      <p class="soft none">Nothing logged yet.</p>
+    }
+
+    <div class="end">
+      <button type="button" class="btn soft wide" (click)="toggleStopped()">
+        {{ m.stopped ? 'Start using it again' : 'Stop using it' }}
+      </button>
+      <button type="button" class="link-btn danger" (click)="remove()">Delete medicine</button>
+    </div>
+
+    @if (open(); as o) {
+      <app-pack-sheet
+        [med]="m"
+        [pack]="o.pack"
+        [isNew]="o.isNew"
+        (saved)="savePack($event)"
+        (changed)="store.savePack($event)"
+        (removed)="removePack($event)"
+        (closed)="open.set(null)"
+      />
+    }
+  } @else {
+    <div class="empty">
+      <h1 tabindex="-1">This medicine is gone</h1>
+      <a class="btn" routerLink="/medicines">All medicines</a>
+    </div>
+  }
+  <app-confirm-dialog />
+</div>

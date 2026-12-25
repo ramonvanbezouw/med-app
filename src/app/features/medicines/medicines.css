@@ -1,0 +1,76 @@
+.switch {
+  margin: 0 -6px 14px;
+}
+.med,
+.pack {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.pack {
+  min-height: 60px;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+}
+.what > span,
+.what b {
+  display: block;
+}
+.what > span {
+  color: var(--soft);
+  font-size: 14px;
+}
+.what b {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.what .name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.warn {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 500;
+}
+.right {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.right.soft {
+  font-size: 14px;
+}
+.date {
+  font-size: 15px;
+  font-weight: 500;
+}
+.urgent {
+  color: var(--bad);
+}
+.dim {
+  opacity: 0.45;
+}
+.choose {
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}

@@ -1,0 +1,90 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1 tabindex="-1">Today</h1>
+      <p>{{ date() }}</p>
+    </div>
+    <a class="icon-btn settings" routerLink="/settings" aria-label="Settings">
+      <app-icon name="gear" />
+    </a>
+  </header>
+
+  @if (update.available()) {
+    <div class="update" role="status">
+      <span>A new version is ready</span>
+      <button type="button" class="btn small" (click)="update.apply()">Update</button>
+    </div>
+  }
+
+  @if (!store.meds().length) {
+    <div class="empty">
+      <app-mark [size]="88" />
+      <h2>Your box is still empty</h2>
+      <p>Add your first medicine or supplement, and today's doses show up here.</p>
+      <a class="btn" routerLink="/medicines/new">Add a medicine</a>
+    </div>
+  } @else if (total()) {
+    <div class="progress">
+      <div class="numbers">
+        <span>{{ taken() }} of {{ total() }} taken</span>
+        <span class="soft">{{ left() ? left() + ' to go' : 'All done' }}</span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        @for (b of blocks(); track $index) {
+          <i [class]="b"></i>
+        }
+      </div>
+    </div>
+    @for (g of groups(); track g.moment) {
+      <section>
+        <h2 class="group-title">{{ g.label }}</h2>
+        <div class="rows">
+          @for (s of g.slots; track s.med.id) {
+            <button
+              type="button"
+              class="dose"
+              [class.done]="s.log"
+              [attr.aria-pressed]="s.status === 'taken'"
+              (click)="toggle(s)"
+            >
+              <app-med-icon [look]="s.med.look" />
+              <span class="what">
+                <b>{{ s.med.name }}</b>
+                <span class="soft">{{ detail(s) }}</span>
+              </span>
+              <span class="check" [class.on]="s.status === 'taken'">
+                @if (s.status === 'taken') {
+                  <app-icon name="check" [weight]="3" />
+                } @else if (s.status === 'skipped') {
+                  <app-icon name="minus" [size]="18" [weight]="2.4" />
+                }
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="empty">
+      <h2>Nothing planned today</h2>
+    </div>
+  }
+</div>
+
+@if (quick().length) {
+  <section class="quick" aria-label="Use whenever you like">
+    <div class="grid">
+      @for (q of quick(); track q.med.id) {
+        <button type="button" (click)="log(q.med)">
+          <span class="visually-hidden">Log </span>
+          <app-med-icon [look]="q.med.look" [size]="36" />
+          <span class="what">
+            <b>{{ q.med.name }}</b>
+            <span class="soft">{{ q.uses }}× today</span>
+          </span>
+          <app-icon name="plus" [size]="20" [weight]="2.2" />
+        </button>
+      }
+    </div>
+  </section>
+}

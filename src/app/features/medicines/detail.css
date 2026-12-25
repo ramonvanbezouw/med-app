@@ -1,0 +1,103 @@
+.grow {
+  flex: 1;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.title > div {
+  min-width: 0;
+}
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+}
+.between {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+.between h2 {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.small {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.says {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.figure {
+  display: block;
+  margin-top: 14px;
+}
+.info {
+  padding-block: 2px;
+}
+.packs {
+  padding-bottom: 2px;
+}
+.packs h2 {
+  margin-bottom: 4px;
+}
+.packs .link-btn {
+  width: 100%;
+}
+.pack {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+b,
+.pack .soft,
+.log .soft {
+  display: block;
+}
+b {
+  font-weight: 500;
+}
+.pack .soft,
+.log .soft {
+  font-size: 14px;
+}
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 15px;
+}
+.log {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding-left: 4px;
+}
+.log .icon-btn {
+  margin-right: -8px;
+  color: var(--soft);
+}
+.none {
+  margin-bottom: 14px;
+}
+.end {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 18px;
+}

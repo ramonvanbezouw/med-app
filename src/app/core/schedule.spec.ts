@@ -1,0 +1,158 @@
+import { Log, Med, Plan, doseId } from './models';
+import {
+  amountText,
+  describe as text,
+  planOn,
+  resumed,
+  samePlan,
+  slotsOn,
+  stepIndex,
+  withPlan,
+} from './schedule';
+
+const plan = (p: Partial<Plan>): Plan => ({
+  from: '2026-12-01',
+  start: '2026-12-01',
+  kind: 'daily',
+  doses: { morning: 1 },
+  weekdays: [],
+  steps: [],
+  keepLast: false,
+  ...p,
+});
+const med = (m: Partial<Med>): Med => ({
+  id: 'm',
+  type: 'pill',
+  name: 'Test',
+  strength: '',
+  notes: '',
+  unit: 'ml',
+  look: { shape: 'round', a: '#FFFFFF', b: '#4C8FE0', text: '' },
+  plans: [plan({})],
+  extra: false,
+  extraAmount: 1,
+  stopped: null,
+  ...m,
+});
+const log = (l: Partial<Log>): Log => ({
+  id: doseId('m', l.day!, l.moment ?? 'morning'),
+  medId: 'm',
+  day: '',
+  moment: 'morning',
+  status: 'taken',
+  amount: 1,
+  spots: [],
+  at: '',
+  ...l,
+});
+const day = (m: Med, d: string, today = '2026-12-25', logs: Log[] = []) =>
+  slotsOn(m, d, today, new Map(logs.map((l) => [l.id, l]))).map(
+    (s) => `${s.moment} ${s.amount} ${s.status}`,
+  );
+
+describe('slotsOn', () => {
+  it('is open today, missed once the day is over, and empty before the medicine was added', () => {
+    expect(day(med({}), '2026-12-25')).toEqual(['morning 1 open']);
+    expect(day(med({}), '2026-12-24')).toEqual(['morning 1 missed']);
+    expect(day(med({}), '2026-11-30')).toEqual([]);
+  });
+
+  it('shows what was logged', () => {
+    const logs = [log({ day: '2026-12-24', status: 'skipped' })];
+    expect(day(med({}), '2026-12-24', undefined, logs)).toEqual(['morning 1 skipped']);
+  });
+
+  it('plans certain days only (25 December 2026 is a Friday)', () => {
+    const m = med({
+      plans: [plan({ kind: 'weekdays', weekdays: [4], doses: { morning: 1, bedtime: 2 } })],
+    });
+    expect(day(m, '2026-12-25')).toEqual(['morning 1 open', 'bedtime 2 open']);
+    expect(day(m, '2026-12-26')).toEqual([]);
+  });
+
+  it('repeats an alternating pattern, with an amount of zero as a pause', () => {
+    const m = med({
+      plans: [
+        plan({
+          kind: 'alternating',
+          steps: [
+            { amount: 1, days: 1 },
+            { amount: 0, days: 1 },
+          ],
+        }),
+      ],
+    });
+    expect(day(m, '2026-12-25')).toHaveLength(1);
+    expect(day(m, '2026-12-26')).toHaveLength(0);
+    expect(day(m, '2026-12-27')).toHaveLength(1);
+  });
+
+  it('steps down a taper and stops after it, or keeps the last dose', () => {
+    const steps = [3, 2, 1].map((amount) => ({ amount, days: 3 }));
+    const taper = plan({ kind: 'taper', steps, start: '2026-12-20', from: '2026-12-20' });
+    const m = med({ plans: [taper] });
+    expect(day(m, '2026-12-22')).toEqual(['morning 3 missed']);
+    expect(day(m, '2026-12-23')).toEqual(['morning 2 missed']);
+    expect(day(m, '2026-12-28')).toEqual(['morning 1 open']);
+    expect(day(m, '2026-12-29')).toEqual([]);
+    expect(stepIndex({ ...taper, keepLast: true }, '2027-06-01')).toBe(2);
+    expect(text(m, '2026-12-25')).toBe('Morning, tapering, day 6 of 9');
+  });
+
+  it('keeps past days and logged doses when the schedule changes', () => {
+    const before = med({});
+    const plans = withPlan(before.plans, plan({ doses: { bedtime: 2 } }), '2026-12-25');
+    const m = med({ plans });
+    expect(day(m, '2026-12-24')).toEqual(['morning 1 missed']);
+    expect(day(m, '2026-12-25')).toEqual(['bedtime 2 open']);
+    expect(day(m, '2026-12-25', undefined, [log({ day: '2026-12-25' })])).toEqual([
+      'morning 1 taken',
+      'bedtime 2 open',
+    ]);
+  });
+});
+
+describe('withPlan', () => {
+  it('lets the current plan run until a later start, and replaces one that had not started', () => {
+    const today = '2026-12-25';
+    const once = withPlan([plan({})], plan({ start: '2027-01-10' }), today);
+    expect(once.map((p) => p.from)).toEqual(['2026-12-01', '2027-01-10']);
+    const twice = withPlan(once, plan({ start: '2027-01-15' }), today);
+    expect(twice.map((p) => p.from)).toEqual(['2026-12-01', '2027-01-15']);
+    expect(planOn(med({ plans: twice }), '2027-01-12')?.from).toBe('2026-12-01');
+  });
+
+  it('does not mark days before today when a schedule started earlier', () => {
+    const plans = withPlan([], plan({ start: '2026-12-20' }), '2026-12-25');
+    expect(day(med({ plans }), '2026-12-24')).toEqual([]);
+  });
+
+  it('sees plans with the same doses as equal, whatever the order they were picked in', () => {
+    expect(
+      samePlan(
+        plan({ doses: { morning: 1, dinner: 2 } }),
+        plan({ doses: { dinner: 2, morning: 1 } }),
+      ),
+    ).toBe(true);
+    expect(samePlan(plan({}), plan({ doses: { morning: 2 } }))).toBe(false);
+  });
+});
+
+describe('stopping', () => {
+  it('plans nothing from that day, and no missed doses for the break after starting again', () => {
+    const m = med({ stopped: '2026-12-20' });
+    expect(day(m, '2026-12-19')).toEqual(['morning 1 missed']);
+    expect(day(m, '2026-12-20')).toEqual([]);
+    const again = resumed(m, '2026-12-25');
+    expect(day(again, '2026-12-19')).toEqual(['morning 1 missed']);
+    expect(day(again, '2026-12-22')).toEqual([]);
+    expect(day(again, '2026-12-25')).toEqual(['morning 1 open']);
+  });
+});
+
+it('writes amounts in the unit of the medicine', () => {
+  expect(amountText(med({}), 0.5)).toBe('0.5 tablet');
+  expect(amountText(med({ look: { ...med({}).look, shape: 'capsule' } }), 2)).toBe('2 capsules');
+  expect(amountText(med({ type: 'liquid', unit: 'drops' }), 20)).toBe('20 drops');
+  expect(amountText(med({ type: 'topical' }), 1)).toBe('Routine');
+});

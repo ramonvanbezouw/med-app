@@ -1,0 +1,48 @@
+import {
+  draftOf,
+  newDraft,
+  scheduleProblem,
+  toMed,
+  toggleMoment,
+  withKind,
+  withType,
+} from './draft';
+
+const today = '2026-12-25';
+const base = { ...newDraft(today), name: ' Vitamin D3 ' };
+
+it('keeps the plan as it was when only the name changes', () => {
+  const med = toMed(base, 'm', '2026-12-01');
+  const edited = toMed({ ...draftOf(med), name: 'D3' }, 'm', today, med);
+  expect(med.name).toBe('Vitamin D3');
+  expect(edited.plans).toEqual(med.plans);
+});
+
+it('adds a plan from today when the schedule changes', () => {
+  const med = toMed({ ...base, start: '2026-12-01' }, 'm', '2026-12-01');
+  const edited = toMed(toggleMoment(draftOf(med), 'dinner'), 'm', today, med);
+  expect(edited.plans.map((p) => p.from)).toEqual(['2026-12-01', today]);
+});
+
+it('starts a new taper today, not when the old schedule started', () => {
+  const med = toMed({ ...base, start: '2026-06-01' }, 'm', '2026-06-01');
+  expect(withKind(draftOf(med), 'taper', today).start).toBe(today);
+});
+
+it('makes an as-needed medicine loggable at any time, without planned moments', () => {
+  const med = toMed(withKind(base, 'needed', today), 'm', today);
+  expect(med.extra).toBe(true);
+  expect(med.plans[0].doses).toEqual({});
+});
+
+it('gives topicals extra uses and no taper', () => {
+  const d = withType(withKind(base, 'taper', today), 'topical');
+  expect(d).toMatchObject({ extra: true, kind: 'daily' });
+});
+
+it('names what is missing', () => {
+  expect(scheduleProblem(base)).toBe('');
+  expect(scheduleProblem({ ...base, doses: {} })).toContain('moment');
+  expect(scheduleProblem({ ...base, doses: { morning: 0 } })).toContain('above zero');
+  expect(scheduleProblem({ ...base, kind: 'weekdays', weekdays: [] })).toContain('day');
+});

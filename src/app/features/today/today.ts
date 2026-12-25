@@ -1,0 +1,70 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { longDay } from '../../core/days';
+import { Logger } from '../../core/logger';
+import { MOMENTS, MOMENT_LABEL, Med } from '../../core/models';
+import { Slot, amountText } from '../../core/schedule';
+import { Store } from '../../core/store';
+import { UpdateService } from '../../core/update.service';
+import { AppMark } from '../../shared/app-mark';
+import { Icon } from '../../shared/icon';
+import { MedIcon } from '../../shared/med-icon';
+import { spotsText } from '../log/spot-sheet';
+
+@Component({
+  selector: 'app-today',
+  imports: [RouterLink, Icon, MedIcon, AppMark],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './today.html',
+  styleUrl: './today.css',
+})
+export class TodayPage {
+  protected readonly store = inject(Store);
+  protected readonly logger = inject(Logger);
+  protected readonly update = inject(UpdateService);
+
+  protected readonly date = computed(() => longDay(this.store.today()));
+  private readonly slots = computed(() =>
+    this.store.meds().flatMap((m) => this.store.slots(m, this.store.today())),
+  );
+  protected readonly groups = computed(() =>
+    MOMENTS.map((m) => ({
+      moment: m,
+      label: MOMENT_LABEL[m],
+      slots: this.slots().filter((s) => s.moment === m),
+    })).filter((g) => g.slots.length),
+  );
+  protected readonly total = computed(() => this.slots().length);
+  protected readonly taken = computed(() => this.count('taken'));
+  protected readonly left = computed(() => this.count('open'));
+  /** One block per dose: first what's taken, then skipped, then what's left. */
+  protected readonly blocks = computed(() => [
+    ...Array(this.taken()).fill('on'),
+    ...Array(this.count('skipped')).fill('skipped'),
+    ...Array(this.left()).fill(''),
+  ]);
+  /** Medicines that can be used at any time stay in reach under the list. */
+  protected readonly quick = computed(() =>
+    this.store
+      .meds()
+      .filter((m) => m.extra && !m.stopped)
+      .map((med) => ({ med, uses: this.store.extras(med.id, this.store.today()).length })),
+  );
+
+  private count(status: Slot['status']): number {
+    return this.slots().filter((s) => s.status === status).length;
+  }
+
+  protected detail(s: Slot): string {
+    if (s.status === 'skipped') return 'Skipped';
+    return s.log?.spots.length ? spotsText(s.log.spots) : amountText(s.med, s.amount);
+  }
+
+  protected toggle(s: Slot): void {
+    void this.logger.mark(s, s.status === 'taken' ? 'open' : 'taken');
+  }
+
+  protected log(med: Med): void {
+    void this.logger.extra(med, this.store.today());
+  }
+}

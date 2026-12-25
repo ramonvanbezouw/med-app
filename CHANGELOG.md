@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this app are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). While the version is 0.x, a new feature
+raises the minor number (0.2.0) and a fix raises the patch (0.1.1).
+
+Every pull request that changes the app raises the version in `package.json` and adds a
+section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
+and publishes a GitHub release with these notes.
+
+## [0.1.0] - 2026-12-25
+
+### Added
+
+- **Today:** a list of today's doses by moment, one tap to log, with quick logging for medicines you can use at any time.
+- **Week:** the week as a pill box or as a row per medicine. Tap a day to correct it. Doses that weren't logged count as missed once the day is over.
+- **Medicines:** pills, liquids (ml or drops) and topicals, each with its own two-color icon and up to two letters on it.
+- **Schedules:** every day, certain days, alternating, tapering off, or as needed, for any time, morning, lunchtime, dinner and bedtime.
+- **Body parts:** logging a topical asks where you used it, and its page shows where it was used in the last seven days.
+- **Packages:** place, brand, expiry, a "use within" period after opening, a rough level, and marking one as trashed. The overview puts the soonest date first.
+- **Settings:** light, dark or the same as the phone, and an update check.
+- Works offline and can be installed on the home screen. All data stays on the device.

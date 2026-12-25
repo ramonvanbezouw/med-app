@@ -1,0 +1,222 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
+import { WEEKDAYS } from '../../core/days';
+import {
+  Look,
+  MOMENTS,
+  MOMENT_LABEL,
+  MedType,
+  Moment,
+  Pack,
+  PlanKind,
+  Step,
+} from '../../core/models';
+import { stepsLength, unitOf } from '../../core/schedule';
+import { useBy, useByText } from '../../core/packs';
+import { Store } from '../../core/store';
+import { PALETTE } from '../../shared/colors';
+import { Icon } from '../../shared/icon';
+import { LevelGauge } from '../../shared/level';
+import { MedIcon } from '../../shared/med-icon';
+import { NumberField } from '../../shared/number-field';
+import { Stairs } from '../../shared/stairs';
+import {
+  Draft,
+  LOOK_FOR,
+  SHAPES_FOR,
+  draftOf,
+  newDraft,
+  scheduleProblem,
+  toMed,
+  toggleMoment,
+  withKind,
+  withType,
+} from './draft';
+import { PackSheet, newPack } from './pack-sheet';
+
+/** Adding or editing a medicine in three steps. The step is in the address, so back goes back one. */
+@Component({
+  selector: 'app-edit',
+  imports: [Icon, MedIcon, LevelGauge, NumberField, Stairs, PackSheet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './edit.html',
+  styleUrl: './edit.css',
+})
+export class EditPage implements OnInit {
+  protected readonly store = inject(Store);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /** Missing for a new medicine. */
+  readonly id = input<string>();
+  readonly step = input<string>();
+  private readonly newId = crypto.randomUUID();
+
+  protected readonly draft = signal<Draft>(newDraft(this.store.today()));
+  protected readonly packs = signal<Pack[]>([]);
+  protected readonly openPack = signal<{ pack: Pack; isNew: boolean } | null>(null);
+  protected readonly problem = signal('');
+  private saving = false;
+  /** False when the app was opened at this address, with no earlier page to go back to. */
+  private readonly fromApp = this.router.navigated;
+
+  protected readonly existing = computed(() => {
+    const id = this.id();
+    return id ? this.store.med(id) : undefined;
+  });
+  /** Later steps need a name, so opening one directly starts at the first. */
+  protected readonly at = computed(() => {
+    const n = Number(this.step() ?? 1);
+    return this.draft().name.trim() && (n === 2 || n === 3) ? n : 1;
+  });
+  protected readonly title = computed(
+    () =>
+      [this.existing() ? 'Edit medicine' : 'Add medicine', 'Choose a look', 'Set a schedule'][
+        this.at() - 1
+      ],
+  );
+
+  protected readonly types: { value: MedType; label: string; look: Look }[] = [
+    { value: 'pill', label: 'Pill', look: LOOK_FOR.pill },
+    {
+      value: 'liquid',
+      label: 'Liquid',
+      look: { ...LOOK_FOR.liquid, shape: 'bottle', a: '#A8642A', b: '#7E8A97' },
+    },
+    { value: 'topical', label: 'Topical', look: LOOK_FOR.topical },
+  ];
+  protected readonly palette = PALETTE;
+  protected readonly shapes = computed(() => SHAPES_FOR[this.draft().type]);
+  protected readonly kinds = computed(() =>
+    (
+      [
+        { value: 'daily', label: 'Every day' },
+        { value: 'weekdays', label: 'Certain days' },
+        { value: 'alternating', label: 'Alternating' },
+        { value: 'taper', label: 'Tapering off' },
+        { value: 'needed', label: 'As needed' },
+      ] satisfies { value: PlanKind; label: string }[]
+    ).filter((k) => k.value !== 'taper' || this.draft().type !== 'topical'),
+  );
+  protected readonly momentList = MOMENTS;
+  protected readonly momentText = MOMENT_LABEL;
+  protected readonly weekdays = WEEKDAYS;
+  protected readonly chosen = computed(() =>
+    MOMENTS.filter((m) => this.draft().doses[m] !== undefined),
+  );
+  protected readonly length = computed(() => stepsLength(this.draft().steps));
+  /** Half tablets are common; liquids go by whole ones, or type the exact amount. */
+  protected readonly by = computed(() => (this.draft().type === 'pill' ? 0.5 : 1));
+
+  ngOnInit(): void {
+    const med = this.existing();
+    if (med) this.draft.set(draftOf(med));
+    else if (this.id()) void this.router.navigate(['/medicines'], { replaceUrl: true });
+  }
+
+  protected patch(change: Partial<Draft>): void {
+    this.draft.update((d) => ({ ...d, ...change }));
+    this.problem.set('');
+  }
+  protected look(change: Partial<Look>): void {
+    this.patch({ look: { ...this.draft().look, ...change } });
+  }
+  protected setText(field: HTMLInputElement): void {
+    // Counted in characters, so an emoji or accent isn't cut in half.
+    const text = [...field.value.trim()].slice(0, 2).join('');
+    field.value = text;
+    this.look({ text });
+  }
+  protected setType(type: MedType): void {
+    this.patch(withType(this.draft(), type));
+  }
+  protected setKind(kind: PlanKind): void {
+    this.patch(withKind(this.draft(), kind, this.store.today()));
+  }
+  protected toggleMoment(m: Moment): void {
+    this.patch(toggleMoment(this.draft(), m));
+  }
+  protected setDose(m: Moment, n: number): void {
+    this.patch({ doses: { ...this.draft().doses, [m]: n } });
+  }
+  protected toggleDay(d: number): void {
+    const w = this.draft().weekdays;
+    this.patch({ weekdays: w.includes(d) ? w.filter((x) => x !== d) : [...w, d] });
+  }
+  protected setStep(i: number, change: Partial<Step>): void {
+    this.patch({ steps: this.draft().steps.map((s, j) => (j === i ? { ...s, ...change } : s)) });
+  }
+  protected addStep(): void {
+    const last = this.draft().steps.at(-1) ?? { amount: 1, days: 1 };
+    const amount =
+      this.draft().kind === 'taper'
+        ? Math.max(last.amount - (last.amount > 1 ? 1 : 0.5), 0)
+        : last.amount;
+    this.patch({ steps: [...this.draft().steps, { amount, days: last.days }] });
+  }
+  protected removeStep(i: number): void {
+    this.patch({ steps: this.draft().steps.filter((_, j) => j !== i) });
+  }
+  protected unit(n: number): string {
+    return unitOf(this.draft(), n);
+  }
+  protected packDate(p: Pack): string {
+    return useBy(p) ? `Use by ${useByText(p, true)}` : 'No date';
+  }
+
+  protected addPack(): void {
+    this.openPack.set({ pack: newPack(this.newId), isNew: true });
+  }
+  protected putPack(pack: Pack): void {
+    this.packs.update((l) =>
+      l.some((p) => p.id === pack.id) ? l.map((p) => (p.id === pack.id ? pack : p)) : [...l, pack],
+    );
+  }
+  protected dropPack(pack: Pack): void {
+    this.packs.update((l) => l.filter((p) => p.id !== pack.id));
+    this.openPack.set(null);
+  }
+
+  protected back(): void {
+    if (this.at() > 1) this.location.back();
+    else this.leave();
+  }
+
+  protected next(): void {
+    if (!this.draft().name.trim()) return this.problem.set('Give it a name first.');
+    void this.router
+      .navigate([], { queryParams: { step: this.at() + 1 } })
+      .then(() => scrollTo({ top: 0 }));
+  }
+
+  protected async save(): Promise<void> {
+    if (!this.draft().name.trim()) return this.problem.set('Give it a name first.');
+    const problem = scheduleProblem(this.draft());
+    if (problem) {
+      this.problem.set(problem);
+      return;
+    }
+    // A second tap while storing must not add it twice or leave twice.
+    if (this.saving) return;
+    this.saving = true;
+    const med = toMed(this.draft(), this.id() ?? this.newId, this.store.today(), this.existing());
+    const ok = await this.store.saveMed(med, this.existing() ? [] : this.packs());
+    this.saving = false;
+    if (ok) this.leave();
+  }
+
+  /** Back to where this started, past the steps in the browser's history. */
+  private leave(): void {
+    if (this.fromApp) this.location.historyGo(-Math.max(Number(this.step() ?? 1), 1));
+    else void this.router.navigate(['/medicines'], { replaceUrl: true });
+  }
+}

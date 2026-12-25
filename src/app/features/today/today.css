@@ -1,0 +1,122 @@
+.settings {
+  margin-right: -10px;
+}
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 20px;
+  background: var(--acc-soft);
+  font-weight: 500;
+}
+.progress {
+  margin-bottom: 14px;
+}
+.numbers {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.numbers > :first-child {
+  font-weight: 500;
+}
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.bar i {
+  flex: 1;
+  background: var(--shell);
+}
+.bar .on {
+  background: var(--acc);
+}
+.bar .skipped {
+  background: var(--soft);
+}
+.dose {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.done app-med-icon {
+  opacity: 0.38;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+}
+.what b,
+.what span {
+  display: block;
+}
+.what b {
+  font-weight: 500;
+}
+.what span {
+  font-size: 14px;
+}
+.check {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--soft);
+  border-radius: 50%;
+  color: var(--soft);
+}
+.check.on {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.quick {
+  position: sticky;
+  bottom: var(--tabs);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.grid {
+  max-width: 34rem;
+  max-height: 146px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  overflow: auto;
+}
+.quick button {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 7px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  text-align: left;
+}
+.quick button > app-icon {
+  color: var(--acc);
+}
+.quick b {
+  font-size: 14px;
+}
+.quick .what span {
+  font-size: 13px;
+}

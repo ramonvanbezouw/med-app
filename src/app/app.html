@@ -1,0 +1,47 @@
+@if (store.broken()) {
+  <main class="page">
+    <div class="empty">
+      <h1 tabindex="-1">Doosje can't open its storage</h1>
+      <p>
+        Your medicines are kept in this browser's storage, and it isn't available right now. Private
+        browsing can cause this. Close other tabs with Doosje and try again.
+      </p>
+      <button type="button" class="btn" (click)="reload()">Try again</button>
+    </div>
+  </main>
+} @else {
+  @if (store.saveFailed()) {
+    <div class="notice" role="alert">
+      <span>That wasn't saved. Your phone may be out of space.</span>
+      <button type="button" class="btn small" (click)="store.saveFailed.set(false)">OK</button>
+    </div>
+  }
+  <main [class.with-tabs]="!fullscreen()">
+    <router-outlet />
+  </main>
+  @if (toast.current(); as t) {
+    <div class="toast" role="status" [class.low]="fullscreen()">
+      <span>{{ t.text }}</span>
+      @if (t.undo) {
+        <button type="button" (click)="toast.undo()">Undo</button>
+      }
+    </div>
+  }
+  @if (!fullscreen()) {
+    <nav class="tabs" aria-label="Main">
+      @for (t of tabs; track t.path) {
+        <a
+          [routerLink]="t.path"
+          [class.active]="active(t.path)"
+          [attr.aria-current]="active(t.path) ? 'page' : null"
+        >
+          <span class="pill"><app-icon [name]="t.icon" /></span>
+          {{ t.label }}
+        </a>
+      }
+    </nav>
+  }
+  @if (logger.spotRequest(); as r) {
+    <app-spot-sheet [request]="r" />
+  }
+}

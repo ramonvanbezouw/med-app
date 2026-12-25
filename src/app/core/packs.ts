@@ -1,0 +1,63 @@
+import { Day, MONTHS, addDays, addMonths, lastDayOfMonth } from './days';
+import { Pack } from './models';
+
+/** Show a warning this many days before a package has to be used. */
+export const WARN_DAYS = 14;
+
+/** The last day the printed date allows: a printed month counts through its last day. */
+export function printedLimit(expires: string): Day {
+  if (expires.length > 7) return expires;
+  const [y, m] = expires.split('-').map(Number);
+  return `${expires}-${lastDayOfMonth(y, m)}`;
+}
+
+export function openedLimit(pack: Pack): Day | null {
+  if (!pack.opened || !pack.within) return null;
+  const { n, unit } = pack.within;
+  return unit === 'months'
+    ? addMonths(pack.opened, n)
+    : addDays(pack.opened, unit === 'weeks' ? n * 7 : n);
+}
+
+export interface UseBy {
+  day: Day;
+  /** What decides: the date on the package, or the period after opening. */
+  reason: 'printed' | 'opened';
+}
+
+/** The earliest date counts. */
+export function useBy(pack: Pack): UseBy | null {
+  const printed = pack.expires ? printedLimit(pack.expires) : null;
+  const opened = openedLimit(pack);
+  if (opened && (!printed || opened < printed)) return { day: opened, reason: 'opened' };
+  return printed ? { day: printed, reason: 'printed' } : null;
+}
+
+export function pastUseBy(pack: Pack, today: Day): boolean {
+  const u = useBy(pack);
+  return !!u && u.day < today;
+}
+
+export function needsAttention(pack: Pack, today: Day): boolean {
+  const u = useBy(pack);
+  return !pack.trashed && !!u && u.day <= addDays(today, WARN_DAYS);
+}
+
+/** Soonest use-by first, packages without a date last. */
+export function byUseBy(a: Pack, b: Pack): number {
+  return (useBy(a)?.day ?? '9999').localeCompare(useBy(b)?.day ?? '9999');
+}
+
+/** "March 2027" for a printed month, "5 January 2027" for a day. */
+export function dateText(date: string, short = false): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const month = short ? MONTHS[m - 1].slice(0, 3) : MONTHS[m - 1];
+  return d ? `${d} ${month} ${y}` : `${month} ${y}`;
+}
+
+/** The date that counts, written as printed when the printed date decides. */
+export function useByText(pack: Pack, short = false): string {
+  const u = useBy(pack);
+  if (!u) return 'No date';
+  return dateText(u.reason === 'printed' ? pack.expires! : u.day, short);
+}

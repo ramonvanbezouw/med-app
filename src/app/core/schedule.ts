@@ -1,0 +1,182 @@
+import { Day, WEEKDAYS, addDays, daysBetween, shortDay, weekday } from './days';
+import { DoseStatus, Log, MOMENTS, MOMENT_LABEL, Med, Moment, Plan, Step, doseId } from './models';
+
+export type SlotStatus = DoseStatus | 'missed' | 'open';
+
+/** One planned dose on one day. */
+export interface Slot {
+  med: Med;
+  day: Day;
+  moment: Moment;
+  amount: number;
+  status: SlotStatus;
+  log: Log | null;
+}
+
+export function planOn(med: Med, day: Day): Plan | null {
+  if (med.stopped && day >= med.stopped) return null;
+  return med.plans.filter((p) => p.from <= day).at(-1) ?? null;
+}
+
+/** The plan to show and edit: the newest one, even when it starts later. */
+export function latestPlan(med: Med): Plan {
+  return med.plans[med.plans.length - 1];
+}
+
+export function stepsLength(steps: readonly Step[]): number {
+  return steps.reduce((n, s) => n + s.days, 0);
+}
+
+/** Index of the step `day` falls in, or -1 before the start and after the end. */
+export function stepIndex(plan: Plan, day: Day): number {
+  const total = stepsLength(plan.steps);
+  let n = daysBetween(plan.start, day);
+  if (n < 0 || total === 0) return -1;
+  if (plan.kind === 'alternating') n %= total;
+  for (let i = 0; i < plan.steps.length; i++) {
+    n -= plan.steps[i].days;
+    if (n < 0) return i;
+  }
+  return plan.keepLast ? plan.steps.length - 1 : -1;
+}
+
+/** Planned amount per moment on a day. */
+export function planned(plan: Plan, day: Day): Partial<Record<Moment, number>> {
+  if (plan.kind === 'needed' || day < plan.start) return {};
+  if (plan.kind === 'daily') return plan.doses;
+  if (plan.kind === 'weekdays') return plan.weekdays.includes(weekday(day)) ? plan.doses : {};
+  const amount = plan.steps[stepIndex(plan, day)]?.amount ?? 0;
+  if (amount <= 0) return {};
+  return Object.fromEntries(Object.keys(plan.doses).map((m) => [m, amount]));
+}
+
+/**
+ * The planned doses of a medicine on a day, plus doses that were logged under a schedule
+ * that has changed since, so a change never hides something already taken.
+ */
+export function slotsOn(med: Med, day: Day, today: Day, logs: ReadonlyMap<string, Log>): Slot[] {
+  const plan = planOn(med, day);
+  const doses = plan ? planned(plan, day) : {};
+  const slots: Slot[] = [];
+  for (const moment of MOMENTS) {
+    const log = logs.get(doseId(med.id, day, moment)) ?? null;
+    const amount = log?.amount ?? doses[moment];
+    if (amount === undefined) continue;
+    const status = log ? log.status : day < today ? 'missed' : 'open';
+    slots.push({ med, day, moment, amount, status, log });
+  }
+  return slots;
+}
+
+/** Puts a new plan in place without touching days that already passed. */
+export function withPlan(plans: readonly Plan[], next: Omit<Plan, 'from'>, today: Day): Plan[] {
+  const from = next.start > today ? next.start : today;
+  // A plan that only starts later leaves the current one running until then.
+  const keep = plans.filter((p) => (from > today ? p.from <= today : p.from < today));
+  return [...keep, { ...next, from }];
+}
+
+/** Whether two plans would produce the same doses. */
+export function samePlan(a: Omit<Plan, 'from'>, b: Omit<Plan, 'from'>): boolean {
+  const key = (p: Omit<Plan, 'from'>) =>
+    JSON.stringify([
+      p.start,
+      p.kind,
+      MOMENTS.map((m) => p.doses[m] ?? null),
+      p.weekdays,
+      p.steps.map((s) => [s.amount, s.days]),
+      p.keepLast,
+    ]);
+  return key(a) === key(b);
+}
+
+const list = (parts: string[]) =>
+  parts.length < 2
+    ? (parts[0] ?? '')
+    : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+
+function moments(plan: Plan): string {
+  const names = MOMENTS.filter((m) => plan.doses[m] !== undefined).map((m) => MOMENT_LABEL[m]);
+  return list(names.map((n, i) => (i ? n.toLowerCase() : n)));
+}
+
+export function everyOtherDay(plan: Plan): boolean {
+  const [a, b] = plan.steps;
+  return plan.steps.length === 2 && a.days === 1 && b.days === 1 && a.amount > 0 && b.amount === 0;
+}
+
+/** "Morning, every day" or "Morning, tapering, day 6 of 9" */
+export function describe(med: Med, today: Day): string {
+  if (med.stopped && today >= med.stopped) return `Stopped ${shortDay(med.stopped, today)}`;
+  const plan = latestPlan(med);
+  if (plan.kind === 'needed') return 'As needed';
+  const when = moments(plan);
+  let how: string;
+  switch (plan.kind) {
+    case 'daily':
+      how = 'every day';
+      break;
+    case 'weekdays':
+      how = list([...plan.weekdays].sort().map((d) => WEEKDAYS[d].slice(0, 3)));
+      break;
+    case 'alternating':
+      how = everyOtherDay(plan) ? 'every other day' : 'alternating';
+      break;
+    case 'taper': {
+      const total = stepsLength(plan.steps);
+      const n = daysBetween(plan.start, today) + 1;
+      if (n > total && !plan.keepLast)
+        return `Finished tapering ${shortDay(addDays(plan.start, total - 1), today)}`;
+      how =
+        n < 1
+          ? 'tapering'
+          : n > total
+            ? 'tapered off to a steady dose'
+            : `tapering, day ${n} of ${total}`;
+      break;
+    }
+  }
+  const starts = plan.start > today ? `, from ${shortDay(plan.start, today)}` : '';
+  return `${when}, ${how}${starts}`;
+}
+
+/** 1.5 → "1.5", without float noise. */
+export function num(n: number): string {
+  return String(Math.round(n * 1000) / 1000);
+}
+
+/** The unit a dose is counted in. Topicals have none: applying it is the dose. */
+export function unitOf(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
+  if (med.type === 'topical') return '';
+  if (med.type === 'liquid') return med.unit === 'ml' ? 'ml' : n === 1 ? 'drop' : 'drops';
+  return (med.look.shape === 'capsule' ? 'capsule' : 'tablet') + (n > 1 ? 's' : '');
+}
+
+export function amountText(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
+  return med.type === 'topical' ? 'Routine' : `${num(n)} ${unitOf(med, n)}`;
+}
+
+/** Starts a stopped medicine again. The days it was stopped stay free of missed doses. */
+export function resumed(med: Med, today: Day): Med {
+  if (!med.stopped) return med;
+  if (med.stopped >= today) return { ...med, stopped: null };
+  const last = latestPlan(med);
+  const pause: Plan = {
+    from: med.stopped,
+    start: med.stopped,
+    kind: 'needed',
+    doses: {},
+    weekdays: [],
+    steps: [],
+    keepLast: false,
+  };
+  return {
+    ...med,
+    stopped: null,
+    plans: [
+      ...med.plans.filter((p) => p.from < med.stopped!),
+      pause,
+      { ...last, from: last.start > today ? last.start : today },
+    ],
+  };
+}

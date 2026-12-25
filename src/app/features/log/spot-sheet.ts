@@ -1,0 +1,76 @@
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { SpotRequest } from '../../core/logger';
+import { BodyFigure } from '../../shared/body-figure';
+import { MedIcon } from '../../shared/med-icon';
+import { Sheet } from '../../shared/sheet';
+
+export function spotsText(spots: readonly string[]): string {
+  return spots.map((s, i) => (i ? s.toLowerCase() : s)).join(', ');
+}
+
+/** Asks where a topical was used. Closing it without saving logs nothing. */
+@Component({
+  selector: 'app-spot-sheet',
+  imports: [Sheet, MedIcon, BodyFigure],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-sheet label="Where did you use it?" (closed)="request().done(null)">
+      <div class="sheet-head">
+        <app-med-icon [look]="request().med.look" [size]="48" />
+        <div>
+          <h2>Where did you use it?</h2>
+          <p>{{ request().med.name }}. Tap every spot.</p>
+        </div>
+      </div>
+      <app-body-figure [picked]="picked()" (toggled)="toggle($event)" />
+      <p class="picked" aria-live="polite">{{ text() }}</p>
+      <div class="actions">
+        <button
+          type="button"
+          class="btn soft"
+          [disabled]="!request().last.length"
+          (click)="picked.set(request().last)"
+        >
+          Same as last time
+        </button>
+        <button type="button" class="btn" [disabled]="!picked().length" (click)="save()">
+          Save
+        </button>
+      </div>
+    </app-sheet>
+  `,
+  styles: `
+    .picked {
+      min-height: 42px;
+      margin: 10px 0;
+      display: grid;
+      place-items: center;
+      font-weight: 500;
+      text-align: center;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      padding: 0 8px;
+    }
+  `,
+})
+export class SpotSheet {
+  readonly request = input.required<SpotRequest>();
+  protected readonly picked = linkedSignal<SpotRequest, string[]>({
+    source: this.request,
+    computation: () => [],
+  });
+  protected readonly text = computed(() => spotsText(this.picked()) || 'Nothing picked yet');
+
+  protected toggle(name: string): void {
+    this.picked.update((p) => (p.includes(name) ? p.filter((x) => x !== name) : [...p, name]));
+  }
+
+  protected save(): void {
+    this.request().done(this.picked());
+  }
+}

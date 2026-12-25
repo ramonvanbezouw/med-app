@@ -1,0 +1,149 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
+import { MOMENTS, MOMENT_LABEL, Med, Moment } from '../../core/models';
+import { Slot, amountText, describe, num } from '../../core/schedule';
+import { Store } from '../../core/store';
+import { mainColor, textOn } from '../../shared/colors';
+import { Icon } from '../../shared/icon';
+import { MedIcon } from '../../shared/med-icon';
+import { DaySheet } from '../log/day-sheet';
+
+type Dot = 'all' | 'part' | 'skipped' | 'missed' | 'open' | 'none';
+
+const DOT_TEXT: Record<Dot, string> = {
+  all: 'taken',
+  part: 'partly taken',
+  skipped: 'skipped',
+  missed: 'missed',
+  open: 'still to come',
+  none: 'nothing planned',
+};
+
+export function dotOf(slots: readonly Slot[]): Dot {
+  if (!slots.length) return 'none';
+  const n = (s: Slot['status']) => slots.filter((x) => x.status === s).length;
+  if (n('taken') === slots.length) return 'all';
+  if (n('taken')) return 'part';
+  if (n('missed')) return 'missed';
+  return n('open') ? 'open' : 'skipped';
+}
+
+@Component({
+  selector: 'app-week',
+  imports: [Icon, MedIcon, DaySheet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './week.html',
+  styleUrl: './week.css',
+})
+export class WeekPage {
+  protected readonly store = inject(Store);
+  protected readonly view = signal<'box' | 'meds'>('box');
+  /** Weeks back (negative) or ahead of this one. */
+  protected readonly offset = signal(0);
+  protected readonly open = signal<{ medId: string; day: Day; moment: Moment | null } | null>(null);
+  protected readonly openMed = computed(() => {
+    const o = this.open();
+    return o ? this.store.med(o.medId) : undefined;
+  });
+
+  protected readonly days = computed(() => weekOf(addDays(this.store.today(), this.offset() * 7)));
+  protected readonly range = computed(() => weekRange(this.days()));
+  protected readonly title = computed(() => {
+    const n = this.offset();
+    if (n === 0) return 'This week';
+    if (n === -1) return 'Last week';
+    if (n === 1) return 'Next week';
+    return n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+  });
+  protected readonly head = computed(() =>
+    this.days().map((day) => ({
+      day,
+      letter: WEEKDAYS[daysBetween(this.days()[0], day)][0],
+      date: Number(day.slice(8)),
+      label: longDay(day),
+    })),
+  );
+
+  /** Per medicine: its planned doses for each of the seven days. */
+  private readonly grid = computed(() =>
+    this.store
+      .meds()
+      .map((med) => ({ med, days: this.days().map((d) => this.store.slots(med, d)) })),
+  );
+
+  /** The box: a row per moment, with every medicine at the same height on each day. */
+  protected readonly box = computed(() =>
+    MOMENTS.map((moment) => {
+      const meds = this.grid().filter((r) =>
+        r.days.some((d) => d.some((s) => s.moment === moment)),
+      );
+      return {
+        moment,
+        label: MOMENT_LABEL[moment],
+        cells: this.days().map((day, i) => ({
+          day,
+          items: meds.map((r) => ({
+            id: r.med.id,
+            slot: r.days[i].find((s) => s.moment === moment) ?? null,
+          })),
+        })),
+      };
+    }).filter((r) => r.cells[0].items.length),
+  );
+  protected readonly anySkipped = computed(() =>
+    this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'skipped'))),
+  );
+
+  protected readonly rows = computed(() =>
+    this.grid()
+      .map(({ med, days }) => {
+        const planned = days.some((d) => d.length);
+        const amounts = days.map((d) => Math.max(0, ...d.map((s) => s.amount)));
+        const top = Math.max(...amounts);
+        // Show the amount only when it changes during the week, as in a taper.
+        const varies = med.type !== 'topical' && amounts.some((a) => a > 0 && a !== top);
+        const color = mainColor(med.look);
+        const cells = this.days().map((day, i) => {
+          const uses = this.store.extras(med.id, day).length;
+          const dot = dotOf(days[i]);
+          const future = day > this.store.today();
+          return {
+            day,
+            dot,
+            uses,
+            size: varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
+            text: varies && amounts[i] ? num(amounts[i]) : '',
+            // Days to come can't be logged, and an empty day has nothing to correct.
+            tappable: !future && (days[i].length > 0 || uses > 0 || med.extra),
+            label: this.label(med, day, dot, uses, planned, varies ? amounts[i] : 0),
+          };
+        });
+        return { med, planned, cells, color, on: textOn(color), note: this.note(med) };
+      })
+      .filter((r) => r.planned || r.cells.some((c) => c.uses) || (r.med.extra && !r.med.stopped)),
+  );
+
+  private note(med: Med): string {
+    const text = describe(med, this.store.today());
+    return med.extra && text !== 'As needed' ? `${text}, plus extra` : text;
+  }
+
+  private label(
+    med: Med,
+    day: Day,
+    dot: Dot,
+    uses: number,
+    planned: boolean,
+    amount: number,
+  ): string {
+    const parts = planned ? [DOT_TEXT[dot]] : [];
+    if (amount) parts.push(amountText(med, amount));
+    if (uses || !planned) parts.push(`${uses} extra ${uses === 1 ? 'use' : 'uses'}`);
+    return `${med.name}, ${longDay(day)}: ${parts.join(', ')}`;
+  }
+
+  protected slotLabel(s: Slot): string {
+    const status = s.status === 'open' ? 'not taken yet' : s.status;
+    return `${s.med.name}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
+  }
+}

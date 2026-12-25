@@ -1,0 +1,49 @@
+<img src="public/icons/icon-192x192.png" alt="Doosje logo: a solid white box with a checkmark on a blue tile" width="96" height="96">
+
+# Doosje
+
+Keeps track of medicines and supplements: what to take today, what was taken, and which
+packages are at hand. Phone first, installable as a PWA, and fully offline.
+
+Everything stays on the device, in IndexedDB and unencrypted. There is no server, no account
+and no analytics. Clearing the browser's data also clears Doosje.
+
+## Development
+
+```bash
+npm ci
+npm start               # dev server on http://localhost:4200
+npm test                # unit tests (Vitest)
+npm run build
+npm run e2e             # Playwright + axe accessibility checks against the production build
+npm run format          # Prettier
+node scripts/icons.mjs  # redraw the PNG icons after changing public/favicon.svg
+```
+
+Stack: Angular (standalone components, signals), TypeScript strict, and Rubik bundled locally
+through Fontsource. A strict Content Security Policy blocks any outside connection.
+
+- `src/app/core`: data and rules, without any screens
+- `src/app/features`: the screens
+- `src/app/shared`: reusable parts, such as the medicine icon and the body figure
+
+## How the data works
+
+- **A dose is planned, not stored.** `core/schedule.ts` works out the doses of a day from a
+  medicine's plans. Only what the user logs is stored, so a dose counts as missed when its day
+  is over and nothing was logged.
+- **Plans are kept.** Changing a schedule adds a plan from today on, so past days keep the
+  schedule they had.
+- **Body parts are stored by name.** `shared/body-shape.ts` holds the drawing and the names.
+  The drawing can change freely, but renaming an area needs a step that updates the log.
+- **Storage names are Doosje's own.** Apps on the same github.io address share browser storage,
+  so the database is called `doosje` and the theme setting `doosje-theme`.
+
+## Deployment
+
+GitHub Actions runs the unit tests, the build and the browser tests on every pull request.
+Pushes to `main` deploy to GitHub Pages under `/med-app/`. Pages must be set to **Source:
+GitHub Actions** in the repository settings. Hash routing (`/#/week`) keeps links working there.
+
+Every pull request that changes the app raises the version in `package.json` and adds a section
+to `CHANGELOG.md`; `npm run version:check` checks both.

@@ -1,0 +1,191 @@
+.page {
+  padding-inline: 14px;
+}
+.head {
+  padding-inline: 6px;
+}
+.arrows {
+  display: flex;
+  margin-right: -8px;
+}
+.box {
+  margin-top: 12px;
+  padding: 8px 8px 10px;
+  border-radius: 24px;
+  background: var(--shell);
+}
+.box h2 {
+  margin: 7px 4px 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.seven,
+.eight {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.eight {
+  grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+  gap: 0 2px;
+  align-items: center;
+}
+.day {
+  padding: 4px 0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+}
+.day b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.day.today {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 0;
+  border-radius: 11px;
+  background: var(--cell);
+}
+.cell button,
+.cell > app-med-icon,
+.gap {
+  width: 100%;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cell .taken app-med-icon,
+.cell .skipped app-med-icon {
+  opacity: 0.38;
+}
+.cell .missed app-med-icon,
+.cell .skipped app-med-icon,
+.sample.missed,
+.sample.skipped {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--cell),
+    0 0 0 4px var(--bad);
+}
+.cell .skipped app-med-icon,
+.sample.skipped {
+  box-shadow:
+    0 0 0 2px var(--cell),
+    0 0 0 4px var(--ink);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 16px 8px 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sample {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #d9483b 50%, #f2c230 50%);
+}
+.sample.taken,
+.sample.skipped {
+  opacity: 0.38;
+}
+.hint {
+  margin: 12px 8px 0;
+  font-size: 14px;
+}
+.list {
+  margin-top: 12px;
+  padding: 10px 12px 4px;
+  border-radius: 24px;
+  background: var(--card);
+}
+.row {
+  margin-top: 6px;
+  padding: 7px 0 6px;
+  border-top: 1px solid var(--line);
+}
+.row h2 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.row h2 .soft {
+  font-weight: 400;
+}
+.spot {
+  position: relative;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.spot:disabled {
+  color: inherit;
+  cursor: default;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--soft);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dot.all {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--on);
+}
+.dot.part {
+  border-color: var(--c);
+  background: linear-gradient(90deg, var(--c) 50%, transparent 50%);
+}
+.dot.missed {
+  border-color: var(--bad);
+}
+.dot.skipped {
+  border-style: dashed;
+}
+.dot.none {
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--soft);
+}
+.plus {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+}
+.uses {
+  font-weight: 600;
+}
+.uses.zero {
+  color: var(--soft);
+  font-weight: 400;
+}

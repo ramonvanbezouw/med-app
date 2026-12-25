@@ -1,0 +1,124 @@
+import { Day } from './days';
+
+export type MedType = 'pill' | 'liquid' | 'topical';
+export type LiquidUnit = 'ml' | 'drops';
+
+/** Loose moments of a day instead of clock times, in the order Today shows them. */
+export const MOMENTS = ['any', 'morning', 'lunch', 'dinner', 'bedtime'] as const;
+export type Moment = (typeof MOMENTS)[number];
+export const MOMENT_LABEL: Record<Moment, string> = {
+  any: 'Any time',
+  morning: 'Morning',
+  lunch: 'Lunchtime',
+  dinner: 'Dinner',
+  bedtime: 'Bedtime',
+};
+
+export const SHAPES = [
+  'round',
+  'oval',
+  'capsule',
+  'caplet',
+  'diamond',
+  'drops',
+  'bottle',
+  'tube',
+  'jar',
+] as const;
+export type Shape = (typeof SHAPES)[number];
+
+export interface Look {
+  shape: Shape;
+  /** Two colors from the palette, as #RRGGBB. */
+  a: string;
+  b: string;
+  /** Up to two characters on the shape. */
+  text: string;
+}
+
+/** `days` days of `amount` for every chosen moment. An amount of 0 is a pause. */
+export interface Step {
+  amount: number;
+  days: number;
+}
+
+export type PlanKind = 'daily' | 'weekdays' | 'alternating' | 'taper' | 'needed';
+
+/**
+ * A schedule from a certain day on. A medicine keeps its earlier plans, so changing a
+ * schedule never rewrites what was planned (and taken or missed) before.
+ */
+export interface Plan {
+  /** First day this plan counts. */
+  from: Day;
+  /** The day the steps of an alternating or tapering plan are counted from. */
+  start: Day;
+  kind: PlanKind;
+  /** Chosen moments, with the amount for daily and weekday plans. */
+  doses: Partial<Record<Moment, number>>;
+  /** 0 = Monday … 6 = Sunday, for `weekdays`. */
+  weekdays: number[];
+  /** For `alternating` (repeats) and `taper` (runs once). */
+  steps: Step[];
+  /** Taper only: carry on with the last step instead of stopping after it. */
+  keepLast: boolean;
+}
+
+export interface Med {
+  id: string;
+  type: MedType;
+  name: string;
+  strength: string;
+  notes: string;
+  unit: LiquidUnit;
+  look: Look;
+  /** Oldest first. */
+  plans: Plan[];
+  /** Can be logged any number of times, next to or instead of a schedule. */
+  extra: boolean;
+  /** Amount logged for each extra use. */
+  extraAmount: number;
+  /** No longer in use from this day on. */
+  stopped: Day | null;
+}
+
+export type Level = 0 | 1 | 2;
+export const LEVEL_LABEL: Record<Level, string> = { 0: 'Almost empty', 1: 'Half', 2: 'Full' };
+
+export type Period = 'days' | 'weeks' | 'months';
+
+/** One box, bottle or tube of a medicine. */
+export interface Pack {
+  id: string;
+  medId: string;
+  place: string;
+  brand: string;
+  /** YYYY-MM when only a month is printed, else a day. */
+  expires: string | null;
+  opened: Day | null;
+  within: { n: number; unit: Period } | null;
+  level: Level;
+  trashed: Day | null;
+}
+
+export type DoseStatus = 'taken' | 'skipped';
+
+/** Something logged by the user. A missed dose is never stored: it is a planned dose without a log. */
+export interface Log {
+  id: string;
+  medId: string;
+  day: Day;
+  /** The planned moment, or null for an extra use. */
+  moment: Moment | null;
+  status: DoseStatus;
+  amount: number;
+  /** Body parts, for topicals. */
+  spots: string[];
+  /** When it was logged (ISO). */
+  at: string;
+}
+
+/** A dose has one log at most, so its id follows from what it is for. */
+export function doseId(medId: string, day: Day, moment: Moment): string {
+  return `${medId}|${day}|${moment}`;
+}

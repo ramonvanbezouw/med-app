@@ -1,0 +1,247 @@
+<app-sheet
+  [label]="editing() ? 'Package details' : med().name + ' package'"
+  (closed)="closed.emit()"
+>
+  @if (!editing()) {
+    <div class="sheet-head">
+      <app-med-icon [look]="med().look" [size]="56" />
+      <div>
+        <h2>{{ med().name }}</h2>
+        <p>{{ line() }}</p>
+      </div>
+      <button type="button" class="link-btn" (click)="editing.set(true)">Edit</button>
+    </div>
+
+    @if (useBy(); as u) {
+      <div class="use-by" [class.urgent]="urgent()">
+        <b>{{ past() ? 'Past its date: ' : 'Use by ' }}{{ u.text }}</b>
+        @if (u.reason === 'opened' && p().expires) {
+          <span>{{ withinText() }} after opening comes before the printed date.</span>
+        }
+      </div>
+    }
+
+    <h3 class="field-title">How much is left?</h3>
+    <div class="levels">
+      @for (l of levels; track l) {
+        <button type="button" [attr.aria-pressed]="p().level === l" (click)="change({ level: l })">
+          <app-level class="stack" [level]="l" [big]="true" />
+        </button>
+      }
+    </div>
+
+    <dl>
+      @if (p().opened; as o) {
+        <div class="pair">
+          <dt>Opened</dt>
+          <dd>{{ dateText(o) }}</dd>
+        </div>
+      }
+      @if (p().within) {
+        <div class="pair">
+          <dt>Use within</dt>
+          <dd>{{ withinText() }} after opening</dd>
+        </div>
+      }
+      @if (p().expires; as e) {
+        <div class="pair">
+          <dt>Printed expiry</dt>
+          <dd>{{ dateText(e) }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (p().trashed; as t) {
+      <div class="gone">
+        <span>Trashed {{ t === today() ? 'today' : dateText(t) }}</span>
+        <button type="button" class="link-btn" (click)="change({ trashed: null })">Undo</button>
+      </div>
+    } @else {
+      <button type="button" class="btn danger wide" (click)="change({ trashed: today() })">
+        Mark as trashed
+      </button>
+    }
+  } @else {
+    <div class="sheet-head">
+      <app-med-icon [look]="med().look" [size]="48" />
+      <div>
+        <h2>{{ isNew() ? 'Add a package' : 'Edit package' }}</h2>
+        <p>{{ title() }}</p>
+      </div>
+    </div>
+
+    <div class="field" role="group" aria-labelledby="pk-place">
+      <h3 class="field-title" id="pk-place">Where do you keep it?</h3>
+      <div class="chips">
+        @for (l of places(); track l) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="!otherPlace() && p().place === l"
+            (click)="otherPlace.set(false); patch({ place: l })"
+          >
+            {{ l }}
+          </button>
+        }
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="otherPlace()"
+          (click)="otherPlace.set(true); patch({ place: '' })"
+        >
+          Somewhere else
+        </button>
+      </div>
+      @if (otherPlace()) {
+        <input
+          class="input below"
+          aria-label="Place"
+          maxlength="40"
+          [value]="p().place"
+          (input)="patch({ place: $any($event.target).value })"
+        />
+      }
+    </div>
+
+    <div class="field">
+      <label class="field-title" for="pk-brand">Brand (optional)</label>
+      <input
+        id="pk-brand"
+        class="input"
+        maxlength="60"
+        autocomplete="off"
+        [value]="p().brand"
+        (input)="patch({ brand: $any($event.target).value })"
+      />
+    </div>
+
+    <div class="field" role="group" aria-labelledby="pk-exp">
+      <h3 class="field-title" id="pk-exp">Expires</h3>
+      <div class="date-row">
+        <select
+          class="input"
+          aria-label="Day, if printed"
+          (change)="setExpiry('d', $any($event.target).value)"
+        >
+          <option value="" [selected]="!expiry().d">Day</option>
+          @for (d of daysInMonth(); track d) {
+            <option [value]="d" [selected]="expiry().d === d">{{ +d }}</option>
+          }
+        </select>
+        <select
+          class="input"
+          aria-label="Month"
+          (change)="setExpiry('m', $any($event.target).value)"
+        >
+          <option value="" [selected]="!expiry().m">Month</option>
+          @for (m of months; track m; let i = $index) {
+            @let v = i < 9 ? '0' + (i + 1) : '' + (i + 1);
+            <option [value]="v" [selected]="expiry().m === v">{{ m }}</option>
+          }
+        </select>
+        <select
+          class="input"
+          aria-label="Year"
+          (change)="setExpiry('y', $any($event.target).value)"
+        >
+          <option value="" [selected]="!expiry().y">Year</option>
+          @for (y of years(); track y) {
+            <option [value]="y" [selected]="expiry().y === y">{{ y }}</option>
+          }
+        </select>
+      </div>
+      <p class="soft tip">Leave the day empty when only a month is printed.</p>
+    </div>
+
+    <div class="field" role="group" aria-labelledby="pk-within">
+      <h3 class="field-title" id="pk-within">Once opened, use within</h3>
+      <div class="within">
+        <select class="input" aria-label="Period" (change)="setUnit($any($event.target).value)">
+          <option value="" [selected]="!p().within">No limit</option>
+          @for (u of periods; track u) {
+            <option [value]="u" [selected]="p().within?.unit === u">{{ u }}</option>
+          }
+        </select>
+        @if (p().within; as w) {
+          <app-number-field
+            label="Number of {{ w.unit }}"
+            [whole]="true"
+            [min]="1"
+            [max]="999"
+            [value]="w.n"
+            (valueChange)="patch({ within: { n: $event, unit: w.unit } })"
+          />
+        }
+      </div>
+    </div>
+
+    <div class="field" role="group" aria-labelledby="pk-open">
+      <h3 class="field-title" id="pk-open">Opened?</h3>
+      <div class="chips">
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="openedOn() === 'no'"
+          (click)="setOpened('no')"
+        >
+          Not yet
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="openedOn() === 'today'"
+          (click)="setOpened('today')"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="openedOn() === 'earlier'"
+          (click)="setOpened('earlier')"
+        >
+          Earlier
+        </button>
+      </div>
+      @if (openedOn() === 'earlier') {
+        <input
+          class="input below"
+          type="date"
+          aria-label="Opened on"
+          [max]="today()"
+          [value]="p().opened"
+          (change)="patch({ opened: $any($event.target).value || today() })"
+        />
+      }
+    </div>
+
+    @if (p().opened) {
+      <div class="field" role="group" aria-labelledby="pk-level">
+        <h3 class="field-title" id="pk-level">How much is left?</h3>
+        <div class="chips">
+          @for (l of levels; track l) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="p().level === l"
+              (click)="patch({ level: l })"
+            >
+              {{ levelText[l] }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="error below" role="alert">{{ error() }}</p>
+    }
+    <button type="button" class="btn wide" (click)="save()">Save package</button>
+    @if (!isNew()) {
+      <button type="button" class="link-btn danger delete" (click)="remove()">
+        Delete package
+      </button>
+    }
+  }
+  <app-confirm-dialog />
+</app-sheet>
