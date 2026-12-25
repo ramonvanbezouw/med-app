@@ -37,7 +37,7 @@ export function dotOf(slots: readonly Slot[]): Dot {
 })
 export class WeekPage {
   protected readonly store = inject(Store);
-  protected readonly view = signal<'box' | 'meds'>('box');
+  protected readonly view = signal<'meds' | 'box'>('meds');
   /** Weeks back (negative) or ahead of this one. */
   protected readonly offset = signal(0);
   protected readonly open = signal<{ medId: string; day: Day; moment: Moment | null } | null>(null);

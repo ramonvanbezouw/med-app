@@ -69,6 +69,7 @@ test('asks where an ointment was used, and an undo removes the use', async ({ pa
 test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await page
     .getByRole('button', { name: 'Iron drops, Tuesday 22 December, dinner: missed' })
     .click();
@@ -87,6 +88,7 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
   await page.reload();
   await expect(page.getByText('Saturday 26 December')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await expect(
     page.getByRole('button', { name: 'Omega 3, Friday 25 December, any time: missed' }),
   ).toBeVisible();
@@ -115,6 +117,7 @@ test('changing a schedule leaves the past alone', async ({ page }) => {
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.getByText('Lunchtime, every day')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await expect(page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ })).toBeVisible();
   await expect(page.getByLabel(/Iron drops, Fri.*dinner/)).toHaveCount(0);
 });
@@ -153,6 +156,7 @@ test('sets the time of a dose and of an extra use', async ({ page }) => {
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
   await page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Iron drops' });
   await sheet.getByRole('button', { name: 'Took it' }).click();
@@ -201,6 +205,7 @@ test('restores a backup, and an undo brings the earlier data back', async ({ pag
 test('shows the letters on the icons in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
   const icon = page.getByRole('button', { name: /Magnesium, Monday/ }).locator('text');
   await expect(icon).toHaveText(['M', 'g']);
 });
@@ -265,10 +270,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.locator('h1').first().waitFor();
       await check(path);
       if (path === 'week') {
-        await page.getByRole('button', { name: 'By medicine' }).click();
-        await check('week by medicine');
         await page.getByRole('button', { name: /^Ointment, Thu/ }).click();
         await check('day sheet');
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Box' }).click();
+        await check('week box');
       }
     }
     await page.goto('/#/medicines/pr/edit');

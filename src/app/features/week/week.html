@@ -25,11 +25,11 @@
   </header>
 
   <div class="switch" role="group" aria-label="View">
-    <button type="button" [attr.aria-pressed]="view() === 'box'" (click)="view.set('box')">
-      Box
-    </button>
     <button type="button" [attr.aria-pressed]="view() === 'meds'" (click)="view.set('meds')">
       By medicine
+    </button>
+    <button type="button" [attr.aria-pressed]="view() === 'box'" (click)="view.set('box')">
+      Box
     </button>
   </div>
 
