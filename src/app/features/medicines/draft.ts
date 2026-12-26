@@ -47,16 +47,14 @@ export function newDraft(today: Day): Draft {
     weekdays: [0, 1, 2, 3, 4],
     steps: [],
     keepLast: false,
-    // Only counts with `extra`, so switching that on makes the schedule optional.
-    optional: true,
+    optional: false,
   };
 }
 
 export function draftOf(med: Med): Draft {
   const { plans: _, id: __, stopped: ___, ...rest } = med;
   const { from: ____, ...plan } = latestPlan(med);
-  const required = med.extra && plan.kind !== 'needed' && !isOptional(med, latestPlan(med));
-  return { ...rest, ...plan, optional: !required };
+  return { ...rest, ...plan, optional: isOptional(med, latestPlan(med)) };
 }
 
 /** Another type starts with its own shape, colors and usual extra uses. */
@@ -123,7 +121,7 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
     weekdays: d.kind === 'weekdays' ? [...d.weekdays].sort() : [],
     steps: d.kind === 'alternating' || d.kind === 'taper' ? d.steps : [],
     keepLast: d.kind === 'taper' && d.keepLast,
-    optional: !needed && d.extra && d.optional,
+    optional: !needed && d.optional,
   };
   // Written down per plan, so switching extra uses on or off leaves past days alone.
   const earlier = existing?.plans.map((p) => ({ ...p, optional: isOptional(existing, p) })) ?? [];

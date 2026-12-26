@@ -124,7 +124,7 @@ test('changing a schedule leaves the past alone', async ({ page }) => {
 
 test('keeps scheduled doses optional until the schedule is made required', async ({ page }) => {
   await openSeeded(page);
-  // The ointment can be used at any time, so its two doses are listed but not counted.
+  // The ointment's schedule is optional, so its two doses are listed but not counted.
   await expect(page.getByText('1 of 6 taken')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ointment Routine, optional' })).toHaveCount(2);
   await page.goto('/#/week');
@@ -147,6 +147,19 @@ test('keeps scheduled doses optional until the schedule is made required', async
   await expect(
     page.getByRole('button', { name: /Ointment, Thu.*bedtime: optional/ }),
   ).toBeVisible();
+});
+
+test('makes a schedule optional without allowing extra uses', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/om/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('switch', { name: /^Schedule is optional/ }).check();
+  await expect(page.getByRole('switch', { name: /^Also use whenever/ })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByText('1 of 5 taken')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Omega 3 1 capsule, optional' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log Omega 3' })).toHaveCount(0);
 });
 
 test('sets the time of a dose and of an extra use', async ({ page }) => {
