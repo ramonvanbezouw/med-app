@@ -101,7 +101,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #d9483b 50%, #f2c230 50%);
+  background: linear-gradient(90deg, #f69c9b 50%, #fbe08a 50%);
 }
 .sample.taken,
 .sample.skipped {
@@ -151,12 +151,13 @@
   font-weight: 600;
 }
 .dot.all {
-  border-color: var(--c);
+  /* The soft colors need an edge to stand out on the card. */
+  border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
   background: var(--c);
   color: var(--on);
 }
 .dot.part {
-  border-color: var(--c);
+  border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
   background: linear-gradient(90deg, var(--c) 50%, transparent 50%);
 }
 .dot.missed {

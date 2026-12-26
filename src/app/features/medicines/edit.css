@@ -107,6 +107,12 @@
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--soft);
 }
+.inks {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.auto {
+  background: linear-gradient(90deg, #fff 50%, #141a2e 50%);
+}
 .colors [aria-pressed='true'] i {
   box-shadow:
     0 0 0 1px var(--soft),

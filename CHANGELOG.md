@@ -15,11 +15,12 @@ and publishes a GitHub release with these notes.
 
 - **Time of use:** every logged dose and extra use has a time. It is set to now, and you can change it on Today, in the week view and on the medicine's page. For ointments you can set it right where you pick the body parts. Doses you add for an earlier day start without a time.
 - **Backup:** Settings can save everything to a file, and restore it on this or another phone. Restoring replaces what is there, with an undo.
-
 - **Optional schedules:** when a medicine can be used whenever you like, its scheduled doses are optional. They stay on Today, are never marked as missed and don't count in the day's progress. Switch off "Schedule is optional" on the schedule screen to keep a routine required.
+- **Letter color:** choose the color of the letters on a medicine's icon. Automatic stays the default.
 
 ### Changed
 
+- New, softer icon colors. Medicines you already added move to the matching new color.
 - The week opens on "By medicine"; the box is the second tab.
 
 ### Fixed

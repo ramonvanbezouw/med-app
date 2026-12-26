@@ -1,18 +1,58 @@
 /** The twelve icon colors. Stored with each medicine as #RRGGBB. */
 export const PALETTE = [
   { hex: '#FFFFFF', name: 'White' },
-  { hex: '#F2C230', name: 'Yellow' },
-  { hex: '#E8862E', name: 'Orange' },
-  { hex: '#D9483B', name: 'Red' },
-  { hex: '#E07AA8', name: 'Pink' },
-  { hex: '#8E63CE', name: 'Purple' },
-  { hex: '#4C8FE0', name: 'Blue' },
-  { hex: '#A5CDF7', name: 'Light blue' },
-  { hex: '#2A9D8F', name: 'Teal' },
-  { hex: '#8FDACD', name: 'Mint' },
-  { hex: '#A8642A', name: 'Brown' },
-  { hex: '#7E8A97', name: 'Grey' },
+  { hex: '#FBE08A', name: 'Yellow' },
+  { hex: '#FFC199', name: 'Orange' },
+  { hex: '#F69C9B', name: 'Red' },
+  { hex: '#F8B7D6', name: 'Pink' },
+  { hex: '#CAB3F5', name: 'Purple' },
+  { hex: '#9DB9F7', name: 'Blue' },
+  { hex: '#B8E2FB', name: 'Light blue' },
+  { hex: '#93D6CB', name: 'Teal' },
+  { hex: '#BFECC4', name: 'Mint' },
+  { hex: '#D7B998', name: 'Brown' },
+  { hex: '#BFC7D4', name: 'Grey' },
 ] as const;
+/** What the automatic letter color uses on light backgrounds. */
+export const BLACK = '#141A2E';
+
+/** Letter colors: deeper than the palette, because soft letters don't read on soft colors. */
+export const INKS = [
+  { hex: BLACK, name: 'Black' },
+  { hex: '#FFFFFF', name: 'White' },
+  { hex: '#8A6100', name: 'Yellow' },
+  { hex: '#B3480E', name: 'Orange' },
+  { hex: '#A81E38', name: 'Red' },
+  { hex: '#B8336A', name: 'Pink' },
+  { hex: '#6B3391', name: 'Purple' },
+  { hex: '#2348A6', name: 'Blue' },
+  { hex: '#1B6E9E', name: 'Sky blue' },
+  { hex: '#0F7259', name: 'Teal' },
+  { hex: '#3B7D46', name: 'Green' },
+  { hex: '#6B432C', name: 'Brown' },
+  { hex: '#4C586A', name: 'Grey' },
+] as const;
+
+/** The palette from before 0.2.0, in the order of the one above. */
+const EARLIER = [
+  '#FFFFFF',
+  '#F2C230',
+  '#E8862E',
+  '#D9483B',
+  '#E07AA8',
+  '#8E63CE',
+  '#4C8FE0',
+  '#A5CDF7',
+  '#2A9D8F',
+  '#8FDACD',
+  '#A8642A',
+  '#7E8A97',
+];
+
+/** A color from the earlier palette becomes its successor; any other stays as it is. */
+export function currentColor(hex: string): string {
+  return PALETTE[EARLIER.indexOf(hex.toUpperCase())]?.hex ?? hex;
+}
 
 function rgb(hex: string): number[] {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -35,7 +75,7 @@ function contrast(a: string, b: string): number {
 /** White or near-black, whichever stays readable on all the given colors. */
 export function textOn(...backgrounds: string[]): string {
   const worst = (c: string) => Math.min(...backgrounds.map((b) => contrast(c, b)));
-  return worst('#FFFFFF') > worst('#141A2E') ? '#FFFFFF' : '#141A2E';
+  return worst('#FFFFFF') > worst(BLACK) ? '#FFFFFF' : BLACK;
 }
 
 /** `amount` of `a` mixed into `b`. */

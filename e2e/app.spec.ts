@@ -237,6 +237,31 @@ test('shows the letters on the icons in the week view', async ({ page }) => {
   await expect(icon).toHaveText(['M', 'g']);
 });
 
+test('chooses the color of the letters, and goes back to automatic', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/d3/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  const letter = page.getByRole('img', { name: 'Preview' }).locator('text').first();
+  const inks = page.getByRole('group', { name: 'Letter color' });
+  await expect(letter).toHaveAttribute('fill', '#141A2E');
+  await inks.getByRole('button', { name: 'White' }).click();
+  await expect(letter).toHaveAttribute('fill', '#FFFFFF');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await page.goto('/#/today');
+  await page.reload();
+  const today = page
+    .getByRole('button', { name: /^Vitamin D3/ })
+    .locator('text')
+    .first();
+  await expect(today).toHaveAttribute('fill', '#FFFFFF');
+
+  await page.goto('/#/medicines/d3/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await inks.getByRole('button', { name: 'Automatic' }).click();
+  await expect(letter).toHaveAttribute('fill', '#141A2E');
+});
+
 test('works offline once installed', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.register('ngsw-worker.js'));

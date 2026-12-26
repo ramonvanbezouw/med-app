@@ -34,6 +34,8 @@ export interface Look {
   b: string;
   /** Up to two characters on the shape. */
   text: string;
+  /** Color of the characters, or left out to pick a readable one automatically. */
+  ink?: string;
 }
 
 /** `days` days of `amount` for every chosen moment. An amount of 0 is a pause. */

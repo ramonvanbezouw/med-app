@@ -3,7 +3,14 @@ import { Day, toDay, toTime } from './days';
 import { BackupData } from './backup';
 import { Change, readAll, replaceAll, write } from './db';
 import { Log, Med, Pack, doseId, timeOf } from './models';
+import { currentColor } from '../shared/colors';
 import { Slot, SlotStatus, slotsOn } from './schedule';
+
+/** Medicines from before 0.2.0 take the new palette. It's stored the next time they are saved. */
+function recolored(med: Med): Med {
+  const { a, b } = med.look;
+  return { ...med, look: { ...med.look, a: currentColor(a), b: currentColor(b) } };
+}
 
 /** All data in memory, written through to the device. A few thousand rows a year at most. */
 @Injectable({ providedIn: 'root' })
@@ -47,7 +54,7 @@ export class Store {
   }
 
   private show({ meds, packs, logs }: BackupData): void {
-    this.medMap.set(new Map(meds.map((m) => [m.id, m])));
+    this.medMap.set(new Map(meds.map((m) => [m.id, recolored(m)])));
     this.packMap.set(new Map(packs.map((p) => [p.id, p])));
     this.logMap.set(new Map(logs.map((l) => [l.id, l])));
   }

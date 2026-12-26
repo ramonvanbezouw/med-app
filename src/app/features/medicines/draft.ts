@@ -1,6 +1,7 @@
 import { Day } from '../../core/days';
 import { Look, MOMENTS, Med, MedType, Moment, Plan, Shape } from '../../core/models';
 import { isOptional, latestPlan, samePlan, withPlan } from '../../core/schedule';
+import { PALETTE } from '../../shared/colors';
 
 /** What the add and edit screens work on: a medicine with one plan, without its history. */
 export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> & Required<Omit<Plan, 'from'>>;
@@ -23,10 +24,11 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   ],
 };
 
+const [, yellow, orange, , pink, purple, , , teal, mint] = PALETTE.map((c) => c.hex);
 export const LOOK_FOR: Record<MedType, Look> = {
-  pill: { shape: 'round', a: '#F2C230', b: '#E8862E', text: '' },
-  liquid: { shape: 'drops', a: '#2A9D8F', b: '#8FDACD', text: '' },
-  topical: { shape: 'tube', a: '#8E63CE', b: '#E07AA8', text: '' },
+  pill: { shape: 'round', a: yellow, b: orange, text: '' },
+  liquid: { shape: 'drops', a: teal, b: mint, text: '' },
+  topical: { shape: 'tube', a: purple, b: pink, text: '' },
 };
 
 export function newDraft(today: Day): Draft {
@@ -63,7 +65,7 @@ export function withType(d: Draft, type: MedType): Draft {
   return {
     ...d,
     type,
-    look: { ...LOOK_FOR[type], text: d.look.text },
+    look: { ...d.look, ...LOOK_FOR[type], text: d.look.text },
     extra: type === 'topical' || (d.extra && d.type !== 'topical'),
     // Tapering counts amounts, which a topical doesn't have.
     kind: type === 'topical' && d.kind === 'taper' ? 'daily' : d.kind,

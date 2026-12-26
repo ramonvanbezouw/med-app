@@ -23,7 +23,7 @@ import {
 import { stepsLength, unitOf } from '../../core/schedule';
 import { useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
-import { PALETTE } from '../../shared/colors';
+import { INKS, PALETTE } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
@@ -90,11 +90,16 @@ export class EditPage implements OnInit {
     {
       value: 'liquid',
       label: 'Liquid',
-      look: { ...LOOK_FOR.liquid, shape: 'bottle', a: '#A8642A', b: '#7E8A97' },
+      look: { ...LOOK_FOR.liquid, shape: 'bottle', a: PALETTE[10].hex, b: PALETTE[11].hex },
     },
     { value: 'topical', label: 'Topical', look: LOOK_FOR.topical },
   ];
   protected readonly palette = PALETTE;
+  /** `undefined` picks a readable color for each half. */
+  protected readonly inks: { hex: string | undefined; name: string }[] = [
+    { hex: undefined, name: 'Automatic' },
+    ...INKS,
+  ];
   protected readonly shapes = computed(() => SHAPES_FOR[this.draft().type]);
   protected readonly kinds = computed(() =>
     (

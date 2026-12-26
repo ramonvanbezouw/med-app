@@ -162,6 +162,21 @@
           (input)="$any($event).isComposing || setText(letters)"
         />
       </div>
+      @if (d.look.text) {
+        <h2 class="field-title">Letter color</h2>
+        <div class="colors inks" role="group" aria-label="Letter color">
+          @for (c of inks; track c.name) {
+            <button
+              type="button"
+              [attr.aria-label]="c.name"
+              [attr.aria-pressed]="d.look.ink === c.hex"
+              (click)="look({ ink: c.hex })"
+            >
+              <i [class.auto]="!c.hex" [style.background]="c.hex"></i>
+            </button>
+          }
+        </div>
+      }
     }
 
     @case (3) {

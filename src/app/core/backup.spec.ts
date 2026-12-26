@@ -66,6 +66,7 @@ describe('parseBackup', () => {
     expect(read({ logs: undefined })).toBeNull();
     expect(read({ meds: [{ ...med, plans: [] }] })).toBeNull();
     expect(read({ meds: [{ ...med, look: { ...med.look, a: 'red' } }] })).toBeNull();
+    expect(read({ meds: [{ ...med, look: { ...med.look, ink: 'red' } }] })).toBeNull();
     expect(read({ packs: [{ ...pack, expires: '2027-13' }] })).toBeNull();
     expect(read({ logs: [{ ...log, day: '2026-02-30' }] })).toBeNull();
     expect(read({ logs: [{ ...log, time: '25:00' }] })).toBeNull();
