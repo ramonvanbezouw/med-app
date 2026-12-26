@@ -50,7 +50,7 @@
           <h2>{{ r.label }}</h2>
           <div class="seven">
             @for (c of r.cells; track c.day) {
-              <div class="cell">
+              <div class="cell" [class.today]="c.day === store.today()">
                 @for (i of c.items; track i.id) {
                   @if (i.slot; as s) {
                     <button
@@ -77,7 +77,7 @@
           <h2>Whenever you like</h2>
           <div class="seven">
             @for (c of loose(); track c.day) {
-              <div class="cell">
+              <div class="cell" [class.today]="c.day === store.today()">
                 @for (i of c.items; track i.med.id) {
                   @if (i.uses) {
                     <button

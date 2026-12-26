@@ -79,6 +79,10 @@
   border-radius: 11px;
   background: var(--cell);
 }
+/* No compartments today, so the highlight of the column shows all the way down. */
+.cell.today {
+  --cell: var(--acc-soft);
+}
 .cell button,
 .cell > span {
   width: 100%;
