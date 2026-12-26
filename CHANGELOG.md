@@ -9,6 +9,19 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.14.0] - 2026-12-26
+
+### Added
+
+- **Marks in the week view by time of day:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings. The legend says "Not taken yet" instead of "Still in the box".
+- **Whenever you like, in the same view:** a row with the medicines you used outside a schedule, on the days you did. A number shows more than one use.
+
+### Changed
+
+- Medicines to use whenever you like are at the end of the list on Today, over the full width, so long names fit and everything scrolls together.
+- In the week view, "Box" is now called "By time of day".
+- Tapping a planned dose on a later day in the week view shows it, without buttons to log it.
+
 ## [0.13.0] - 2026-12-26
 
 ### Added

@@ -86,6 +86,7 @@
 }
 .what b {
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .what span {
   font-size: 14px;
@@ -108,39 +109,11 @@
   background: var(--acc);
   color: var(--on-acc);
 }
-.quick {
-  position: sticky;
-  bottom: var(--tabs);
-  border-top: 1px solid var(--line);
-  background: var(--bg);
-}
-.grid {
-  max-width: 34rem;
-  max-height: 146px;
-  margin: 0 auto;
-  padding: 10px 20px;
+/* As wide as the circles above it. */
+.add {
+  flex: none;
+  width: 28px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
-  overflow: auto;
-}
-.quick button {
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 7px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--card);
-  text-align: left;
-}
-.quick button > app-icon {
+  place-items: center;
   color: var(--acc);
-}
-.quick b {
-  font-size: 14px;
-}
-.quick .what span {
-  font-size: 13px;
 }

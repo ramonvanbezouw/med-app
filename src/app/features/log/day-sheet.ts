@@ -55,24 +55,26 @@ import { TimeField } from '../../shared/time-field';
           @if (s.status === 'missed') {
             <p class="soft note">Marked as missed because nothing was logged that day.</p>
           }
-          <div class="choices">
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="s.status === 'taken'"
-              (click)="logger.mark(s, 'taken')"
-            >
-              {{ usedText(med()) }}
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="s.status === 'skipped'"
-              (click)="logger.mark(s, 'skipped')"
-            >
-              Skipped it
-            </button>
-          </div>
+          @if (!future()) {
+            <div class="choices">
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="s.status === 'taken'"
+                (click)="logger.mark(s, 'taken')"
+              >
+                {{ usedText(med()) }}
+              </button>
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="s.status === 'skipped'"
+                (click)="logger.mark(s, 'skipped')"
+              >
+                Skipped it
+              </button>
+            </div>
+          }
           @if (s.status === 'taken' && s.log; as l) {
             <app-time-field class="time" [time]="timeOf(l)" (timeChange)="setTime(l, $event)" />
             @if (isCounted(med())) {
@@ -85,6 +87,9 @@ import { TimeField } from '../../shared/time-field';
             }
           }
         </section>
+      }
+      @if (future()) {
+        <p class="soft note">Planned. You can log it on the day itself.</p>
       }
       @if (showExtra()) {
         <section>
@@ -197,8 +202,10 @@ export class DaySheet {
     return this.store.slots(this.med(), this.day()).filter((s) => !m || s.moment === m);
   });
   protected readonly extras = computed(() => this.store.extras(this.med().id, this.day()));
+  /** Days to come are only for looking ahead. */
+  protected readonly future = computed(() => this.day() > this.store.today());
   protected readonly showExtra = computed(
-    () => !this.moment() && (this.med().extra || this.extras().length > 0),
+    () => !this.future() && !this.moment() && (this.med().extra || this.extras().length > 0),
   );
 
   protected amount(s: Slot): string {

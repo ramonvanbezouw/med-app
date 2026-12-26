@@ -83,22 +83,23 @@
       <h2>Nothing planned today</h2>
     </div>
   }
-</div>
 
-@if (quick().length) {
-  <section class="quick" aria-label="Use whenever you like">
-    <div class="grid">
-      @for (q of quick(); track q.med.id) {
-        <button type="button" (click)="log(q.med)">
-          <span class="visually-hidden">Log </span>
-          <app-med-icon [look]="q.med.look" [size]="36" />
-          <span class="what">
-            <b>{{ q.med | called }}</b>
-            <span class="soft">{{ q.uses }}× today</span>
-          </span>
-          <app-icon name="plus" [size]="20" [weight]="2.2" />
-        </button>
-      }
-    </div>
-  </section>
-}
+  @if (quick().length) {
+    <section>
+      <h2 class="group-title">Whenever you like</h2>
+      <div class="rows">
+        @for (q of quick(); track q.med.id) {
+          <button type="button" class="tap" (click)="log(q.med)">
+            <span class="visually-hidden">Log </span>
+            <app-med-icon [look]="q.med.look" />
+            <span class="what">
+              <b>{{ q.med | called }}</b>
+              <span class="soft">{{ q.uses }}× today</span>
+            </span>
+            <span class="add"><app-icon name="plus" [size]="22" [weight]="2.2" /></span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Called } from '../../shared/called';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
 import { isCounted, onBody } from '../../core/med-types';
@@ -37,7 +38,7 @@ export function dotOf(all: readonly Slot[]): Dot {
 
 @Component({
   selector: 'app-week',
-  imports: [BodyFigure, Icon, MedIcon, DaySheet, Called],
+  imports: [NgTemplateOutlet, BodyFigure, Icon, MedIcon, DaySheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',
@@ -97,6 +98,22 @@ export class WeekPage {
       };
     }).filter((r) => r.cells[0].items.length),
   );
+  /** Uses outside the schedule: only medicines that have any this week, on the days they were used. */
+  protected readonly loose = computed(() => {
+    const meds = this.store
+      .meds()
+      .map((med) => ({ med, uses: this.days().map((d) => this.store.extras(med.id, d).length) }))
+      .filter((r) => r.uses.some((n) => n));
+    if (!meds.length) return [];
+    return this.days().map((day, i) => ({
+      day,
+      items: meds.map(({ med, uses }) => ({
+        med,
+        uses: uses[i],
+        label: `${callName(med)}, ${longDay(day)}, whenever you like: ${uses[i]} ${uses[i] === 1 ? 'use' : 'uses'}`,
+      })),
+    }));
+  });
   protected readonly anySkipped = computed(() =>
     this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'skipped'))),
   );
@@ -120,8 +137,8 @@ export class WeekPage {
             uses,
             size: varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
             text: dot === 'skipped' ? '−' : varies && amounts[i] ? num(amounts[i]) : '',
-            // Days to come can't be logged, and an empty day has nothing to correct.
-            tappable: !future && (days[i].length > 0 || uses > 0 || med.extra),
+            // An empty day has nothing to show, and days to come can't be logged.
+            tappable: days[i].length > 0 || (!future && (uses > 0 || med.extra)),
             label: this.label(med, day, dot, uses, planned, varies ? amounts[i] : 0),
           };
         });

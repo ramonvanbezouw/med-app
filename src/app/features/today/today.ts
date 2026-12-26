@@ -46,7 +46,7 @@ export class TodayPage {
     ...Array(this.count('skipped')).fill('skipped'),
     ...Array(this.left()).fill(''),
   ]);
-  /** Medicines that can be used at any time stay in reach under the list. */
+  /** Medicines that can be used at any time, at the end of the list. */
   protected readonly quick = computed(() =>
     this.store
       .meds()
