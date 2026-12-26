@@ -64,8 +64,10 @@ export class TodayPage {
     return doseText(s) + (s.optional ? ', optional' : '');
   }
 
-  protected toggle(s: Slot): void {
-    void this.logger.mark(s, s.status === 'taken' ? 'open' : 'taken');
+  /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */
+  protected tap(s: Slot): void {
+    if (s.log) this.logger.editRequest.set(s.log);
+    else void this.logger.mark(s, 'taken');
   }
 
   protected log(med: Med): void {

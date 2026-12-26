@@ -529,9 +529,38 @@ test('logs a part of a dose, and the whole dose again after clearing it', async 
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(dose).toHaveText(/1.5 of 2 tablets/);
   await dose.click();
+  await page.getByRole('button', { name: 'Remove this log' }).click();
   await dose.click();
-  await expect(dose).toHaveAttribute('aria-pressed', 'true');
+  await expect(dose).toHaveText(/taken/);
   await expect(dose).not.toHaveText(/ of 2/);
+});
+
+test('shows the details of a logged dose on Today, without clearing it', async ({ page }) => {
+  await openSeeded(page);
+  const dose = page.getByRole('button', { name: /^Ointment/ }).first();
+  await dose.click();
+  const where = page.getByRole('dialog', { name: 'Where did you use it?' });
+  await where.getByRole('button', { name: 'Left knee' }).click();
+  await where.getByRole('button', { name: 'Right knee' }).click();
+  await where.getByRole('button', { name: 'Save' }).click();
+  await expect(dose).toHaveText(/Knees.*taken/);
+
+  await dose.click();
+  const sheet = page.getByRole('dialog', { name: 'Change this use' });
+  await expect(sheet.getByRole('button', { name: 'Left knee' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(dose).toHaveText(/Knees.*taken/);
+
+  await dose.click();
+  await sheet.getByRole('button', { name: 'Remove this log' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(dose).not.toHaveText(/taken/);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(dose).toHaveText(/Knees.*taken/);
 });
 
 test('clears a logged dose in the week view, with an undo', async ({ page }) => {

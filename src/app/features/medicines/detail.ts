@@ -178,8 +178,7 @@ export class DetailPage {
   }
 
   protected async removeLog(log: Log): Promise<void> {
-    if (await this.store.removeLog(log.id))
-      this.toast.show('Removed', () => void this.store.putLog(log));
+    await this.logger.remove(log);
   }
 
   protected async toggleStopped(): Promise<void> {

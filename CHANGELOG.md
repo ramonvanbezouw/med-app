@@ -9,6 +9,14 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.16.0] - 2026-12-26
+
+### Changed
+
+- Tapping a logged dose on Today opens its details instead of clearing it, so body parts don't get lost. "Remove this log" in the details clears it, with an undo.
+- Changing a logged use to skipped in the week view offers an undo too.
+- Body parts have shorter names in lists: "Knees" for both knees, and "Left leg", "Arms" or "Back" when all of its parts are covered.
+
 ## [0.15.0] - 2026-12-26
 
 ### Added
