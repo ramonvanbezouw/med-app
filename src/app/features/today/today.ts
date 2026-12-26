@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   inject,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
@@ -17,10 +19,11 @@ import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
+import { Swipe } from '../../shared/swipe';
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, Icon, MedIcon, AppMark, Called],
+  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.css',
@@ -31,6 +34,7 @@ export class TodayPage {
   protected readonly update = inject(UpdateService);
 
   protected readonly timeOf = timeOf;
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
   /** The day in the address, to open one from the week view. */
   readonly asked = input<string>(undefined, { alias: 'day' });
   /** An earlier day to look back at, or null for today, also when midnight passes. */
@@ -91,6 +95,19 @@ export class TodayPage {
   protected go(days: number): void {
     const day = addDays(this.day(), days);
     this.picked.set(day < this.store.today() ? day : null);
+  }
+
+  /** The day before or after, sliding in from its side. There is nothing after today. */
+  protected swipe(days: 1 | -1): void {
+    if (!this.store.meds().length || (days > 0 && !this.past())) return;
+    this.go(days);
+    // Back to the top, where the title says which day this is.
+    scrollTo(0, 0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.page().nativeElement.animate(
+      [{ transform: `translateX(${days * 48}px)`, opacity: 0 }, {}],
+      { duration: 180, easing: 'ease-out' },
+    );
   }
 
   /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */

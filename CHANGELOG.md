@@ -15,6 +15,7 @@ and publishes a GitHub release with these notes.
 
 - **History on a medicine's page:** the last four weeks with the same circles as in the week view, and earlier weeks if there are any. Tap a circle to see or correct it.
 - Tapping a date at the top of the week view opens the list of that day, to check off or correct.
+- Swipe right on Today for the day before, and left to come back.
 
 ### Changed
 
