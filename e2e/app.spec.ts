@@ -261,7 +261,8 @@ test('chooses the color of the letters, and goes back to automatic', async ({ pa
   await expect(letter).toHaveAttribute('fill', '#FFFFFF');
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: 'Save medicine' }).click();
-  await page.goto('/#/today');
+  // Saving goes back to Today by itself; reload only after that.
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await page.reload();
   const today = page
     .getByRole('button', { name: /^Vitamin D3/ })
