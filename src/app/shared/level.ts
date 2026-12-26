@@ -32,6 +32,11 @@ import { LEVEL_LABEL, Level } from '../core/models';
       --c: var(--acc);
       display: inline-flex;
       gap: 2px;
+      /* After the text, so the blocks line up in a list. */
+      order: 1;
+    }
+    :host(.stack) .blocks {
+      order: 0;
     }
     .low {
       --c: var(--bad);

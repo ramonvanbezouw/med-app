@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { relativeDay } from '../../core/days';
 import { Med, Pack } from '../../core/models';
-import { byUseBy, lastAdded, needsAttention, newPack, useByText } from '../../core/packs';
+import {
+  byBrand,
+  byUseBy,
+  lastAdded,
+  needsAttention,
+  newPack,
+  useBy,
+  useByText,
+} from '../../core/packs';
 import { Store } from '../../core/store';
 import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
@@ -39,7 +47,7 @@ export class InventoryPage {
       .filter((r) => !r.pack.trashed)
       .sort((a, b) => byUseBy(a.pack, b.pack)),
   );
-  /** One item per medicine, in the order of its soonest package. */
+  /** One item per medicine, in the order of its soonest package. Its packages are per brand. */
   protected readonly groups = computed(() => {
     const groups = new Map<string, { med: Med; packs: Pack[] }>();
     for (const { med, pack } of this.current()) {
@@ -47,7 +55,7 @@ export class InventoryPage {
       if (group) group.packs.push(pack);
       else groups.set(med.id, { med, packs: [pack] });
     }
-    return [...groups.values()];
+    return [...groups.values()].map((g) => ({ med: g.med, brands: byBrand(g.packs) }));
   });
   protected readonly trashed = computed(() =>
     this.packRows()
@@ -60,7 +68,7 @@ export class InventoryPage {
   });
 
   protected readonly place = packPlace;
-  protected readonly dateText = (p: Pack) => useByText(p, true);
+  protected readonly dateText = (p: Pack) => (useBy(p) ? useByText(p, true) : '');
   protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());
   protected readonly when = (p: Pack) => relativeDay(p.trashed!, this.store.today());
 

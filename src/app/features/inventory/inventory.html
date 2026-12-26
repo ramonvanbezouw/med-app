@@ -22,24 +22,31 @@
         <div class="group">
           <app-med-icon [look]="g.med.look" [size]="42" />
           <ul [attr.aria-label]="g.med | called">
-            @for (p of g.packs; track p.id; let first = $first) {
-              <li>
-                <button
-                  type="button"
-                  class="pack"
-                  [class.line]="!first"
-                  (click)="open.set({ pack: p, isNew: false })"
-                >
-                  <span class="what">
-                    <b [class.visually-hidden]="!first">{{ g.med | called }}</b>
-                    <span>{{ place(p) || 'No place' }}</span>
-                  </span>
-                  <span class="right">
-                    <span class="date" [class.urgent]="urgent(p)">{{ dateText(p) }}</span>
-                    <app-level [level]="p.level" />
-                  </span>
-                </button>
-              </li>
+            @for (brand of g.brands; track brand[0].id; let firstBrand = $first) {
+              @for (p of brand; track p.id; let first = $first) {
+                <li>
+                  <button
+                    type="button"
+                    class="pack"
+                    [class.line]="first && !firstBrand"
+                    [class.same]="!first"
+                    (click)="open.set({ pack: p, isNew: false })"
+                  >
+                    <span class="what">
+                      <b [class.visually-hidden]="!first || !firstBrand">{{ g.med | called }}</b>
+                      <span>{{ place(p) || 'No place' }}</span>
+                    </span>
+                    <span class="right">
+                      @if (dateText(p); as d) {
+                        <span class="date" [class.urgent]="urgent(p)"
+                          ><small>Exp</small> {{ d }}</span
+                        >
+                      }
+                      <app-level [level]="p.level" />
+                    </span>
+                  </button>
+                </li>
+              }
             }
           </ul>
         </div>

@@ -1,6 +1,14 @@
 .pack {
   min-height: 60px;
 }
+/* The first lines of both sides level, also when the place wraps. */
+.group .pack:has(.date) {
+  align-items: baseline;
+}
+.pack.same {
+  min-height: 44px;
+  padding-top: 0;
+}
 .group {
   display: flex;
   gap: 12px;
@@ -30,6 +38,14 @@
 .date {
   font-size: 15px;
   font-weight: 500;
+}
+/* Fainter than the date, but red along with it. */
+.date small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.date:not(.urgent) small {
+  color: var(--soft);
 }
 .urgent {
   color: var(--bad);
