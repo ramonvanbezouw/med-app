@@ -31,12 +31,13 @@ export type IconName =
     >
       @switch (name()) {
         @case ('today') {
-          <rect x="3.5" y="4" width="17" height="16" rx="4" />
-          <path d="M3.5 12H20.5M12 12V20" />
+          <circle cx="12" cy="12" r="8.6" />
+          <path d="M8.2 12.3L10.9 15L15.9 9.6" />
         }
         @case ('week') {
-          <rect x="2.5" y="6" width="19" height="12" rx="3.5" />
-          <path d="M7.3 6V18M12 6V18M16.7 6V18" />
+          <rect x="3.8" y="5" width="16.4" height="15" rx="3.2" />
+          <path d="M3.8 10H20.2M8 3V6.6M16 3V6.6" />
+          <path stroke-width="2.3" d="M8 13.2h0M12 13.2h0M16 13.2h0M8 16.8h0M12 16.8h0M16 16.8h0" />
         }
         @case ('meds') {
           <g transform="rotate(-45 12 12)">
