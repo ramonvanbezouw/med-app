@@ -1,4 +1,5 @@
-.settings {
+.actions {
+  display: flex;
   margin-right: -10px;
 }
 .update {
@@ -103,6 +104,9 @@
 }
 .check.optional {
   border-style: dashed;
+}
+.check.missed {
+  border-color: var(--bad);
 }
 .check.on {
   border-color: var(--acc);

@@ -87,6 +87,11 @@ export interface Plan {
    * from before 0.2.0; read it with `isOptional`.
    */
   optional?: boolean;
+  /**
+   * Set when `from` was in the past already: the day keeping track began. Doses before it that
+   * aren't logged are unknown, not missed.
+   */
+  tracked?: Day;
 }
 
 export interface Med {

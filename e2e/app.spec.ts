@@ -370,6 +370,52 @@ test('keeps scheduled doses optional until the schedule is made required', async
   ).toBeVisible();
 });
 
+test('goes back a day on Today to log what was missed', async ({ page }) => {
+  await openSeeded(page);
+  await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Previous day' }).click();
+  await expect(page.getByRole('heading', { name: 'Tuesday' })).toBeVisible();
+  await expect(page.getByText('Tuesday 22 December')).toBeVisible();
+  const missed = page.getByRole('button', { name: 'Iron drops 20 drops, missed' });
+  await missed.click();
+  await expect(missed).toHaveCount(0);
+  await page.getByRole('button', { name: 'Log Cough syrup' }).click();
+  await expect(page.getByText('1× that day')).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next day' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Iron drops, Tuesday 22 December, dinner: taken' }),
+  ).toBeVisible();
+});
+
+test('logs days from before a medicine was added, with an earlier start', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/new');
+  await page.getByLabel('Name', { exact: true }).fill('Zinc');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  const past = page.getByRole('switch', { name: /^Also for days that passed/ });
+  await expect(past).toHaveCount(0);
+  await page.getByLabel('Starts').fill('2026-12-23');
+  await expect(past).toBeChecked();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('button', { name: 'Previous day' }).click();
+  await expect(page.getByRole('heading', { name: 'Yesterday' })).toBeVisible();
+  // Not called missed: the app didn't know about it yet.
+  await page.getByRole('button', { name: 'Zinc 1 tablet', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Zinc 1 tablet.*taken/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Week' }).click();
+  await expect(page.getByRole('button', { name: /^Zinc, Thursday.*: taken/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Zinc, Wednesday.*: not logged/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Zinc, Tuesday/ })).toBeDisabled();
+});
+
 test('makes a schedule optional without allowing extra uses', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/om/edit');

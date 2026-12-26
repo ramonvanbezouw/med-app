@@ -9,7 +9,11 @@ export type DraftKind = PlanKind | 'none';
 
 /** What the add and edit screens work on: a medicine with one plan, without its history. */
 export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> &
-  Required<Omit<Plan, 'from' | 'kind'>> & { kind: DraftKind };
+  Required<Omit<Plan, 'from' | 'kind' | 'tracked'>> & {
+    kind: DraftKind;
+    /** With a start in the past: whether the schedule counts for the days since then too. */
+    past: boolean;
+  };
 
 export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   pill: [
@@ -76,17 +80,19 @@ export function newDraft(today: Day): Draft {
     steps: [],
     keepLast: false,
     optional: false,
+    past: false,
   };
 }
 
 export function draftOf(med: Med): Draft {
   const { plans: _, id: __, stopped: ___, ...rest } = med;
-  const { from: ____, ...plan } = latestPlan(med);
+  const { from: ____, tracked: _____, ...plan } = latestPlan(med);
   return {
     ...rest,
     ...plan,
     kind: isUnscheduled(med) ? 'none' : plan.kind,
     optional: isOptional(med, latestPlan(med)),
+    past: false,
   };
 }
 
@@ -149,7 +155,7 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
   const kind = d.kind === 'none' ? 'needed' : d.kind;
   const needed = kind === 'needed';
   const started = existing && latestPlan(existing).start;
-  const plan: Omit<Plan, 'from'> = {
+  const plan: Omit<Plan, 'from' | 'tracked'> = {
     // Without moments, an unused start date can't make it look different, or make it wait.
     start: needed ? (started && started < today ? started : today) : d.start,
     kind,
@@ -161,10 +167,10 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
   };
   // Written down per plan, so switching extra uses on or off leaves past days alone.
   const earlier = existing?.plans.map((p) => ({ ...p, optional: isOptional(existing, p) })) ?? [];
-  const plans =
-    earlier.length && samePlan(earlier[earlier.length - 1], plan)
-      ? earlier
-      : withPlan(earlier, plan, today);
+  const last = earlier.at(-1);
+  const past = !needed && d.past;
+  const same = !!last && samePlan(last, plan) && !(past && last.from > plan.start);
+  const plans = same ? earlier : withPlan(earlier, plan, today, past);
   return {
     id,
     type,

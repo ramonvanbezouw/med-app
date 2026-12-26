@@ -89,3 +89,13 @@ it('names what is missing', () => {
   expect(scheduleProblem({ ...base, doses: { morning: 0 } })).toContain('above zero');
   expect(scheduleProblem({ ...base, kind: 'weekdays', weekdays: [] })).toContain('day');
 });
+
+it('only plans days that passed when asked, also for a start that was saved before', () => {
+  const med = toMed({ ...base, start: '2026-12-01' }, 'm', today);
+  expect(med.plans.map((p) => p.from)).toEqual([today]);
+  expect(toMed(draftOf(med), 'm', today, med).plans).toEqual(med.plans);
+  const past = toMed({ ...draftOf(med), past: true }, 'm', today, med);
+  expect(past.plans.map((p) => [p.from, p.tracked])).toEqual([['2026-12-01', today]]);
+  // Saving once more without a change keeps it.
+  expect(toMed(draftOf(past), 'm', today, past).plans).toEqual(past.plans);
+});

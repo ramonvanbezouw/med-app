@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
-import { WEEKDAYS } from '../../core/days';
+import { WEEKDAYS, shortDay } from '../../core/days';
 import { TYPES, sideOf } from '../../core/med-types';
 import {
   Look,
@@ -129,6 +129,8 @@ export class EditPage implements OnInit {
   /** Half tablets are common; liquids go by whole ones, or type the exact amount. */
   protected readonly by = computed(() => (this.draft().type === 'pill' ? 0.5 : 1));
 
+  protected readonly startText = computed(() => shortDay(this.draft().start, this.store.today()));
+
   ngOnInit(): void {
     const med = this.existing();
     if (med) this.draft.set(draftOf(med));
@@ -153,6 +155,11 @@ export class EditPage implements OnInit {
   }
   protected setKind(kind: DraftKind): void {
     this.patch(withKind(this.draft(), kind, this.store.today()));
+  }
+  /** Picking a day in the past is for planning the days since then. */
+  protected setStart(day: string): void {
+    const start = day || this.store.today();
+    this.patch({ start, past: start < this.store.today() });
   }
   protected toggleMoment(m: Moment): void {
     this.patch(toggleMoment(this.draft(), m));

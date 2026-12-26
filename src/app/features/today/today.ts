@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
-import { longDay } from '../../core/days';
+import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
@@ -24,9 +24,17 @@ export class TodayPage {
   protected readonly update = inject(UpdateService);
 
   protected readonly timeOf = timeOf;
-  protected readonly date = computed(() => longDay(this.store.today()));
+  /** An earlier day to look back at, or null for today, also when midnight passes. */
+  private readonly picked = signal<Day | null>(null);
+  protected readonly day = computed(() => this.picked() ?? this.store.today());
+  protected readonly past = computed(() => this.day() < this.store.today());
+  protected readonly title = computed(() => {
+    const [day, today] = [this.day(), this.store.today()];
+    return day < addDays(today, -1) ? WEEKDAYS[weekday(day)] : relativeDay(day, today);
+  });
+  protected readonly date = computed(() => longDay(this.day()));
   private readonly slots = computed(() =>
-    this.store.meds().flatMap((m) => this.store.slots(m, this.store.today())),
+    this.store.meds().flatMap((m) => this.store.slots(m, this.day())),
   );
   protected readonly groups = computed(() =>
     MOMENTS.map((m) => ({
@@ -39,7 +47,11 @@ export class TodayPage {
   private readonly counted = computed(() => this.slots().filter((s) => !s.optional));
   protected readonly total = computed(() => this.counted().length);
   protected readonly taken = computed(() => this.count('taken'));
-  protected readonly left = computed(() => this.count('open'));
+  protected readonly left = computed(() => this.count('open') + this.count('missed'));
+  protected readonly leftText = computed(() => {
+    if (!this.left()) return 'All done';
+    return `${this.left()} ${this.past() ? 'not logged' : 'to go'}`;
+  });
   /** One block per dose: first what's taken, then skipped, then what's left. */
   protected readonly blocks = computed(() => [
     ...Array(this.taken()).fill('on'),
@@ -50,8 +62,8 @@ export class TodayPage {
   protected readonly quick = computed(() =>
     this.store
       .meds()
-      .filter((m) => m.extra && !m.stopped)
-      .map((med) => ({ med, uses: this.store.extras(med.id, this.store.today()).length })),
+      .filter((m) => m.extra && (!m.stopped || this.day() < m.stopped))
+      .map((med) => ({ med, uses: this.store.extras(med.id, this.day()).length })),
   );
 
   private count(status: Slot['status']): number {
@@ -61,7 +73,12 @@ export class TodayPage {
   protected detail(s: Slot): string {
     if (s.status === 'skipped') return 'Skipped';
     if (s.log?.spots.length) return logText(s.med, s.log, doseText(s));
-    return doseText(s) + (s.optional ? ', optional' : '');
+    return doseText(s) + (s.optional ? ', optional' : s.status === 'missed' ? ', missed' : '');
+  }
+
+  protected go(days: number): void {
+    const day = addDays(this.day(), days);
+    this.picked.set(day < this.store.today() ? day : null);
   }
 
   /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */
@@ -71,6 +88,6 @@ export class TodayPage {
   }
 
   protected log(med: Med): void {
-    void this.logger.extra(med, this.store.today());
+    void this.logger.extra(med, this.day());
   }
 }

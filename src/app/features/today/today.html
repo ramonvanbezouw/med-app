@@ -1,12 +1,30 @@
 <div class="page">
   <header class="head">
     <div>
-      <h1 tabindex="-1">Today</h1>
-      <p>{{ date() }}</p>
+      <h1 tabindex="-1">{{ title() }}</h1>
+      <p aria-live="polite">{{ date() }}</p>
     </div>
-    <a class="icon-btn settings" routerLink="/settings" aria-label="Settings">
-      <app-icon name="gear" />
-    </a>
+    <div class="actions">
+      @if (!past()) {
+        <a class="icon-btn" routerLink="/settings" aria-label="Settings">
+          <app-icon name="gear" />
+        </a>
+      }
+      @if (store.meds().length) {
+        <button type="button" class="icon-btn" aria-label="Previous day" (click)="go(-1)">
+          <app-icon name="back" />
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Next day"
+          [disabled]="!past()"
+          (click)="go(1)"
+        >
+          <app-icon name="next" />
+        </button>
+      }
+    </div>
   </header>
 
   @if (update.available()) {
@@ -29,7 +47,7 @@
       <div class="progress">
         <div class="numbers">
           <span>{{ taken() }} of {{ total() }} taken</span>
-          <span class="soft">{{ left() ? left() + ' to go' : 'All done' }}</span>
+          <span class="soft">{{ leftText() }}</span>
         </div>
         <div class="bar" aria-hidden="true">
           @for (b of blocks(); track $index) {
@@ -54,6 +72,7 @@
                   class="check"
                   [class.on]="s.status === 'taken'"
                   [class.optional]="s.status === 'optional'"
+                  [class.missed]="s.status === 'missed'"
                 >
                   @if (s.status === 'taken') {
                     <span class="visually-hidden">, taken</span>
@@ -76,7 +95,13 @@
     }
   } @else {
     <div class="empty">
-      <h2>Nothing planned today</h2>
+      <h2>Nothing planned {{ past() ? 'on this day' : 'today' }}</h2>
+      @if (past()) {
+        <p>
+          To log doses from before you added a medicine, edit it and give its schedule an earlier
+          start.
+        </p>
+      }
     </div>
   }
 
@@ -90,7 +115,7 @@
             <app-med-icon [look]="q.med.look" />
             <span class="what">
               <b>{{ q.med | called }}</b>
-              <span class="soft">{{ q.uses }}× today</span>
+              <span class="soft">{{ q.uses }}× {{ past() ? 'that day' : 'today' }}</span>
             </span>
             <span class="add"><app-icon name="plus" [size]="22" [weight]="2.2" /></span>
           </button>

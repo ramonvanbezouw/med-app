@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.17.0] - 2026-12-26
+
+### Added
+
+- **Earlier days on Today:** the arrows at the top go back a day at a time, to check off or correct what was planned then.
+- **A schedule that started earlier:** with a start date in the past, you can log the days since then. Doses you don't fill in from before you added the schedule stay empty, not missed.
+
 ## [0.16.0] - 2026-12-26
 
 ### Changed

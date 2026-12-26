@@ -161,6 +161,32 @@ describe('withPlan', () => {
     expect(day(med({ plans }), '2026-12-24')).toEqual([]);
   });
 
+  it('plans days that passed when asked, without calling them missed', () => {
+    const today = '2026-12-25';
+    const plans = withPlan([], plan({ start: '2026-12-20' }), today, true);
+    const m = med({ plans });
+    expect(day(m, '2026-12-19')).toEqual([]);
+    expect(day(m, '2026-12-20')).toEqual(['morning 1 open']);
+    expect(day(m, '2026-12-24', undefined, [log({ day: '2026-12-24' })])).toEqual([
+      'morning 1 taken',
+    ]);
+    // From the day it was added on, it is known.
+    expect(day(m, '2026-12-25', '2026-12-26')).toEqual(['morning 1 missed']);
+  });
+
+  it('keeps missed doses missed when an existing schedule gets an earlier start', () => {
+    const added = plan({ from: '2026-12-22', start: '2026-12-22' });
+    const plans = withPlan([added], plan({ start: '2026-12-20' }), '2026-12-25', true);
+    const m = med({ plans });
+    expect(plans).toHaveLength(1);
+    expect(day(m, '2026-12-21')).toEqual(['morning 1 open']);
+    expect(day(m, '2026-12-22')).toEqual(['morning 1 missed']);
+    // And again, with a start that is earlier still.
+    const again = withPlan(plans, plan({ start: '2026-12-10' }), '2026-12-25', true);
+    expect(day(med({ plans: again }), '2026-12-21')).toEqual(['morning 1 open']);
+    expect(day(med({ plans: again }), '2026-12-22')).toEqual(['morning 1 missed']);
+  });
+
   it('sees plans with the same doses as equal, whatever the order they were picked in', () => {
     expect(
       samePlan(
