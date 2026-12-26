@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { Day, longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { Log, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
-import { Slot, SlotStatus, amountText, doseText } from '../../core/schedule';
+import { Slot, amountText, doseText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
@@ -30,10 +30,17 @@ import { spotsText } from './spot-sheet';
       </div>
       @for (s of slots(); track s.moment) {
         <section>
-          <h3>
-            {{ moments[s.moment]
-            }}<span class="soft">, {{ amount(s) }}{{ s.optional ? ', optional' : '' }}</span>
-          </h3>
+          <div class="moment">
+            <h3>
+              {{ moments[s.moment]
+              }}<span class="soft">, {{ amount(s) }}{{ s.optional ? ', optional' : '' }}</span>
+            </h3>
+            @if (s.log) {
+              <button type="button" class="link-btn" (click)="logger.mark(s, 'open')">
+                Clear<span class="visually-hidden"> {{ moments[s.moment] }}</span>
+              </button>
+            }
+          </div>
           @if (s.log?.spots?.length) {
             <p class="soft note">{{ spots(s.log!.spots) }}</p>
           }
@@ -45,7 +52,7 @@ import { spotsText } from './spot-sheet';
               type="button"
               class="chip"
               [attr.aria-pressed]="s.status === 'taken'"
-              (click)="mark(s, 'taken')"
+              (click)="logger.mark(s, 'taken')"
             >
               {{ med().type === 'topical' ? 'Used it' : 'Took it' }}
             </button>
@@ -53,17 +60,9 @@ import { spotsText } from './spot-sheet';
               type="button"
               class="chip"
               [attr.aria-pressed]="s.status === 'skipped'"
-              (click)="mark(s, 'skipped')"
+              (click)="logger.mark(s, 'skipped')"
             >
               Skipped it
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="!s.log"
-              (click)="mark(s, 'missed')"
-            >
-              {{ !past() ? 'Not yet' : s.optional ? 'Not used' : 'Missed' }}
             </button>
           </div>
           @if (s.status === 'taken' && s.log; as l) {
@@ -114,13 +113,20 @@ import { spotsText } from './spot-sheet';
       font-size: 17px;
       font-weight: 500;
     }
+    .moment {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
     .note {
       margin-top: 4px;
       font-size: 15px;
     }
     .choices {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 12px;
     }
@@ -156,7 +162,6 @@ export class DaySheet {
   protected readonly moments = MOMENT_LABEL;
   protected readonly spots = spotsText;
   protected readonly timeOf = timeOf;
-  protected readonly past = computed(() => this.day() < this.store.today());
   protected readonly slots = computed(() => {
     const m = this.moment();
     return this.store.slots(this.med(), this.day()).filter((s) => !m || s.moment === m);
@@ -180,10 +185,5 @@ export class DaySheet {
 
   protected setAmount(log: Log, amount: number): void {
     void this.store.putLog({ ...log, amount });
-  }
-
-  protected mark(slot: Slot, status: SlotStatus): void {
-    if (status === 'missed' && !slot.log) return;
-    void this.logger.mark(slot, status);
   }
 }

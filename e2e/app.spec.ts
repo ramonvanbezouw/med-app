@@ -218,6 +218,20 @@ test('logs a part of a dose, and the whole dose again after clearing it', async 
   await expect(dose).not.toHaveText(/ of 2/);
 });
 
+test('clears a logged dose in the week view, with an undo', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: /^Vitamin D3, Thu.*: taken/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Vitamin D3' });
+  await sheet.getByRole('button', { name: 'Clear Morning' }).click();
+  await expect(sheet.getByText('Marked as missed')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Clear/ })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: /^Vitamin D3, Thu.*: missed/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: /^Vitamin D3, Thu.*: taken/ })).toBeVisible();
+});
+
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');

@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.4.1] - 2026-12-26
+
+### Changed
+
+- Correcting a dose in the week view no longer has a "Not yet" or "Missed" button. A logged dose has a "Clear" link instead.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
