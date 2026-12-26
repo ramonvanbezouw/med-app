@@ -9,6 +9,16 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.13.0] - 2026-12-26
+
+### Added
+
+- **Where, in the week view:** under the medicines, a body figure for each ointment, patch and injection shows where you used it that week.
+
+### Changed
+
+- The more often a body part was used, the stronger its color, also on the medicine's own page.
+
 ## [0.12.0] - 2026-12-26
 
 ### Added
