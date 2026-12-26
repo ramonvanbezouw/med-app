@@ -1,22 +1,22 @@
 /** The twelve icon colors. Stored with each medicine as #RRGGBB. */
 export const PALETTE = [
   { hex: '#FFFFFF', name: 'White' },
-  { hex: '#FBE08A', name: 'Yellow' },
-  { hex: '#FFC199', name: 'Orange' },
-  { hex: '#F69C9B', name: 'Red' },
-  { hex: '#F8B7D6', name: 'Pink' },
-  { hex: '#CAB3F5', name: 'Purple' },
-  { hex: '#9DB9F7', name: 'Blue' },
-  { hex: '#B8E2FB', name: 'Light blue' },
-  { hex: '#93D6CB', name: 'Teal' },
-  { hex: '#BFECC4', name: 'Mint' },
-  { hex: '#D7B998', name: 'Brown' },
-  { hex: '#BFC7D4', name: 'Grey' },
+  { hex: '#FFDC6B', name: 'Yellow' },
+  { hex: '#FF9F57', name: 'Orange' },
+  { hex: '#E9616B', name: 'Red' },
+  { hex: '#FFB9D8', name: 'Pink' },
+  { hex: '#A884E6', name: 'Purple' },
+  { hex: '#5F8FEF', name: 'Blue' },
+  { hex: '#A8DDF9', name: 'Light blue' },
+  { hex: '#35AFA2', name: 'Teal' },
+  { hex: '#B9E89B', name: 'Mint' },
+  { hex: '#AD7B56', name: 'Brown' },
+  { hex: '#97A1B3', name: 'Grey' },
 ] as const;
 /** What the automatic letter color uses on light backgrounds. */
 export const BLACK = '#141A2E';
 
-/** Letter colors: deeper than the palette, because soft letters don't read on soft colors. */
+/** Letter colors: deeper than the palette, so letters stay readable on it. */
 export const INKS = [
   { hex: BLACK, name: 'Black' },
   { hex: '#FFFFFF', name: 'White' },
@@ -33,25 +33,44 @@ export const INKS = [
   { hex: '#4C586A', name: 'Grey' },
 ] as const;
 
-/** The palette from before 0.2.0, in the order of the one above. */
+/** The palettes of earlier versions, each in the order of the one above. */
 const EARLIER = [
-  '#FFFFFF',
-  '#F2C230',
-  '#E8862E',
-  '#D9483B',
-  '#E07AA8',
-  '#8E63CE',
-  '#4C8FE0',
-  '#A5CDF7',
-  '#2A9D8F',
-  '#8FDACD',
-  '#A8642A',
-  '#7E8A97',
+  // before 0.2.0
+  [
+    '#FFFFFF',
+    '#F2C230',
+    '#E8862E',
+    '#D9483B',
+    '#E07AA8',
+    '#8E63CE',
+    '#4C8FE0',
+    '#A5CDF7',
+    '#2A9D8F',
+    '#8FDACD',
+    '#A8642A',
+    '#7E8A97',
+  ],
+  // 0.2.0 up to the version that brought the current one
+  [
+    '#FFFFFF',
+    '#FBE08A',
+    '#FFC199',
+    '#F69C9B',
+    '#F8B7D6',
+    '#CAB3F5',
+    '#9DB9F7',
+    '#B8E2FB',
+    '#93D6CB',
+    '#BFECC4',
+    '#D7B998',
+    '#BFC7D4',
+  ],
 ];
 
-/** A color from the earlier palette becomes its successor; any other stays as it is. */
+/** A color from an earlier palette becomes its successor; any other stays as it is. */
 export function currentColor(hex: string): string {
-  return PALETTE[EARLIER.indexOf(hex.toUpperCase())]?.hex ?? hex;
+  const at = EARLIER.map((p) => p.indexOf(hex.toUpperCase())).find((i) => i >= 0);
+  return at === undefined ? hex : PALETTE[at].hex;
 }
 
 function rgb(hex: string): number[] {
@@ -76,18 +95,6 @@ function contrast(a: string, b: string): number {
 export function textOn(...backgrounds: string[]): string {
   const worst = (c: string) => Math.min(...backgrounds.map((b) => contrast(c, b)));
   return worst('#FFFFFF') > worst(BLACK) ? '#FFFFFF' : BLACK;
-}
-
-/** `amount` of `a` mixed into `b`. */
-export function mix(a: string, b: string, amount: number): string {
-  const [x, y] = [rgb(a), rgb(b)];
-  return `#${x
-    .map((v, i) =>
-      Math.round(v * amount + y[i] * (1 - amount))
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
 }
 
 export const isLight = (hex: string) => luminance(hex) > 0.8;

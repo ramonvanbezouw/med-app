@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.6.0] - 2026-12-26
+
+### Changed
+
+- **Icons:** simpler, bolder shapes with one outline around the whole shape and larger letters. Oval and rectangular tablets now lie straight.
+- **Colors:** the same twelve colors, further apart so they are easier to tell from each other. Medicines you already added move to the new version of their color.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added

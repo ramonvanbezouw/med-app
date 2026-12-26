@@ -18,7 +18,7 @@
   --bad-soft: #fbe4e1;
   --scrim: rgb(24 32 56 / 0.45);
   /* The circle behind a medicine icon: this much of its color, mixed into this base. */
-  --tint-amount: 24%;
+  --tint-amount: 36%;
   --tint-base: #ffffff;
   /* How often an area was used, on the body figure. */
   --heat: #7a4fbc;
@@ -40,7 +40,7 @@
   --bad: #ff9c8f;
   --bad-soft: #45211f;
   --scrim: rgb(4 6 12 / 0.62);
-  --tint-amount: 34%;
+  --tint-amount: 42%;
   --tint-base: #1a2031;
   --heat: #c3a2f2;
   --on-heat: #141a2e;
