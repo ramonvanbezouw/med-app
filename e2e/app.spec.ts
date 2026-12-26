@@ -377,6 +377,23 @@ test('keeps a medicine without a schedule, off Today', async ({ page }) => {
   await expect(page.getByLabel(/Ointment, Fri/)).toHaveCount(0);
 });
 
+test('shows where an ointment was used in the week, stronger where it was used more', async ({
+  page,
+}) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Week' }).click();
+  const card = page.locator('.where');
+  await expect(card.getByRole('heading')).toHaveText(/Ointment Where, this week/);
+  await expect(card.getByText(/Left elbow: 7 times/)).toBeAttached();
+  const heat = await card
+    .locator('.area.on')
+    .evaluateAll((l) => l.map((e) => parseInt((e as SVGElement).style.getPropertyValue('--heat'))));
+  expect(Math.max(...heat)).toBe(100);
+  expect(Math.min(...heat)).toBeLessThan(40);
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await expect(card).toHaveCount(0);
+});
+
 test('sets the time of a dose and of an extra use', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Omega 3 1 capsule' }).click();

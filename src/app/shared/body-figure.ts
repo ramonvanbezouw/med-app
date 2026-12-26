@@ -27,6 +27,7 @@ let nextId = 0;
   template: `
     <div
       class="frame"
+      [class.heatmap]="!picked()"
       [style.--c]="color()"
       [style.--on]="onColor()"
       [style.width.px]="width()"
@@ -55,7 +56,7 @@ let nextId = 0;
                   <clipPath [attr.id]="uid + a.name.replaceAll(' ', '')">
                     <path [attr.d]="a.path" />
                   </clipPath>
-                  <path class="area on" [attr.d]="a.path" />
+                  <path class="area on" [style.--heat]="heat(a.name)" [attr.d]="a.path" />
                   <!-- The part of the body's own outline along this area. -->
                   <g [attr.clip-path]="'url(#' + uid + a.name.replaceAll(' ', '') + ')'">
                     <path class="edge" [attr.d]="side.outline" />
@@ -73,6 +74,7 @@ let nextId = 0;
           <path
             class="area"
             [class.on]="filled('Head')"
+            [style.--heat]="heat('Head')"
             [attr.d]="head"
             [attr.clip-path]="'url(#' + uid + 'h)'"
           />
@@ -110,6 +112,7 @@ let nextId = 0;
             class="count"
             [class.beside]="c.thin"
             [class.left]="c.left"
+            [class.faint]="c.faint"
             [style.left.px]="c.x"
             [style.top.px]="c.y"
             [style.width.px]="c.w"
@@ -125,8 +128,13 @@ let nextId = 0;
   `,
   styles: `
     .frame {
+      --body: var(--shell);
       position: relative;
       margin: 0 auto;
+    }
+    /* Fainter, so that a pale color stands out in a few steps. */
+    .heatmap {
+      --body: var(--shell-faint);
     }
     svg {
       position: absolute;
@@ -134,7 +142,7 @@ let nextId = 0;
       display: block;
     }
     .area {
-      fill: var(--shell);
+      fill: var(--body);
       stroke: var(--card);
       stroke-width: 1.3;
     }
@@ -149,6 +157,9 @@ let nextId = 0;
     /* The edge keeps a pale color apart from the rest of the body. */
     .area.on {
       fill: var(--c);
+    }
+    .heatmap .area.on {
+      fill: color-mix(in srgb, var(--c) var(--heat), var(--body));
     }
     .side {
       position: absolute;
@@ -179,6 +190,9 @@ let nextId = 0;
       color: var(--on);
       font-size: 12px;
       font-weight: 700;
+    }
+    .count.faint {
+      color: var(--ink);
     }
     .count.beside {
       justify-items: start;
@@ -225,6 +239,15 @@ export class BodyFigure {
     return this.picked()?.includes(name) ?? this.counts().has(name);
   }
 
+  /** The more often an area was used, the stronger its color. A few uses never look like a lot. */
+  private readonly most = computed(() => Math.max(3, ...this.counts().values()));
+  private share(name: string): number {
+    return (this.counts().get(name) ?? 0) / this.most();
+  }
+  protected heat(name: string): string | null {
+    return this.picked() ? null : `${Math.round(25 + 75 * this.share(name))}%`;
+  }
+
   /** Counts sit on the area, or next to it where it is narrow. */
   protected readonly labels = computed(() => {
     const k = this.scale();
@@ -237,6 +260,7 @@ export class BodyFigure {
         name: a.name,
         thin,
         left,
+        faint: this.share(a.name) < 0.25,
         n: this.counts().get(a.name),
         // Beside the body, longer numbers grow away from it.
         x: !thin ? x * k : left ? middle - 12 - BESIDE : middle + 12,

@@ -195,3 +195,21 @@
   color: var(--soft);
   font-weight: 400;
 }
+.where {
+  margin-top: 16px;
+}
+.where-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.where h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.where h2 .soft {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}

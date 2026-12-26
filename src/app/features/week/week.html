@@ -144,6 +144,17 @@
       }
       Tap a day to correct it.
     </p>
+    @for (f of figures(); track f.med.id) {
+      <section class="card where">
+        <div class="where-head">
+          <app-med-icon [look]="f.med.look" [size]="38" />
+          <h2>
+            {{ f.med | called }} <span class="soft">Where, {{ title().toLowerCase() }}</span>
+          </h2>
+        </div>
+        <app-body-figure [color]="f.med.look.b" [counts]="f.counts" [scale]="0.86" />
+      </section>
+    }
   } @else {
     <div class="empty"><h2>Nothing in this week</h2></div>
   }
