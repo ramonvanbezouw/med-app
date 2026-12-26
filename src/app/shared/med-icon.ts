@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Look } from '../core/models';
-import { isLight, mainColor, mix, textOn } from './colors';
+import { BLACK, isLight, mainColor, mix, textOn } from './colors';
 
 /** A medicine's own icon: a two-color shape on a circle softly tinted with its main color. */
 @Component({
@@ -161,9 +161,10 @@ export class MedIcon {
 
   /** One character sits in the middle; two get a half of the shape each. */
   protected readonly chars = computed(() => {
-    const { shape, a, b, text } = this.look();
+    const { shape, a, b, text, ink } = this.look();
+    const on = (...colors: string[]) => ink ?? textOn(...colors);
     const t = [...text];
-    if (!t.length || this.size() < 34) return [];
+    if (!t.length) return [];
     const whole = (
       x: number,
       y: number,
@@ -174,10 +175,10 @@ export class MedIcon {
     const halves = (dx: number, y: number, size: number, turn: string | null = null) =>
       t.length === 2
         ? [
-            { text: t[0], x: -dx, y, size, fill: textOn(a), turn },
-            { text: t[1], x: dx, y, size, fill: textOn(b), turn },
+            { text: t[0], x: -dx, y, size, fill: on(a), turn },
+            { text: t[1], x: dx, y, size, fill: on(b), turn },
           ]
-        : whole(0, y, size, textOn(a, b), turn);
+        : whole(0, y, size, on(a, b), turn);
     switch (shape) {
       case 'round':
         return halves(6, 5, 14);
@@ -192,11 +193,11 @@ export class MedIcon {
       case 'drops':
         return halves(5.2, 8, 12);
       case 'bottle':
-        return whole(0, 9, t.length > 1 ? 10 : 11, '#141A2E');
+        return whole(0, 9, t.length > 1 ? 10 : 11, ink ?? BLACK);
       case 'tube':
-        return whole(0, -1, t.length > 1 ? 10.5 : 12, textOn(a));
+        return whole(0, -1, t.length > 1 ? 10.5 : 12, on(a));
       case 'jar':
-        return whole(0, 9.5, 11.5, textOn(a));
+        return whole(0, 9.5, 11.5, on(a));
     }
   });
 }

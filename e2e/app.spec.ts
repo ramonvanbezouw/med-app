@@ -60,6 +60,7 @@ test('asks where an ointment was used, and an undo removes the use', async ({ pa
 
   // Closing without saving logs nothing.
   await page.getByRole('button', { name: 'Log Ointment' }).click();
+  await expect(sheet).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
   await expect(page.getByText('1× today')).toBeVisible();
@@ -68,6 +69,7 @@ test('asks where an ointment was used, and an undo removes the use', async ({ pa
 test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await page
     .getByRole('button', { name: 'Iron drops, Tuesday 22 December, dinner: missed' })
     .click();
@@ -86,6 +88,7 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
   await page.reload();
   await expect(page.getByText('Saturday 26 December')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await expect(
     page.getByRole('button', { name: 'Omega 3, Friday 25 December, any time: missed' }),
   ).toBeVisible();
@@ -114,8 +117,149 @@ test('changing a schedule leaves the past alone', async ({ page }) => {
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.getByText('Lunchtime, every day')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
   await expect(page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ })).toBeVisible();
   await expect(page.getByLabel(/Iron drops, Fri.*dinner/)).toHaveCount(0);
+});
+
+test('keeps scheduled doses optional until the schedule is made required', async ({ page }) => {
+  await openSeeded(page);
+  // The ointment can be used at any time, so its two doses are listed but not counted.
+  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ointment Routine, optional' })).toHaveCount(2);
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
+  await expect(
+    page.getByRole('button', { name: /Ointment, Thu.*bedtime: optional/ }),
+  ).toBeVisible();
+
+  await page.goto('/#/medicines/cr/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('switch', { name: /^Schedule is optional/ }).uncheck();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByText('Morning and bedtime, every day, plus extra')).toBeVisible();
+  await page.goto('/#/today');
+  await expect(page.getByText('1 of 8 taken')).toBeVisible();
+  // Yesterday keeps the schedule it had.
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
+  await expect(
+    page.getByRole('button', { name: /Ointment, Thu.*bedtime: optional/ }),
+  ).toBeVisible();
+});
+
+test('sets the time of a dose and of an extra use', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('button', { name: 'Omega 3 1 capsule' }).click();
+  await page.getByRole('button', { name: 'Change time of Omega 3, 15:00' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Set the time' });
+  await sheet.getByLabel('When did you use it?').fill('08:15');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Change time of Omega 3, 08:15' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log Cough syrup' }).click();
+  await page.getByRole('button', { name: 'Set time' }).click();
+  await sheet.getByLabel('When did you use it?').fill('11:30');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+
+  await page.getByRole('button', { name: 'Log Ointment' }).click();
+  const spots = page.getByRole('dialog', { name: 'Where did you use it?' });
+  await expect(spots.getByLabel('Time')).toHaveValue('15:00');
+  await spots.getByLabel('Time').fill('12:05');
+  await spots.getByRole('button', { name: 'Belly' }).click();
+  await spots.getByRole('button', { name: 'Save' }).click();
+  await expect(spots).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Change time of Omega 3, 08:15' })).toBeVisible();
+  await page.goto('/#/medicines/sy');
+  await expect(page.getByRole('button', { name: /Today, extra, 11:30/ })).toBeVisible();
+  await page.goto('/#/medicines/cr');
+  await expect(page.getByRole('button', { name: /Today, extra, 12:05/ })).toBeVisible();
+});
+
+test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Iron drops' });
+  await sheet.getByRole('button', { name: 'Took it' }).click();
+  await expect(sheet.getByLabel('Time')).toHaveValue('');
+  await sheet.getByLabel('Time').fill('18:40');
+  await sheet.getByLabel('Time').blur();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await page.goto('/#/medicines/ir');
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await expect(page.getByRole('button', { name: /22 Dec, dinner, 18:40/ })).toBeVisible();
+});
+
+test('restores a backup, and an undo brings the earlier data back', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/settings');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save backup' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('doosje-backup-2026-12-25.json');
+  await expect(page.getByText('Last backup: 25 December 2026')).toBeVisible();
+  const path = await file.path();
+
+  await page.goto('/#/medicines/om');
+  await page.getByRole('button', { name: 'Delete medicine' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('6 in use')).toBeVisible();
+
+  await page.goto('/#/settings');
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles({
+    name: 'other.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"app":"doosje"}'),
+  });
+  await expect(page.getByRole('alert')).toContainText('Nothing was changed');
+  await input.setInputFiles(path);
+  await expect(page.getByText('It holds 7 medicines.')).toBeVisible();
+  await page.getByRole('button', { name: 'Replace' }).click();
+  await expect(page.getByText('Backup restored')).toBeVisible();
+  await page.goto('/#/medicines');
+  await expect(page.getByText('7 in use')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('6 in use')).toBeVisible();
+});
+
+test('shows the letters on the icons in the week view', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Box' }).click();
+  const icon = page.getByRole('button', { name: /Magnesium, Monday/ }).locator('text');
+  await expect(icon).toHaveText(['M', 'g']);
+});
+
+test('chooses the color of the letters, and goes back to automatic', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/d3/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  const letter = page.getByRole('img', { name: 'Preview' }).locator('text').first();
+  const inks = page.getByRole('group', { name: 'Letter color' });
+  await expect(letter).toHaveAttribute('fill', '#141A2E');
+  await inks.getByRole('button', { name: 'White' }).click();
+  await expect(letter).toHaveAttribute('fill', '#FFFFFF');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await page.goto('/#/today');
+  await page.reload();
+  const today = page
+    .getByRole('button', { name: /^Vitamin D3/ })
+    .locator('text')
+    .first();
+  await expect(today).toHaveAttribute('fill', '#FFFFFF');
+
+  await page.goto('/#/medicines/d3/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await inks.getByRole('button', { name: 'Automatic' }).click();
+  await expect(letter).toHaveAttribute('fill', '#141A2E');
 });
 
 test('works offline once installed', async ({ page, context }) => {
@@ -158,6 +302,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect.soft(wide, `${where} scrolls sideways`).toBeLessThanOrEqual(0);
     };
     await check('today');
+    await page.getByRole('button', { name: /^Change time of Vitamin D3/ }).click();
+    await check('time');
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Log Ointment' }).click();
     await page.getByRole('button', { name: 'Belly' }).click();
     await check('spots');
@@ -175,10 +322,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.locator('h1').first().waitFor();
       await check(path);
       if (path === 'week') {
-        await page.getByRole('button', { name: 'By medicine' }).click();
-        await check('week by medicine');
         await page.getByRole('button', { name: /^Ointment, Thu/ }).click();
         await check('day sheet');
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Box' }).click();
+        await check('week box');
       }
     }
     await page.goto('/#/medicines/pr/edit');

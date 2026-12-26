@@ -1,7 +1,8 @@
 import { Day, WEEKDAYS, addDays, daysBetween, shortDay, weekday } from './days';
 import { DoseStatus, Log, MOMENTS, MOMENT_LABEL, Med, Moment, Plan, Step, doseId } from './models';
 
-export type SlotStatus = DoseStatus | 'missed' | 'open';
+/** `optional` is an optional dose without a log, on any day. */
+export type SlotStatus = DoseStatus | 'missed' | 'open' | 'optional';
 
 /** One planned dose on one day. */
 export interface Slot {
@@ -9,6 +10,8 @@ export interface Slot {
   day: Day;
   moment: Moment;
   amount: number;
+  /** Also true once it is logged. */
+  optional: boolean;
   status: SlotStatus;
   log: Log | null;
 }
@@ -21,6 +24,11 @@ export function planOn(med: Med, day: Day): Plan | null {
 /** The plan to show and edit: the newest one, even when it starts later. */
 export function latestPlan(med: Med): Plan {
   return med.plans[med.plans.length - 1];
+}
+
+/** Without a choice of its own, a schedule is optional when the medicine can be used at any time. */
+export function isOptional(med: Pick<Med, 'extra'>, plan: Plan): boolean {
+  return plan.kind !== 'needed' && (plan.optional ?? med.extra);
 }
 
 export function stepsLength(steps: readonly Step[]): number {
@@ -57,13 +65,14 @@ export function planned(plan: Plan, day: Day): Partial<Record<Moment, number>> {
 export function slotsOn(med: Med, day: Day, today: Day, logs: ReadonlyMap<string, Log>): Slot[] {
   const plan = planOn(med, day);
   const doses = plan ? planned(plan, day) : {};
+  const optional = !!plan && isOptional(med, plan);
   const slots: Slot[] = [];
   for (const moment of MOMENTS) {
     const log = logs.get(doseId(med.id, day, moment)) ?? null;
     const amount = log?.amount ?? doses[moment];
     if (amount === undefined) continue;
-    const status = log ? log.status : day < today ? 'missed' : 'open';
-    slots.push({ med, day, moment, amount, status, log });
+    const unlogged = optional ? 'optional' : day < today ? 'missed' : 'open';
+    slots.push({ med, day, moment, amount, optional, status: log?.status ?? unlogged, log });
   }
   return slots;
 }
@@ -86,6 +95,7 @@ export function samePlan(a: Omit<Plan, 'from'>, b: Omit<Plan, 'from'>): boolean 
       p.weekdays,
       p.steps.map((s) => [s.amount, s.days]),
       p.keepLast,
+      p.optional ?? false,
     ]);
   return key(a) === key(b);
 }
@@ -137,7 +147,15 @@ export function describe(med: Med, today: Day): string {
     }
   }
   const starts = plan.start > today ? `, from ${shortDay(plan.start, today)}` : '';
-  return `${when}, ${how}${starts}`;
+  return `${when}, ${how}${starts}${isOptional(med, plan) ? ', optional' : ''}`;
+}
+
+/** The schedule, and whether there can be extra uses. An optional schedule already implies them. */
+export function describeUse(med: Med, today: Day): string {
+  const text = describe(med, today);
+  const plan = latestPlan(med);
+  const extra = med.extra && !med.stopped && plan.kind !== 'needed' && !isOptional(med, plan);
+  return extra ? `${text}, plus extra` : text;
 }
 
 /** 1.5 → "1.5", without float noise. */

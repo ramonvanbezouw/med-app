@@ -88,6 +88,15 @@ b {
   min-height: 56px;
   padding-left: 4px;
 }
+.log > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.log .time {
+  flex: none;
+  padding: 0 8px;
+  font-size: 15px;
+}
 .log .icon-btn {
   margin-right: -8px;
   color: var(--soft);

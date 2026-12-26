@@ -3,6 +3,7 @@ import { SpotRequest } from '../../core/logger';
 import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
+import { TimeField } from '../../shared/time-field';
 
 export function spotsText(spots: readonly string[]): string {
   return spots.map((s, i) => (i ? s.toLowerCase() : s)).join(', ');
@@ -11,7 +12,7 @@ export function spotsText(spots: readonly string[]): string {
 /** Asks where a topical was used. Closing it without saving logs nothing. */
 @Component({
   selector: 'app-spot-sheet',
-  imports: [Sheet, MedIcon, BodyFigure],
+  imports: [Sheet, MedIcon, BodyFigure, TimeField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet label="Where did you use it?" (closed)="request().done(null)">
@@ -24,6 +25,7 @@ export function spotsText(spots: readonly string[]): string {
       </div>
       <app-body-figure [picked]="picked()" (toggled)="toggle($event)" />
       <p class="picked" aria-live="polite">{{ text() }}</p>
+      <app-time-field class="time" [(time)]="time" />
       <div class="actions">
         <button
           type="button"
@@ -48,6 +50,9 @@ export function spotsText(spots: readonly string[]): string {
       font-weight: 500;
       text-align: center;
     }
+    .time {
+      margin-bottom: 14px;
+    }
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -64,6 +69,7 @@ export class SpotSheet {
     source: this.request,
     computation: () => [],
   });
+  protected readonly time = linkedSignal(() => this.request().time);
   protected readonly text = computed(() => spotsText(this.picked()) || 'Nothing picked yet');
 
   protected toggle(name: string): void {
@@ -71,6 +77,6 @@ export class SpotSheet {
   }
 
   protected save(): void {
-    this.request().done(this.picked());
+    this.request().done({ spots: this.picked(), time: this.time() });
   }
 }

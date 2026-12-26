@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { MOMENTS, MOMENT_LABEL, Med } from '../../core/models';
+import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
 import { Slot, amountText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
@@ -23,6 +23,7 @@ export class TodayPage {
   protected readonly logger = inject(Logger);
   protected readonly update = inject(UpdateService);
 
+  protected readonly timeOf = timeOf;
   protected readonly date = computed(() => longDay(this.store.today()));
   private readonly slots = computed(() =>
     this.store.meds().flatMap((m) => this.store.slots(m, this.store.today())),
@@ -34,7 +35,9 @@ export class TodayPage {
       slots: this.slots().filter((s) => s.moment === m),
     })).filter((g) => g.slots.length),
   );
-  protected readonly total = computed(() => this.slots().length);
+  /** Optional doses are on the list, but don't count. */
+  private readonly counted = computed(() => this.slots().filter((s) => !s.optional));
+  protected readonly total = computed(() => this.counted().length);
   protected readonly taken = computed(() => this.count('taken'));
   protected readonly left = computed(() => this.count('open'));
   /** One block per dose: first what's taken, then skipped, then what's left. */
@@ -52,12 +55,13 @@ export class TodayPage {
   );
 
   private count(status: Slot['status']): number {
-    return this.slots().filter((s) => s.status === status).length;
+    return this.counted().filter((s) => s.status === status).length;
   }
 
   protected detail(s: Slot): string {
     if (s.status === 'skipped') return 'Skipped';
-    return s.log?.spots.length ? spotsText(s.log.spots) : amountText(s.med, s.amount);
+    if (s.log?.spots.length) return spotsText(s.log.spots);
+    return amountText(s.med, s.amount) + (s.optional ? ', optional' : '');
   }
 
   protected toggle(s: Slot): void {

@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Day, longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { Log, MOMENT_LABEL, Med, Moment } from '../../core/models';
+import { Log, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
 import { Slot, SlotStatus, amountText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
+import { TimeField } from '../../shared/time-field';
 import { spotsText } from './spot-sheet';
 
 /** Everything about one medicine on one day: correct planned doses, and add or remove extra uses. */
 @Component({
   selector: 'app-day-sheet',
-  imports: [Sheet, MedIcon, Icon],
+  imports: [Sheet, MedIcon, Icon, TimeField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet [label]="med().name" (closed)="closed.emit()">
@@ -29,7 +30,8 @@ import { spotsText } from './spot-sheet';
       @for (s of slots(); track s.moment) {
         <section>
           <h3>
-            {{ moments[s.moment] }}<span class="soft">, {{ amount(s) }}</span>
+            {{ moments[s.moment]
+            }}<span class="soft">, {{ amount(s) }}{{ s.optional ? ', optional' : '' }}</span>
           </h3>
           @if (s.log?.spots?.length) {
             <p class="soft note">{{ spots(s.log!.spots) }}</p>
@@ -60,9 +62,12 @@ import { spotsText } from './spot-sheet';
               [attr.aria-pressed]="!s.log"
               (click)="mark(s, 'missed')"
             >
-              {{ past() ? 'Missed' : 'Not yet' }}
+              {{ !past() ? 'Not yet' : s.optional ? 'Not used' : 'Missed' }}
             </button>
           </div>
+          @if (s.status === 'taken' && s.log; as l) {
+            <app-time-field class="time" [time]="timeOf(l)" (timeChange)="setTime(l, $event)" />
+          }
         </section>
       }
       @if (showExtra()) {
@@ -70,7 +75,12 @@ import { spotsText } from './spot-sheet';
           <h3>Extra uses</h3>
           @for (l of extras(); track l.id) {
             <div class="extra">
-              <span>{{ extraText(l) }}</span>
+              <app-time-field
+                class="grow"
+                [label]="extraText(l)"
+                [time]="timeOf(l)"
+                (timeChange)="setTime(l, $event)"
+              />
               <button type="button" class="link-btn danger" (click)="store.removeLog(l.id)">
                 Remove
               </button>
@@ -105,6 +115,12 @@ import { spotsText } from './spot-sheet';
       gap: 8px;
       margin-top: 12px;
     }
+    .time {
+      margin-top: 12px;
+    }
+    .grow {
+      flex: 1;
+    }
     .chip {
       min-height: 52px;
       padding: 0 6px;
@@ -130,6 +146,7 @@ export class DaySheet {
   protected readonly longDay = longDay;
   protected readonly moments = MOMENT_LABEL;
   protected readonly spots = spotsText;
+  protected readonly timeOf = timeOf;
   protected readonly past = computed(() => this.day() < this.store.today());
   protected readonly slots = computed(() => {
     const m = this.moment();
@@ -146,6 +163,10 @@ export class DaySheet {
 
   protected extraText(l: Log): string {
     return l.spots.length ? spotsText(l.spots) : amountText(this.med(), l.amount);
+  }
+
+  protected setTime(log: Log, time: string | null): void {
+    void this.store.putLog({ ...log, time });
   }
 
   protected mark(slot: Slot, status: SlotStatus): void {

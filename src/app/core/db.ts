@@ -67,6 +67,19 @@ export async function readAll(): Promise<{ [T in Table]: Tables[T][] }> {
   return { meds, packs, logs };
 }
 
+/** Replaces the contents of every table in one transaction. */
+export async function replaceAll(data: { [T in Table]: Tables[T][] }): Promise<void> {
+  const db = await open();
+  const tables: Table[] = ['meds', 'packs', 'logs'];
+  const tx = db.transaction(tables, 'readwrite');
+  for (const table of tables) {
+    const store = tx.objectStore(table);
+    store.clear();
+    for (const row of data[table]) store.put(row);
+  }
+  return finished(tx);
+}
+
 /** Applies every change in one transaction: all of it is stored, or none. */
 export async function write(changes: readonly Change[]): Promise<void> {
   if (!changes.length) return;
@@ -76,6 +89,10 @@ export async function write(changes: readonly Change[]): Promise<void> {
     if ('put' in c) tx.objectStore(c.table).put(c.put);
     else tx.objectStore(c.table).delete(c.delete);
   }
+  return finished(tx);
+}
+
+function finished(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error);

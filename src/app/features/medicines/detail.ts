@@ -9,11 +9,12 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
-import { Log, MOMENT_LABEL, Pack } from '../../core/models';
+import { Logger } from '../../core/logger';
+import { Log, MOMENT_LABEL, Pack, timeOf } from '../../core/models';
 import { byUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import {
   amountText,
-  describe,
+  describeUse,
   latestPlan,
   num,
   resumed,
@@ -41,6 +42,8 @@ import { PackSheet, newPack, packPlace } from './pack-sheet';
 })
 export class DetailPage {
   protected readonly store = inject(Store);
+  protected readonly logger = inject(Logger);
+  protected readonly timeOf = timeOf;
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly confirm = viewChild.required(ConfirmDialog);
@@ -49,9 +52,7 @@ export class DetailPage {
   protected readonly med = computed(() => this.store.med(this.id()));
   protected readonly plan = computed(() => {
     const m = this.med();
-    if (!m) return '';
-    const text = describe(m, this.store.today());
-    return m.extra && text !== 'As needed' && !m.stopped ? `${text}, plus extra` : text;
+    return m ? describeUse(m, this.store.today()) : '';
   });
 
   /** The staircase of a taper, until it's over. */

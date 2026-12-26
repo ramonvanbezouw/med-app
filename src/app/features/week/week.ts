@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
 import { MOMENTS, MOMENT_LABEL, Med, Moment } from '../../core/models';
-import { Slot, amountText, describe, num } from '../../core/schedule';
+import { Slot, amountText, describeUse, num } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { mainColor, textOn } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { DaySheet } from '../log/day-sheet';
 
-type Dot = 'all' | 'part' | 'skipped' | 'missed' | 'open' | 'none';
+type Dot = 'all' | 'part' | 'skipped' | 'missed' | 'open' | 'optional' | 'none';
 
 const DOT_TEXT: Record<Dot, string> = {
   all: 'taken',
@@ -16,11 +16,15 @@ const DOT_TEXT: Record<Dot, string> = {
   skipped: 'skipped',
   missed: 'missed',
   open: 'still to come',
+  optional: 'optional',
   none: 'nothing planned',
 };
 
-export function dotOf(slots: readonly Slot[]): Dot {
-  if (!slots.length) return 'none';
+export function dotOf(all: readonly Slot[]): Dot {
+  if (!all.length) return 'none';
+  // An optional dose only counts once it is logged.
+  const slots = all.filter((s) => s.status !== 'optional');
+  if (!slots.length) return 'optional';
   const n = (s: Slot['status']) => slots.filter((x) => x.status === s).length;
   if (n('taken') === slots.length) return 'all';
   if (n('taken')) return 'part';
@@ -37,7 +41,7 @@ export function dotOf(slots: readonly Slot[]): Dot {
 })
 export class WeekPage {
   protected readonly store = inject(Store);
-  protected readonly view = signal<'box' | 'meds'>('box');
+  protected readonly view = signal<'meds' | 'box'>('meds');
   /** Weeks back (negative) or ahead of this one. */
   protected readonly offset = signal(0);
   protected readonly open = signal<{ medId: string; day: Day; moment: Moment | null } | null>(null);
@@ -111,22 +115,29 @@ export class WeekPage {
             day,
             dot,
             uses,
-            size: varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
-            text: varies && amounts[i] ? num(amounts[i]) : '',
+            size:
+              dot === 'optional' ? 14 : varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
+            text: dot !== 'optional' && varies && amounts[i] ? num(amounts[i]) : '',
             // Days to come can't be logged, and an empty day has nothing to correct.
             tappable: !future && (days[i].length > 0 || uses > 0 || med.extra),
             label: this.label(med, day, dot, uses, planned, varies ? amounts[i] : 0),
           };
         });
-        return { med, planned, cells, color, on: textOn(color), note: this.note(med) };
+        return {
+          med,
+          planned,
+          cells,
+          color,
+          on: textOn(color),
+          note: describeUse(med, this.store.today()),
+        };
       })
       .filter((r) => r.planned || r.cells.some((c) => c.uses) || (r.med.extra && !r.med.stopped)),
   );
 
-  private note(med: Med): string {
-    const text = describe(med, this.store.today());
-    return med.extra && text !== 'As needed' ? `${text}, plus extra` : text;
-  }
+  protected readonly anyOptional = computed(() =>
+    this.rows().some((r) => r.cells.some((c) => c.dot === 'optional')),
+  );
 
   private label(
     med: Med,
