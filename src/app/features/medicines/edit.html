@@ -36,6 +36,19 @@
         />
       </div>
       <div class="field">
+        <label class="field-title" for="nickname">Friendly name (optional)</label>
+        <input
+          id="nickname"
+          class="input"
+          maxlength="40"
+          autocomplete="off"
+          aria-describedby="nickname-tip"
+          [value]="d.nickname ?? ''"
+          (input)="patch({ nickname: $any($event.target).value })"
+        />
+        <p class="soft tip" id="nickname-tip">Shown in the app instead of a long name.</p>
+      </div>
+      <div class="field">
         <label class="field-title" for="strength">Strength (optional)</label>
         <input
           id="strength"
@@ -345,6 +358,7 @@
             id="start"
             class="input start"
             type="date"
+            appPicker
             required
             [value]="d.start"
             (change)="patch({ start: $any($event.target).value || store.today() })"

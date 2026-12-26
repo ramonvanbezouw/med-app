@@ -7,6 +7,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { Called } from '../../shared/called';
 import { relativeDay } from '../../core/days';
 import { Log, MOMENT_LABEL, timeOf } from '../../core/models';
 import { Store } from '../../core/store';
@@ -18,16 +19,17 @@ import { TimeField } from '../../shared/time-field';
 /** Changes when, and how much of, something was used. An empty time means it isn't known. */
 @Component({
   selector: 'app-time-sheet',
-  imports: [Sheet, MedIcon, TimeField, AmountField],
+  imports: [Sheet, MedIcon, TimeField, AmountField, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet label="Change this use" (closed)="closed.emit()">
       <div class="sheet-head">
-        @if (med(); as m) {
+        @let m = med();
+        @if (m) {
           <app-med-icon [look]="m.look" [size]="48" />
         }
         <div>
-          <h2>{{ med()?.name }}</h2>
+          <h2>{{ m ? (m | called) : '' }}</h2>
           <p>{{ when() }}</p>
         </div>
       </div>

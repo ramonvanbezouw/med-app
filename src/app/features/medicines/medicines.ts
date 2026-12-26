@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { Called } from '../../shared/called';
 import { Router, RouterLink } from '@angular/router';
 import { relativeDay } from '../../core/days';
 import { Med, Pack } from '../../core/models';
@@ -13,7 +14,7 @@ import { PackSheet, newPack, packPlace } from './pack-sheet';
 
 @Component({
   selector: 'app-medicines',
-  imports: [RouterLink, Icon, MedIcon, LevelGauge, Sheet, PackSheet],
+  imports: [RouterLink, Icon, MedIcon, LevelGauge, Sheet, PackSheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './medicines.html',
   styleUrl: './medicines.css',

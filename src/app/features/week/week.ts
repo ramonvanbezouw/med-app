@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Called } from '../../shared/called';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
-import { MOMENTS, MOMENT_LABEL, Med, Moment } from '../../core/models';
+import { MOMENTS, MOMENT_LABEL, Med, Moment, callName } from '../../core/models';
 import { Slot, amountText, describeUse, isPartial, num } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { mainColor, textOn } from '../../shared/colors';
@@ -34,7 +35,7 @@ export function dotOf(all: readonly Slot[]): Dot {
 
 @Component({
   selector: 'app-week',
-  imports: [Icon, MedIcon, DaySheet],
+  imports: [Icon, MedIcon, DaySheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',
@@ -149,11 +150,11 @@ export class WeekPage {
     const parts = planned ? [DOT_TEXT[dot]] : [];
     if (amount) parts.push(amountText(med, amount));
     if (uses || !planned) parts.push(`${uses} extra ${uses === 1 ? 'use' : 'uses'}`);
-    return `${med.name}, ${longDay(day)}: ${parts.join(', ')}`;
+    return `${callName(med)}, ${longDay(day)}: ${parts.join(', ')}`;
   }
 
   protected slotLabel(s: Slot): string {
     const status = s.status === 'open' ? 'not taken yet' : isPartial(s) ? 'partly taken' : s.status;
-    return `${s.med.name}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
+    return `${callName(s.med)}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
   }
 }

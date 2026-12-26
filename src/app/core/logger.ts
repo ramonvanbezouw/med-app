@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Day, relativeDay } from './days';
-import { Log, Med } from './models';
+import { Log, Med, callName } from './models';
 import { Slot, SlotStatus } from './schedule';
 import { Store } from './store';
 import { ToastService } from './toast';
@@ -39,7 +39,7 @@ export class Logger {
     if (!(await this.store.mark(slot, status, answer?.spots, answer?.time))) return;
     // Clearing a log is the one step that loses something, such as the body parts.
     if (before && (status === 'open' || status === 'missed'))
-      this.toast.show(`${slot.med.name} cleared`, () => void this.store.putLog(before));
+      this.toast.show(`${callName(slot.med)} cleared`, () => void this.store.putLog(before));
     else this.toast.clear();
   }
 
@@ -53,7 +53,7 @@ export class Logger {
     if (!log) return;
     const when = day === this.store.today() ? '' : ` for ${relativeDay(day, this.store.today())}`;
     this.toast.show(
-      `${med.name} logged${when}`,
+      `${callName(med)} logged${when}`,
       () => void this.store.removeLog(log.id),
       // For a topical the time was part of the question.
       answer ? undefined : { label: 'Change', run: () => this.timeRequest.set(log) },

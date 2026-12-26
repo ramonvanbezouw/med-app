@@ -9,6 +9,21 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.5.0] - 2026-12-26
+
+### Added
+
+- **Friendly name:** give a medicine with a long or complex name a name of your own. The app shows it everywhere, with the full name on the medicine's own page.
+
+### Changed
+
+- Correcting a dose in the week view no longer has a "Not yet" or "Missed" button. A logged dose has a "Clear" link instead.
+- The expiry date of a package asks for a month and a year. You can add a day if one is printed.
+
+### Fixed
+
+- Choosing "Earlier" for when a package was opened brings up the date picker, and so does a tap anywhere in a date or time field.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

@@ -101,7 +101,7 @@
       @for (r of rows(); track r.med.id) {
         <section class="row" [style.--c]="r.color" [style.--on]="r.on">
           <h2>
-            {{ r.med.name }} <span class="soft">{{ r.note }}</span>
+            {{ r.med | called }} <span class="soft">{{ r.note }}</span>
           </h2>
           <div class="eight">
             <app-med-icon [look]="r.med.look" [size]="38" />

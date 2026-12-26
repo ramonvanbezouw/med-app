@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { Picker } from './picker';
 
 let nextId = 0;
 
 /** A label with a time to pick next to it. Empty means the time isn't known. */
 @Component({
   selector: 'app-time-field',
+  imports: [Picker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label [attr.for]="uid">{{ label() }}</label>
     <input
       type="time"
+      appPicker
       class="input"
       [id]="uid"
       [value]="time() ?? ''"

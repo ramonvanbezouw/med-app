@@ -8,7 +8,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
 
   await page.getByRole('button', { name: /^Next/ }).click();
   await expect(page.getByRole('alert')).toHaveText('Give it a name first.');
-  await page.getByLabel('Name').fill('Vitamin D3');
+  await page.getByLabel('Name', { exact: true }).fill('Vitamin D3');
   await page.getByLabel('Strength').fill('25 µg');
   await page.getByRole('button', { name: 'Add a package' }).click();
   const sheet = page.getByRole('dialog', { name: 'Package details' });
@@ -105,6 +105,57 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Show 2 trashed packages' }).click();
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
+});
+
+test('opens the date picker for an opened package, and asks for a day only when needed', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { picked: number };
+    w.picked = 0;
+    HTMLInputElement.prototype.showPicker = () => void w.picked++;
+  });
+  const picked = () => page.evaluate(() => (window as unknown as { picked: number }).picked);
+  await openSeeded(page);
+  await page.goto('/#/medicines/om');
+  await page.getByRole('button', { name: 'Add a package' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Package details' });
+  await sheet.getByRole('button', { name: 'Earlier' }).click();
+  await expect.poll(picked).toBe(1);
+  await sheet.getByLabel('Opened on').click();
+  await expect.poll(picked).toBe(2);
+  await sheet.getByLabel('Opened on').fill('2026-12-20');
+
+  await sheet.getByLabel('Month').selectOption('March');
+  await sheet.getByLabel('Year').selectOption('2027');
+  await expect(sheet.getByLabel('Day, if printed')).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Add a day' }).click();
+  await sheet.getByLabel('Day, if printed').selectOption('15');
+  await sheet.getByRole('button', { name: 'Save package' }).click();
+  await page.getByRole('button', { name: /^Home.*15 Mar/ }).click();
+  const saved = page.getByRole('dialog', { name: 'Omega 3 package' });
+  await expect(saved.getByText('20 December 2026')).toBeVisible();
+});
+
+test('shows the friendly name everywhere, and the full name on its own page', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/pr/edit');
+  await page.getByLabel('Friendly name').fill('Pred');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pred 2 tablets' })).toBeVisible();
+  await page.getByRole('link', { name: 'Week' }).click();
+  await expect(page.getByRole('button', { name: /^Pred, Fri/ })).toBeVisible();
+  await page.goto('/#/medicines');
+  await expect(page.getByText('Prednisolone')).toHaveCount(0);
+  await page.getByRole('link', { name: /^Pred/ }).click();
+  await expect(page.getByRole('heading', { name: 'Pred', exact: true })).toBeVisible();
+  await expect(page.getByText('Prednisolone', { exact: true })).toBeVisible();
+
+  // Without a friendly name the full one is back.
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByLabel('Friendly name').fill('');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Prednisolone' })).toBeVisible();
 });
 
 test('changing a schedule leaves the past alone', async ({ page }) => {
@@ -216,6 +267,20 @@ test('logs a part of a dose, and the whole dose again after clearing it', async 
   await dose.click();
   await expect(dose).toHaveAttribute('aria-pressed', 'true');
   await expect(dose).not.toHaveText(/ of 2/);
+});
+
+test('clears a logged dose in the week view, with an undo', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: /^Vitamin D3, Thu.*: taken/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Vitamin D3' });
+  await sheet.getByRole('button', { name: 'Clear Morning' }).click();
+  await expect(sheet.getByText('Marked as missed')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Clear/ })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: /^Vitamin D3, Thu.*: missed/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: /^Vitamin D3, Thu.*: taken/ })).toBeVisible();
 });
 
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {

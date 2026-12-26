@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Day, toDay, toTime } from './days';
 import { BackupData } from './backup';
 import { Change, readAll, replaceAll, write } from './db';
-import { Log, Med, Pack, doseId, timeOf } from './models';
+import { Log, Med, Pack, doseId, timeOf, callName } from './models';
 import { currentColor } from '../shared/colors';
 import { Slot, SlotStatus, slotsOn } from './schedule';
 
@@ -27,7 +27,7 @@ export class Store {
   readonly saveFailed = signal(false);
 
   readonly meds = computed(() =>
-    [...this.medMap().values()].sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.medMap().values()].sort((a, b) => callName(a).localeCompare(callName(b))),
   );
   readonly packs = computed(() => [...this.packMap().values()]);
   /** Newest first. */

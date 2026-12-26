@@ -7,10 +7,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Called } from '../../shared/called';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { Log, MOMENT_LABEL, Pack, timeOf } from '../../core/models';
+import { Log, MOMENT_LABEL, Pack, timeOf, callName } from '../../core/models';
 import { byUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import {
   amountText,
@@ -35,7 +36,17 @@ import { PackSheet, newPack, packPlace } from './pack-sheet';
 
 @Component({
   selector: 'app-detail',
-  imports: [RouterLink, Icon, MedIcon, LevelGauge, BodyFigure, Stairs, PackSheet, ConfirmDialog],
+  imports: [
+    RouterLink,
+    Icon,
+    MedIcon,
+    LevelGauge,
+    BodyFigure,
+    Stairs,
+    PackSheet,
+    ConfirmDialog,
+    Called,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
   styleUrl: './detail.css',
@@ -159,7 +170,7 @@ export class DetailPage {
     const next = med.stopped ? resumed(med, today) : { ...med, stopped: today };
     if (!(await this.store.saveMed(next))) return;
     this.toast.show(
-      med.stopped ? 'In use again' : `${med.name} stopped`,
+      med.stopped ? 'In use again' : `${callName(med)} stopped`,
       () => void this.store.saveMed(med),
     );
   }
@@ -167,7 +178,7 @@ export class DetailPage {
   protected async remove(): Promise<void> {
     const med = this.med()!;
     const yes = await this.confirm().ask(
-      `Delete ${med.name} with its packages and everything you logged? This can't be undone.`,
+      `Delete ${callName(med)} with its packages and everything you logged? This can't be undone.`,
       'Delete',
     );
     if (yes && (await this.store.deleteMed(med.id)))
