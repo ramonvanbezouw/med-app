@@ -34,9 +34,6 @@
   margin-top: 6px;
   padding-top: 8px;
 }
-.group .date {
-  align-self: flex-end;
-}
 .row {
   display: flex;
   align-items: baseline;
@@ -47,6 +44,12 @@
 }
 .row app-level {
   flex: none;
+}
+.row .date {
+  flex: none;
+}
+.row .date:not(.urgent) {
+  color: var(--ink);
 }
 .right {
   flex: none;

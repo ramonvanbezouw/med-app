@@ -24,17 +24,23 @@
           <div class="grow">
             <b>{{ g.med | called }}</b>
             <ul>
-              @for (brand of g.brands; track brand[0].id; let firstBrand = $first) {
-                @for (p of brand; track p.id; let first = $first) {
+              @for (brand of g.brands; track brand[0][0].id; let firstBrand = $first) {
+                @for (same of brand; track same[0].id; let first = $first) {
+                  @let p = same[0];
                   <li [class.line]="first && !firstBrand">
                     <span class="row">
-                      <span>{{ place(p) || 'No place' }}</span>
+                      <span>{{ place(p) || 'No place' }}<app-times [n]="same.length" /></span>
                       <app-level [level]="p.level" />
                     </span>
-                    @if (dateText(p); as d) {
-                      <span class="date" [class.urgent]="urgent(p)"
-                        ><small>Exp</small> {{ d }}</span
-                      >
+                    @if (p.opened || dateText(p)) {
+                      <span class="row">
+                        <span>{{ openedText(p) }}</span>
+                        @if (dateText(p); as d) {
+                          <span class="date" [class.urgent]="urgent(p)"
+                            ><small>Exp</small> {{ d }}</span
+                          >
+                        }
+                      </span>
                     }
                   </li>
                 }

@@ -19,11 +19,12 @@
     </div>
 
     <ul>
-      @for (p of packs(); track p.id) {
+      @for (same of stacks(); track same[0].id) {
+        @let p = same[0];
         <li>
           <button type="button" class="card" (click)="open.set({ pack: p, isNew: false })">
             <span class="row">
-              <b>{{ p.place || 'No place' }}</b>
+              <b>{{ p.place || 'No place' }}<app-times [n]="same.length" /></b>
               <app-level [level]="p.level" />
             </span>
             @if (p.brand || dateText(p)) {

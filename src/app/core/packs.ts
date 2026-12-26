@@ -48,6 +48,13 @@ export function byUseBy(a: Pack, b: Pack): number {
   return (useBy(a)?.day ?? '9999').localeCompare(useBy(b)?.day ?? '9999');
 }
 
+/** For the packages of one medicine: opened ones first, the emptiest on top, then by use-by date. */
+export function byInUse(a: Pack, b: Pack): number {
+  return (
+    Number(!!b.opened) - Number(!!a.opened) || (a.opened ? a.level - b.level : 0) || byUseBy(a, b)
+  );
+}
+
 /** "March 2027" for a printed month, "5 January 2027" for a day. */
 export function dateText(date: string, short = false): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -94,4 +101,27 @@ export function byBrand(packs: readonly Pack[]): Pack[][] {
     else brands.set(key, [p]);
   }
   return [...brands.values()];
+}
+
+/** Unopened packages with the same details, to show as one with a number. An opened one is on its own. */
+export function stacks(packs: readonly Pack[]): Pack[][] {
+  const stacks = new Map<string, Pack[]>();
+  for (const p of packs) {
+    const key = p.opened
+      ? p.id
+      : JSON.stringify([
+          p.medId,
+          p.place.trim().toLowerCase(),
+          p.brand.trim().toLowerCase(),
+          p.expires,
+          p.within?.n,
+          p.within?.unit,
+          p.level,
+          p.trashed,
+        ]);
+    const same = stacks.get(key);
+    if (same) same.push(p);
+    else stacks.set(key, [p]);
+  }
+  return [...stacks.values()];
 }
