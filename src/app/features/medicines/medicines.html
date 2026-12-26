@@ -82,18 +82,31 @@
   } @else {
     @if (current().length) {
       <div class="rows first">
-        @for (r of current(); track r.pack.id) {
-          <button type="button" class="pack" (click)="open.set({ pack: r.pack, isNew: false })">
-            <app-med-icon [look]="r.med.look" [size]="42" />
-            <span class="what">
-              <b>{{ r.med | called }}</b>
-              <span>{{ place(r.pack) }}</span>
-            </span>
-            <span class="right">
-              <span class="date" [class.urgent]="urgent(r.pack)">{{ dateText(r.pack) }}</span>
-              <app-level [level]="r.pack.level" />
-            </span>
-          </button>
+        @for (g of groups(); track g.med.id) {
+          <div class="group">
+            <app-med-icon [look]="g.med.look" [size]="42" />
+            <ul [attr.aria-label]="g.med | called">
+              @for (p of g.packs; track p.id; let first = $first) {
+                <li>
+                  <button
+                    type="button"
+                    class="pack"
+                    [class.line]="!first"
+                    (click)="open.set({ pack: p, isNew: false })"
+                  >
+                    <span class="what">
+                      <b [class.visually-hidden]="!first">{{ g.med | called }}</b>
+                      <span>{{ place(p) || 'No place' }}</span>
+                    </span>
+                    <span class="right">
+                      <span class="date" [class.urgent]="urgent(p)">{{ dateText(p) }}</span>
+                      <app-level [level]="p.level" />
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
         }
       </div>
     } @else {

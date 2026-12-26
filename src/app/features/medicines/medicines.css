@@ -16,6 +16,21 @@
 .pack {
   min-height: 60px;
 }
+.group {
+  display: flex;
+  gap: 12px;
+}
+.group app-med-icon {
+  flex: none;
+  margin-top: 9px;
+}
+.group ul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .what {
   flex: 1;
   min-width: 0;

@@ -76,6 +76,16 @@ export class MedicinesPage {
       .filter((r) => !r.pack.trashed)
       .sort((a, b) => byUseBy(a.pack, b.pack)),
   );
+  /** One item per medicine, in the order of its soonest package. */
+  protected readonly groups = computed(() => {
+    const groups = new Map<string, { med: Med; packs: Pack[] }>();
+    for (const { med, pack } of this.current()) {
+      const group = groups.get(med.id);
+      if (group) group.packs.push(pack);
+      else groups.set(med.id, { med, packs: [pack] });
+    }
+    return [...groups.values()];
+  });
   protected readonly trashed = computed(() =>
     this.packRows()
       .filter((r) => r.pack.trashed)
@@ -85,7 +95,7 @@ export class MedicinesPage {
     if (!this.packages()) return `${this.inUse().length} in use`;
     const n = this.current().length;
     return n > 1
-      ? `${n} packages, use the top ones first`
+      ? `${n} packages, use the top one of each first`
       : `${n} ${n === 1 ? 'package' : 'packages'}`;
   });
 

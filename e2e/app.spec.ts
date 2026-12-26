@@ -107,6 +107,16 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
 });
 
+test('lists all packages of a medicine in one item, soonest first', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines?view=packages');
+  const item = page.getByRole('list', { name: 'Prednisolone' });
+  await expect(item.getByRole('button')).toHaveText([/Work bag.*Mar 2027/, /Home.*Aug 2027/]);
+  await item.getByRole('button', { name: /Home, Generic/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Prednisolone package' });
+  await expect(sheet.getByText('Use by August 2027')).toBeVisible();
+});
+
 test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/pr');
