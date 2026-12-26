@@ -167,6 +167,8 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
 
 test('marks a package as trashed and lists it apart', async ({ page }) => {
   await openSeeded(page);
+  await page.getByRole('link', { name: 'Medicines', exact: true }).click();
+  await expect(page.getByRole('link', { name: /^Cough syrup/ })).toContainText('1 package');
   await page.getByRole('link', { name: 'Inventory' }).click();
   await page.getByRole('link', { name: /^Cough syrup/ }).click();
   await page.getByRole('button', { name: /^Home.*Generic/ }).click();
@@ -175,6 +177,10 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Mark as trashed' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByText('No packages left')).toBeVisible();
+  await page.getByRole('link', { name: 'Medicines', exact: true }).click();
+  await expect(page.getByRole('link', { name: /^Cough syrup/ })).not.toContainText('package');
+  await page.getByRole('link', { name: 'Inventory' }).click();
+  await page.getByRole('link', { name: /^Prednisolone/ }).click();
   await page.getByRole('link', { name: 'Back to inventory' }).click();
   await page.getByRole('button', { name: 'Show 2 trashed packages' }).click();
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();

@@ -23,6 +23,7 @@ and publishes a GitHub release with these notes.
 ### Fixed
 
 - The hints below the week view say what you can tap: a circle, a number, an icon or a date.
+- The list of medicines also shows how many packages there are when it's only one.
 
 ## [0.17.0] - 2026-12-26
 
