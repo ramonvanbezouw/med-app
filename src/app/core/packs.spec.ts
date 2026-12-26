@@ -1,6 +1,6 @@
 import { addMonths, toDay, weekOf, weekRange } from './days';
 import { Pack } from './models';
-import { byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from './packs';
+import { byBrand, byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from './packs';
 
 const pack = (p: Partial<Pack>): Pack => ({
   id: 'p',
@@ -82,5 +82,16 @@ describe('a next package', () => {
     expect(next).toMatchObject({ place: 'Work bag', brand: 'House brand', within, level: 2 });
     expect([next.expires, next.opened, next.trashed]).toEqual([null, null, null]);
     expect(next.id).not.toBe(like.id);
+  });
+});
+
+describe('byBrand', () => {
+  it('puts a brand together, in the order of its first package', () => {
+    const list = [
+      pack({ id: 'a', brand: 'One' }),
+      pack({ id: 'b', brand: '' }),
+      pack({ id: 'c', brand: 'one ' }),
+    ];
+    expect(byBrand(list).map((b) => b.map((p) => p.id))).toEqual([['a', 'c'], ['b']]);
   });
 });

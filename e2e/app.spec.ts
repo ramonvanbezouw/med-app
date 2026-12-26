@@ -42,7 +42,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('1 of 2 taken')).toBeVisible();
   await page.getByRole('link', { name: 'Inventory' }).click();
-  await expect(page.getByRole('button', { name: /Vitamin D3 Work bag Mar/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Vitamin D3 Work bag Exp Mar/ })).toBeVisible();
 });
 
 test('asks where an ointment was used, and an undo removes the use', async ({ page }) => {
@@ -113,6 +113,23 @@ test('lists all packages of a medicine in one item, soonest first', async ({ pag
   await item.getByRole('button', { name: /Home, Generic/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Prednisolone package' });
   await expect(sheet.getByText('Use by August 2027')).toBeVisible();
+});
+
+test('keeps a brand together in the inventory, and leaves out a missing date', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/pr');
+  await page.getByRole('button', { name: /^Work bag/ }).click();
+  await page.getByRole('button', { name: 'Add another like this' }).click();
+  await page.getByRole('button', { name: 'Save package' }).click();
+  await expect(page.getByRole('button', { name: /^Work bag House brand/ })).toHaveCount(2);
+  await page.getByRole('link', { name: 'Inventory' }).click();
+  const rows = page.getByRole('list', { name: 'Prednisolone' }).getByRole('button');
+  await expect(rows).toHaveText([
+    /House brand.*Exp Mar 2027/,
+    /House brand\s*Full/,
+    /Generic.*Aug 2027/,
+  ]);
+  await expect(page.getByText('No date')).toHaveCount(0);
 });
 
 test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {

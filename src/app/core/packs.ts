@@ -83,3 +83,15 @@ export function newPack(medId: string, like?: Pack): Pack {
     added: new Date().toISOString(),
   };
 }
+
+/** Packages of the same brand together. Keeps the order: the brand of the first package comes first. */
+export function byBrand(packs: readonly Pack[]): Pack[][] {
+  const brands = new Map<string, Pack[]>();
+  for (const p of packs) {
+    const key = p.brand.trim().toLowerCase();
+    const same = brands.get(key);
+    if (same) same.push(p);
+    else brands.set(key, [p]);
+  }
+  return [...brands.values()];
+}
