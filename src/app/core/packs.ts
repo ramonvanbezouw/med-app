@@ -83,12 +83,3 @@ export function newPack(medId: string, like?: Pack): Pack {
     added: new Date().toISOString(),
   };
 }
-
-/** Brands to pick from: all of this medicine, then a few used for others. */
-export function brandsFor(medId: string, packs: readonly Pack[], others = 3): string[] {
-  const names = (own: boolean) =>
-    packs.filter((p) => (p.medId === medId) === own && p.brand).map((p) => p.brand);
-  const mine = [...new Set(names(true))];
-  const rest = [...new Set(names(false))].filter((b) => !mine.includes(b));
-  return [...mine, ...rest.slice(0, others)];
-}

@@ -117,8 +117,8 @@ test('adds the next packages of the same brand with only a date to fill in', asy
     'aria-pressed',
     'true',
   );
-  const brand = sheet.getByRole('button', { name: 'House brand' });
-  await expect(brand).toHaveAttribute('aria-pressed', 'true');
+  const brand = sheet.getByLabel('Brand (optional)');
+  await expect(brand).toHaveValue('House brand');
   await sheet.getByLabel('Month').selectOption('May');
   await sheet.getByLabel('Year').selectOption('2028');
   await sheet.getByRole('button', { name: 'More, Number of packages' }).click();
@@ -129,9 +129,8 @@ test('adds the next packages of the same brand with only a date to fill in', asy
 
   // The plain button starts from the one added last.
   await page.getByRole('button', { name: 'Add a package' }).click();
-  await expect(brand).toHaveAttribute('aria-pressed', 'true');
-  await sheet.getByRole('button', { name: 'Another brand' }).click();
-  await sheet.getByLabel('Brand', { exact: true }).fill('New brand');
+  await expect(brand).toHaveValue('House brand');
+  await brand.fill('New brand');
   await sheet.getByRole('button', { name: 'Save package' }).click();
   await expect(page.getByRole('button', { name: /^Work bag New brand/ })).toBeVisible();
   await page.reload();

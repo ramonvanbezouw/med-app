@@ -106,43 +106,16 @@
       }
     </div>
 
-    <div class="field" role="group" aria-labelledby="pk-brand">
-      <h3 class="field-title" id="pk-brand">Brand (optional)</h3>
-      @if (brands().length) {
-        <div class="chips">
-          @for (b of brands(); track b) {
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="!otherBrand() && p().brand === b"
-              (click)="
-                patch({ brand: !otherBrand() && p().brand === b ? '' : b }); otherBrand.set(false)
-              "
-            >
-              {{ b }}
-            </button>
-          }
-          <button
-            type="button"
-            class="chip"
-            [attr.aria-pressed]="otherBrand()"
-            (click)="otherBrand.set(true); patch({ brand: '' })"
-          >
-            Another brand
-          </button>
-        </div>
-      }
-      @if (otherBrand() || !brands().length) {
-        <input
-          class="input"
-          [class.below]="brands().length"
-          aria-label="Brand"
-          maxlength="60"
-          autocomplete="off"
-          [value]="p().brand"
-          (input)="patch({ brand: $any($event.target).value })"
-        />
-      }
+    <div class="field">
+      <label class="field-title" for="pk-brand">Brand (optional)</label>
+      <input
+        id="pk-brand"
+        class="input"
+        maxlength="60"
+        autocomplete="off"
+        [value]="p().brand"
+        (input)="patch({ brand: $any($event.target).value })"
+      />
     </div>
 
     <div class="field" role="group" aria-labelledby="pk-exp">

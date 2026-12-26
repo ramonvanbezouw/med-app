@@ -13,15 +13,7 @@ import {
 import { Called } from '../../shared/called';
 import { MONTHS, lastDayOfMonth } from '../../core/days';
 import { LEVEL_LABEL, Level, Look, Pack, Period, callName } from '../../core/models';
-import {
-  brandsFor,
-  dateText,
-  pastUseBy,
-  needsAttention,
-  newPack,
-  useBy,
-  useByText,
-} from '../../core/packs';
+import { dateText, pastUseBy, needsAttention, newPack, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
@@ -101,10 +93,6 @@ export class PackSheet {
     return [...new Set(['Home', 'Work bag', ...used])].filter(Boolean);
   });
   protected readonly otherPlace = linkedSignal({ source: this.pack, computation: () => false });
-
-  /* ---- Brand: usually the same one again ---- */
-  protected readonly brands = computed(() => brandsFor(this.pack().medId, this.known()));
-  protected readonly otherBrand = linkedSignal({ source: this.pack, computation: () => false });
 
   /** Identical packages to add in one go. */
   protected readonly count = linkedSignal({ source: this.pack, computation: () => 1 });
