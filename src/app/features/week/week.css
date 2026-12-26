@@ -13,8 +13,8 @@
   padding: 8px 8px 10px;
   border-radius: 24px;
   background: var(--card);
-  /* The compartments, a shade off the card they are on. */
-  --cell: var(--bg);
+  /* What is behind a mark, for the edge around it. */
+  --behind: var(--card);
 }
 /* Today's column, behind everything in it. The one of the date is the start of it. */
 .box,
@@ -41,7 +41,9 @@
   border-radius: 12px;
 }
 .box h2 {
-  margin: 7px 4px 4px;
+  margin: 6px 0 2px;
+  padding: 7px 4px 0;
+  border-top: 1px solid var(--line);
   font-size: 13px;
   font-weight: 500;
 }
@@ -76,12 +78,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 11px;
-  background: var(--cell);
 }
-/* No compartments today, so the highlight of the column shows all the way down. */
+
 .cell.today {
-  --cell: var(--acc-soft);
+  --behind: var(--acc-soft);
 }
 .cell button,
 .cell > span {
@@ -96,7 +96,7 @@
 .cell button {
   position: relative;
 }
-/* A bit faded, as it is out of the box. */
+/* A bit faded, so what is still to take stands out. */
 .cell .taken app-med-icon,
 .cell .skipped app-med-icon {
   opacity: 0.62;
@@ -126,7 +126,7 @@
   position: absolute;
   right: 1px;
   bottom: 1px;
-  box-shadow: 0 0 0 2px var(--cell);
+  box-shadow: 0 0 0 2px var(--behind);
 }
 .cell .optional app-med-icon,
 .sample.optional {

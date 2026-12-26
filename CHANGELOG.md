@@ -19,7 +19,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
-- Both week views have the same background colors.
+- The week view by time of day has the same background as by medicine, with thin lines between the times of day instead of a block for each day.
 - Opened packages of a medicine come first, with the emptiest on top.
 - Unopened packages with the same details are one line with a number, such as ×3. Opening or changing one takes it out of the group.
 
