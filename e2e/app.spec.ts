@@ -137,7 +137,7 @@ test('asks where an ointment was used, and an undo removes the use', async ({ pa
 test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   const missed = page.locator('.cell .mark.missed');
   await expect(missed).toHaveCount(1);
   await page
@@ -159,7 +159,7 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
   await page.reload();
   await expect(page.getByText('Saturday 26 December')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await expect(
     page.getByRole('button', { name: 'Omega 3, Friday 25 December, any time: missed' }),
   ).toBeVisible();
@@ -310,7 +310,7 @@ test('changing a schedule leaves the past alone', async ({ page }) => {
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.getByText('Lunchtime, every day')).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await expect(page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ })).toBeVisible();
   await expect(page.getByLabel(/Iron drops, Fri.*dinner/)).toHaveCount(0);
 });
@@ -321,7 +321,7 @@ test('keeps scheduled doses optional until the schedule is made required', async
   await expect(page.getByText('1 of 6 taken')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ointment Routine, optional' })).toHaveCount(2);
   await page.goto('/#/week');
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await expect(
     page.getByRole('button', { name: /Ointment, Thu.*bedtime: optional/ }),
   ).toBeVisible();
@@ -336,7 +336,7 @@ test('keeps scheduled doses optional until the schedule is made required', async
   await expect(page.getByText('1 of 8 taken')).toBeVisible();
   // Yesterday keeps the schedule it had.
   await page.goto('/#/week');
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await expect(
     page.getByRole('button', { name: /Ointment, Thu.*bedtime: optional/ }),
   ).toBeVisible();
@@ -375,7 +375,7 @@ test('keeps a medicine without a schedule, off Today', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Ointment/ })).toHaveCount(0);
   // Days before today keep the doses they had.
   await page.getByRole('link', { name: 'Week' }).click();
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await expect(page.getByRole('button', { name: /Ointment, Thu/ }).first()).toBeVisible();
   await expect(page.getByLabel(/Ointment, Fri/)).toHaveCount(0);
 });
@@ -516,7 +516,7 @@ test('turns an earlier dose from skipped into taken', async ({ page }) => {
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   await page.getByRole('button', { name: /Iron drops, Tue.*dinner: missed/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Iron drops' });
   await sheet.getByRole('button', { name: 'Took it' }).click();
@@ -565,7 +565,7 @@ test('restores a backup, and an undo brings the earlier data back', async ({ pag
 test('shows the letters on the icons in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');
-  await page.getByRole('button', { name: 'Box' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
   const icon = page.getByRole('button', { name: /Magnesium, Monday/ }).locator('text');
   await expect(icon).toHaveText(['M', 'g']);
 });
@@ -660,7 +660,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: /^Ointment, Thu/ }).click();
         await check('day sheet');
         await page.keyboard.press('Escape');
-        await page.getByRole('button', { name: 'Box' }).click();
+        await page.getByRole('button', { name: 'By time of day' }).click();
         await check('week box');
       }
     }

@@ -13,11 +13,12 @@ and publishes a GitHub release with these notes.
 
 ### Added
 
-- **Marks in the box view:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings. The legend says "Not taken yet" instead of "Still in the box".
+- **Marks in the week view by time of day:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings. The legend says "Not taken yet" instead of "Still in the box".
 
 ### Changed
 
 - Medicines to use whenever you like are at the end of the list on Today, over the full width, so long names fit and everything scrolls together.
+- In the week view, "Box" is now called "By time of day".
 
 ## [0.13.0] - 2026-12-26
 
