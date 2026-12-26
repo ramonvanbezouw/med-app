@@ -14,6 +14,7 @@ and publishes a GitHub release with these notes.
 ### Added
 
 - **History on a medicine's page:** the last four weeks with the same circles as in the week view, and earlier weeks if there are any. Tap a circle to see or correct it.
+- Tapping a date at the top of the week view opens the list of that day, to check off or correct.
 
 ### Removed
 
@@ -21,7 +22,7 @@ and publishes a GitHub release with these notes.
 
 ### Fixed
 
-- The hints below the week view say what you can tap: a circle, a number or an icon.
+- The hints below the week view say what you can tap: a circle, a number, an icon or a date.
 
 ## [0.17.0] - 2026-12-26
 

@@ -392,6 +392,25 @@ test('goes back a day on Today to log what was missed', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('opens the list of a day from its date in the week view', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  for (const view of ['By medicine', 'By time of day']) {
+    await page.getByRole('button', { name: view }).click();
+    await expect(page.getByRole('link', { name: /^All of/ })).toHaveCount(5);
+    await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
+    await expect(page.getByRole('heading', { name: 'Tuesday' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iron drops 20 drops, missed' })).toBeVisible();
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(page.getByRole('heading', { name: 'Monday' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'This week', exact: true })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+});
+
 test('logs days from before a medicine was added, with an earlier start', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/new');

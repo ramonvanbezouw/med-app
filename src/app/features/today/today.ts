@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
@@ -24,8 +31,13 @@ export class TodayPage {
   protected readonly update = inject(UpdateService);
 
   protected readonly timeOf = timeOf;
+  /** The day in the address, to open one from the week view. */
+  readonly asked = input<string>(undefined, { alias: 'day' });
   /** An earlier day to look back at, or null for today, also when midnight passes. */
-  private readonly picked = signal<Day | null>(null);
+  private readonly picked = linkedSignal<Day | null>(() => {
+    const day = this.asked();
+    return day && /^\d{4}-\d\d-\d\d$/.test(day) && day < this.store.today() ? day : null;
+  });
   protected readonly day = computed(() => this.picked() ?? this.store.today());
   protected readonly past = computed(() => this.day() < this.store.today());
   protected readonly title = computed(() => {

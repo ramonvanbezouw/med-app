@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Called } from '../../shared/called';
 import { dayCells } from '../../core/day-cells';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
@@ -15,7 +16,7 @@ import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-week',
-  imports: [NgTemplateOutlet, BodyFigure, Icon, MedIcon, DaySheet, DayCells, Called],
+  imports: [RouterLink, NgTemplateOutlet, BodyFigure, Icon, MedIcon, DaySheet, DayCells, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',

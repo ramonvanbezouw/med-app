@@ -65,6 +65,9 @@
   line-height: 1.25;
   text-align: center;
 }
+.day:not(.today) {
+  color: inherit;
+}
 .day b {
   display: block;
   font-size: 15px;
