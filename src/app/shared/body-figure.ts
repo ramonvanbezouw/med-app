@@ -101,7 +101,7 @@ let nextId = 0;
         <span
           class="side back"
           [style.left.px]="backX * scale()"
-          [style.top.px]="57 * scale() - 24"
+          [style.top.px]="51 * scale() - 24"
         >
           Back
         </span>

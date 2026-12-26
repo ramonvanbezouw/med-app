@@ -14,7 +14,7 @@ and publishes a GitHub release with these notes.
 ### Changed
 
 - **Inventory** has its own tab at the bottom, instead of a switch in Medicines. It shows one item per medicine, with all its packages below each other, the one to use first on top.
-- Where an ointment was used: the numbers are a little smaller, those for the shoulders are beside the figure, and the neck is taller so its number fits.
+- Where an ointment was used: the numbers are a little smaller, those for the shoulders are beside the figure, and the neck reaches a little into the chest so its number fits.
 
 ### Fixed
 
