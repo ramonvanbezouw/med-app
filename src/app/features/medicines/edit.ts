@@ -21,7 +21,7 @@ import {
   Step,
 } from '../../core/models';
 import { stepsLength, unitOf } from '../../core/schedule';
-import { useBy, useByText } from '../../core/packs';
+import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { INKS, PALETTE } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
@@ -42,7 +42,7 @@ import {
   withKind,
   withType,
 } from './draft';
-import { PackSheet, newPack } from './pack-sheet';
+import { PackSheet } from './pack-sheet';
 
 /** Adding or editing a medicine in three steps. The step is in the address, so back goes back one. */
 @Component({
@@ -180,12 +180,13 @@ export class EditPage implements OnInit {
   }
 
   protected addPack(): void {
-    this.openPack.set({ pack: newPack(this.newId), isNew: true });
+    this.openPack.set({ pack: newPack(this.newId, lastAdded(this.packs())), isNew: true });
   }
-  protected putPack(pack: Pack): void {
-    this.packs.update((l) =>
-      l.some((p) => p.id === pack.id) ? l.map((p) => (p.id === pack.id ? pack : p)) : [...l, pack],
-    );
+  /** Replaces the ones already listed and adds the rest. */
+  protected putPacks(packs: Pack[]): void {
+    this.packs.update((l) => [
+      ...new Map([...l, ...packs].map((p): [string, Pack] => [p.id, p])).values(),
+    ]);
   }
   protected dropPack(pack: Pack): void {
     this.packs.update((l) => l.filter((p) => p.id !== pack.id));

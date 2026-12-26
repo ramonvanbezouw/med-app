@@ -107,6 +107,37 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
 });
 
+test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/pr');
+  await page.getByRole('button', { name: /^Work bag/ }).click();
+  await page.getByRole('button', { name: 'Add another like this' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Package details' });
+  await expect(sheet.getByRole('button', { name: 'Work bag' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const brand = sheet.getByRole('button', { name: 'House brand' });
+  await expect(brand).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByLabel('Month').selectOption('May');
+  await sheet.getByLabel('Year').selectOption('2028');
+  await sheet.getByRole('button', { name: 'More, Number of packages' }).click();
+  await sheet.getByRole('button', { name: 'Save 2 packages' }).click();
+  await expect(page.getByRole('button', { name: /^Work bag House brand.*May 2028/ })).toHaveCount(
+    2,
+  );
+
+  // The plain button starts from the one added last.
+  await page.getByRole('button', { name: 'Add a package' }).click();
+  await expect(brand).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Another brand' }).click();
+  await sheet.getByLabel('Brand', { exact: true }).fill('New brand');
+  await sheet.getByRole('button', { name: 'Save package' }).click();
+  await expect(page.getByRole('button', { name: /^Work bag New brand/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Work bag New brand/ })).toBeVisible();
+});
+
 test('opens the date picker for an opened package, and asks for a day only when needed', async ({
   page,
 }) => {

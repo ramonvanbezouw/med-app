@@ -51,6 +51,9 @@
       }
     </dl>
 
+    <button type="button" class="btn soft wide another" (click)="addAnother()">
+      Add another like this
+    </button>
     @if (p().trashed; as t) {
       <div class="gone">
         <span>Trashed {{ t === today() ? 'today' : dateText(t) }}</span>
@@ -103,16 +106,43 @@
       }
     </div>
 
-    <div class="field">
-      <label class="field-title" for="pk-brand">Brand (optional)</label>
-      <input
-        id="pk-brand"
-        class="input"
-        maxlength="60"
-        autocomplete="off"
-        [value]="p().brand"
-        (input)="patch({ brand: $any($event.target).value })"
-      />
+    <div class="field" role="group" aria-labelledby="pk-brand">
+      <h3 class="field-title" id="pk-brand">Brand (optional)</h3>
+      @if (brands().length) {
+        <div class="chips">
+          @for (b of brands(); track b) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="!otherBrand() && p().brand === b"
+              (click)="
+                patch({ brand: !otherBrand() && p().brand === b ? '' : b }); otherBrand.set(false)
+              "
+            >
+              {{ b }}
+            </button>
+          }
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="otherBrand()"
+            (click)="otherBrand.set(true); patch({ brand: '' })"
+          >
+            Another brand
+          </button>
+        </div>
+      }
+      @if (otherBrand() || !brands().length) {
+        <input
+          class="input"
+          [class.below]="brands().length"
+          aria-label="Brand"
+          maxlength="60"
+          autocomplete="off"
+          [value]="p().brand"
+          (input)="patch({ brand: $any($event.target).value })"
+        />
+      }
     </div>
 
     <div class="field" role="group" aria-labelledby="pk-exp">
@@ -240,10 +270,25 @@
       </div>
     }
 
+    @if (isNew() && !p().opened) {
+      <div class="field" role="group" aria-labelledby="pk-count">
+        <h3 class="field-title" id="pk-count">How many of these?</h3>
+        <app-number-field
+          label="Number of packages"
+          [whole]="true"
+          [min]="1"
+          [max]="20"
+          [(value)]="count"
+        />
+      </div>
+    }
+
     @if (error()) {
       <p class="error below" role="alert">{{ error() }}</p>
     }
-    <button type="button" class="btn wide" (click)="save()">Save package</button>
+    <button type="button" class="btn wide" (click)="save()">
+      {{ isNew() && !p().opened && count() > 1 ? 'Save ' + count() + ' packages' : 'Save package' }}
+    </button>
     @if (!isNew()) {
       <button type="button" class="link-btn danger delete" (click)="remove()">
         Delete package

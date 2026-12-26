@@ -174,6 +174,10 @@ export class Store {
     return this.commit([{ table: 'packs', put: pack }]);
   }
 
+  savePacks(packs: readonly Pack[]): Promise<boolean> {
+    return this.commit(packs.map((put): Change => ({ table: 'packs', put })));
+  }
+
   deletePack(id: string): Promise<boolean> {
     return this.commit([{ table: 'packs', delete: id }]);
   }

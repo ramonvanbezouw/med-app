@@ -8,13 +8,20 @@ import {
   input,
   linkedSignal,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { Called } from '../../shared/called';
 import { MONTHS, lastDayOfMonth } from '../../core/days';
 import { LEVEL_LABEL, Level, Look, Pack, Period, callName } from '../../core/models';
-import { dateText, pastUseBy, needsAttention, useBy, useByText } from '../../core/packs';
+import {
+  brandsFor,
+  dateText,
+  pastUseBy,
+  needsAttention,
+  newPack,
+  useBy,
+  useByText,
+} from '../../core/packs';
 import { Store } from '../../core/store';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
@@ -23,20 +30,6 @@ import { MedIcon } from '../../shared/med-icon';
 import { NumberField } from '../../shared/number-field';
 import { Picker } from '../../shared/picker';
 import { Sheet } from '../../shared/sheet';
-
-export function newPack(medId: string): Pack {
-  return {
-    id: crypto.randomUUID(),
-    medId,
-    place: 'Home',
-    brand: '',
-    expires: null,
-    opened: null,
-    within: null,
-    level: 2,
-    trashed: null,
-  };
-}
 
 /** "Home, House brand" */
 export function packPlace(p: Pack): string {
@@ -61,8 +54,12 @@ export class PackSheet {
   }>();
   readonly pack = input.required<Pack>();
   readonly isNew = input(false);
-  /** Details filled in and confirmed. */
-  readonly saved = output<Pack>();
+  /** Packages that aren't stored yet, while a new medicine is being filled in. */
+  readonly unsaved = input<readonly Pack[]>([]);
+  /** Details filled in and confirmed: more than one when several of the same were added. */
+  readonly saved = output<Pack[]>();
+  /** A new package with the same brand, place and period, to fill in next. */
+  readonly another = output<Pack>();
   /** Level or trashed changed while the sheet stays open. */
   readonly changed = output<Pack>();
   readonly removed = output<Pack>();
@@ -96,12 +93,21 @@ export class PackSheet {
     return w ? `${w.n} ${w.n === 1 ? w.unit.slice(0, -1) : w.unit}` : '';
   });
 
+  private readonly known = computed(() => [...this.store.packs(), ...this.unsaved()]);
+
   /* ---- Where it is kept ---- */
   protected readonly places = computed(() => {
-    const used = this.store.packs().map((p) => p.place);
+    const used = this.known().map((p) => p.place);
     return [...new Set(['Home', 'Work bag', ...used])].filter(Boolean);
   });
-  protected readonly otherPlace = signal(false);
+  protected readonly otherPlace = linkedSignal({ source: this.pack, computation: () => false });
+
+  /* ---- Brand: usually the same one again ---- */
+  protected readonly brands = computed(() => brandsFor(this.pack().medId, this.known()));
+  protected readonly otherBrand = linkedSignal({ source: this.pack, computation: () => false });
+
+  /** Identical packages to add in one go. */
+  protected readonly count = linkedSignal({ source: this.pack, computation: () => 1 });
 
   /* ---- Expiry: often only a month is printed, so the day is optional ---- */
   protected readonly expiry = linkedSignal(() => {
@@ -121,7 +127,7 @@ export class PackSheet {
     const n = m ? lastDayOfMonth(Number(y || 2028), Number(m)) : 31;
     return Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, '0'));
   });
-  protected readonly error = signal('');
+  protected readonly error = linkedSignal({ source: this.pack, computation: () => '' });
 
   protected setExpiry(part: 'y' | 'm' | 'd', value: string): void {
     const e = { ...this.expiry(), [part]: value };
@@ -135,7 +141,7 @@ export class PackSheet {
     const o = this.p().opened;
     return !o ? 'no' : o === this.today() && !this.pickDate() ? 'today' : 'earlier';
   });
-  protected readonly pickDate = signal(false);
+  protected readonly pickDate = linkedSignal({ source: this.pack, computation: () => false });
 
   protected setOpened(choice: 'no' | 'today' | 'earlier'): void {
     this.pickDate.set(choice === 'earlier');
@@ -172,12 +178,22 @@ export class PackSheet {
       this.error.set('Pick a month and a year, or leave the date empty.');
       return;
     }
-    this.saved.emit({
+    const pack: Pack = {
       ...this.p(),
       place: this.p().place.trim(),
       brand: this.p().brand.trim(),
       expires: y ? [y, m, d].filter(Boolean).join('-') : null,
-    });
+    };
+    // An opened package is one of a kind.
+    const copies = this.isNew() && !pack.opened ? this.count() - 1 : 0;
+    this.saved.emit([
+      pack,
+      ...Array.from({ length: copies }, () => ({ ...pack, id: crypto.randomUUID() })),
+    ]);
+  }
+
+  protected addAnother(): void {
+    this.another.emit(newPack(this.p().medId, this.p()));
   }
 
   protected async remove(): Promise<void> {

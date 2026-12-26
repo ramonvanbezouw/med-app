@@ -61,3 +61,34 @@ export function useByText(pack: Pack, short = false): string {
   if (!u) return 'No date';
   return dateText(u.reason === 'printed' ? pack.expires! : u.day, short);
 }
+
+/** The package added last, trashed ones too. Older ones have no time of adding: the latest expiry then. */
+export function lastAdded(packs: readonly Pack[]): Pack | undefined {
+  const key = (p: Pack) => `${p.added ?? ''}|${p.expires ?? ''}`;
+  return [...packs].sort((a, b) => key(b).localeCompare(key(a)))[0];
+}
+
+/** An unopened package, with what stays the same from one box to the next taken from `like`. */
+export function newPack(medId: string, like?: Pack): Pack {
+  return {
+    id: crypto.randomUUID(),
+    medId,
+    place: like?.place ?? 'Home',
+    brand: like?.brand ?? '',
+    expires: null,
+    opened: null,
+    within: like?.within ?? null,
+    level: 2,
+    trashed: null,
+    added: new Date().toISOString(),
+  };
+}
+
+/** Brands to pick from: all of this medicine, then a few used for others. */
+export function brandsFor(medId: string, packs: readonly Pack[], others = 3): string[] {
+  const names = (own: boolean) =>
+    packs.filter((p) => (p.medId === medId) === own && p.brand).map((p) => p.brand);
+  const mine = [...new Set(names(true))];
+  const rest = [...new Set(names(false))].filter((b) => !mine.includes(b));
+  return [...mine, ...rest.slice(0, others)];
+}

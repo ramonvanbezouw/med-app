@@ -45,6 +45,9 @@ dl {
 .pair + .pair {
   border-top: 1px solid var(--line);
 }
+.another {
+  margin-bottom: 10px;
+}
 .gone {
   display: flex;
   align-items: center;

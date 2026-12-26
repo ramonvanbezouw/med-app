@@ -434,8 +434,10 @@
     [med]="d"
     [pack]="o.pack"
     [isNew]="o.isNew"
-    (saved)="putPack($event); openPack.set(null)"
-    (changed)="putPack($event)"
+    (saved)="putPacks($event); openPack.set(null)"
+    (another)="openPack.set({ pack: $event, isNew: true })"
+    [unsaved]="packs()"
+    (changed)="putPacks([$event])"
     (removed)="dropPack($event)"
     (closed)="openPack.set(null)"
   />

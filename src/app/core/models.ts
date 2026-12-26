@@ -113,6 +113,8 @@ export interface Pack {
   within: { n: number; unit: Period } | null;
   level: Level;
   trashed: Day | null;
+  /** When it was added (ISO). Packages from before 0.8.0 don't have it. */
+  added?: string;
 }
 
 export type DoseStatus = 'taken' | 'skipped';
