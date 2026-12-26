@@ -5,9 +5,16 @@
 .group .pack:has(.date) {
   align-items: baseline;
 }
+/* One brand close together, with the whole row still there to tap. */
+.pack.same,
+.pack.more {
+  min-height: 32px;
+}
 .pack.same {
-  min-height: 44px;
-  padding-top: 0;
+  padding-top: 2px;
+}
+.pack.more {
+  padding-bottom: 2px;
 }
 .group {
   display: flex;

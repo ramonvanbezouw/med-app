@@ -23,13 +23,14 @@
           <app-med-icon [look]="g.med.look" [size]="42" />
           <ul [attr.aria-label]="g.med | called">
             @for (brand of g.brands; track brand[0].id; let firstBrand = $first) {
-              @for (p of brand; track p.id; let first = $first) {
+              @for (p of brand; track p.id; let first = $first, last = $last) {
                 <li>
                   <button
                     type="button"
                     class="pack"
                     [class.line]="first && !firstBrand"
                     [class.same]="!first"
+                    [class.more]="!last"
                     (click)="open.set({ pack: p, isNew: false })"
                   >
                     <span class="what">
