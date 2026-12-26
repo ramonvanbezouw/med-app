@@ -12,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { Log, MOMENT_LABEL, Pack, timeOf, callName } from '../../core/models';
-import { byUseBy, needsAttention, useBy, useByText } from '../../core/packs';
+import { byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from '../../core/packs';
 import {
   amountText,
   describeUse,
@@ -32,7 +32,7 @@ import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Stairs } from '../../shared/stairs';
 import { spotsText } from '../log/spot-sheet';
-import { PackSheet, newPack, packPlace } from './pack-sheet';
+import { PackSheet, packPlace } from './pack-sheet';
 
 @Component({
   selector: 'app-detail',
@@ -148,11 +148,14 @@ export class DetailPage {
   }
 
   protected add(): void {
-    this.open.set({ pack: newPack(this.id()), isNew: true });
+    this.open.set({
+      pack: newPack(this.id(), lastAdded(this.store.packsOf(this.id()))),
+      isNew: true,
+    });
   }
 
-  protected async savePack(pack: Pack): Promise<void> {
-    if (await this.store.savePack(pack)) this.open.set(null);
+  protected async savePacks(packs: Pack[]): Promise<void> {
+    if (await this.store.savePacks(packs)) this.open.set(null);
   }
 
   protected async removePack(pack: Pack): Promise<void> {

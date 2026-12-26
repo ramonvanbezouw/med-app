@@ -105,6 +105,7 @@ const pack = shape({
   within: orNull(shape({ n: whole, unit: oneOf('days', 'weeks', 'months') })),
   level: oneOf(...Object.keys(LEVEL_LABEL).map(Number)),
   trashed: orNull(day),
+  added: (v) => v === undefined || instant(v),
 } satisfies Record<keyof Pack, Check>);
 
 const log = shape({

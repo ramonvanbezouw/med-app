@@ -1,6 +1,6 @@
 import { addMonths, toDay, weekOf, weekRange } from './days';
 import { Pack } from './models';
-import { byUseBy, needsAttention, useBy, useByText } from './packs';
+import { brandsFor, byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from './packs';
 
 const pack = (p: Partial<Pack>): Pack => ({
   id: 'p',
@@ -55,5 +55,44 @@ describe('days', () => {
     const week = weekOf('2027-01-03');
     expect(week[0]).toBe('2026-12-28');
     expect(weekRange(week)).toBe('28 December to 3 January');
+  });
+});
+
+describe('a next package', () => {
+  it('follows the one added last, and older ones by their date', () => {
+    const old = [pack({ id: 'a', expires: '2027-03' }), pack({ id: 'b', expires: '2028-01' })];
+    expect(lastAdded(old)?.id).toBe('b');
+    const newer = pack({ id: 'c', expires: '2026-12', added: '2026-12-26T10:00:00.000Z' });
+    expect(lastAdded([newer, ...old])?.id).toBe('c');
+    expect(lastAdded([])).toBeUndefined();
+  });
+
+  it('keeps the brand, place and period, but not the dates, level or trash mark', () => {
+    const within = { n: 4, unit: 'weeks' } as const;
+    const like = pack({
+      place: 'Work bag',
+      brand: 'House brand',
+      within,
+      expires: '2027-03',
+      opened: '2026-12-01',
+      level: 0,
+      trashed: '2026-12-20',
+    });
+    const next = newPack('m', like);
+    expect(next).toMatchObject({ place: 'Work bag', brand: 'House brand', within, level: 2 });
+    expect([next.expires, next.opened, next.trashed]).toEqual([null, null, null]);
+    expect(next.id).not.toBe(like.id);
+  });
+
+  it('offers brands of the medicine first, then a few others, each once', () => {
+    const all = [
+      pack({ medId: 'x', brand: 'Other' }),
+      pack({ brand: 'Mine' }),
+      pack({ brand: 'Mine' }),
+      pack({ medId: 'x', brand: 'Mine' }),
+      pack({ medId: 'x', brand: 'Second' }),
+      pack({}),
+    ];
+    expect(brandsFor('m', all, 1)).toEqual(['Mine', 'Other']);
   });
 });

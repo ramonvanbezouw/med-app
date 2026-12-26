@@ -3,14 +3,21 @@ import { Called } from '../../shared/called';
 import { Router, RouterLink } from '@angular/router';
 import { relativeDay } from '../../core/days';
 import { Med, Pack } from '../../core/models';
-import { byUseBy, needsAttention, pastUseBy, useByText } from '../../core/packs';
+import {
+  byUseBy,
+  lastAdded,
+  needsAttention,
+  newPack,
+  pastUseBy,
+  useByText,
+} from '../../core/packs';
 import { describe } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
-import { PackSheet, newPack, packPlace } from './pack-sheet';
+import { PackSheet, packPlace } from './pack-sheet';
 
 @Component({
   selector: 'app-medicines',
@@ -99,11 +106,11 @@ export class MedicinesPage {
 
   protected choose(med: Med): void {
     this.choosing.set(false);
-    this.open.set({ pack: newPack(med.id), isNew: true });
+    this.open.set({ pack: newPack(med.id, lastAdded(this.store.packsOf(med.id))), isNew: true });
   }
 
-  protected async save(pack: Pack): Promise<void> {
-    if (await this.store.savePack(pack)) this.open.set(null);
+  protected async save(packs: Pack[]): Promise<void> {
+    if (await this.store.savePacks(packs)) this.open.set(null);
   }
 
   protected async remove(pack: Pack): Promise<void> {

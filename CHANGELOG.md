@@ -9,6 +9,17 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- **Add another like this:** a button on each package, trashed ones too, that starts a new package with the same brand, place and "use within" period. Only the expiry date is left to fill in.
+- **Several at once:** when you add a package you can say how many identical ones you have.
+
+### Changed
+
+- A new package starts with the brand, place and "use within" period of the one you added last for that medicine. Brands you used before are buttons, so you don't have to type them again.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added

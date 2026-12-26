@@ -158,6 +158,7 @@
       [pack]="o.pack"
       [isNew]="o.isNew"
       (saved)="save($event)"
+      (another)="open.set({ pack: $event, isNew: true })"
       (changed)="store.savePack($event)"
       (removed)="remove($event)"
       (closed)="open.set(null)"
