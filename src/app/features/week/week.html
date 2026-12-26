@@ -50,24 +50,18 @@
               <div class="cell">
                 @for (i of c.items; track i.id) {
                   @if (i.slot; as s) {
-                    @if (c.day > store.today()) {
-                      <span [class]="s.status">
-                        <app-med-icon [look]="s.med.look" [size]="34" [label]="slotLabel(s)" />
-                      </span>
-                    } @else {
-                      <button
-                        type="button"
-                        [class]="s.status"
-                        (click)="open.set({ medId: s.med.id, day: s.day, moment: s.moment })"
-                      >
-                        <span class="visually-hidden">{{ slotLabel(s) }}</span>
-                        <app-med-icon [look]="s.med.look" [size]="34" />
-                        <ng-container
-                          [ngTemplateOutlet]="mark"
-                          [ngTemplateOutletContext]="{ $implicit: s.status }"
-                        />
-                      </button>
-                    }
+                    <button
+                      type="button"
+                      [class]="s.status"
+                      (click)="open.set({ medId: s.med.id, day: s.day, moment: s.moment })"
+                    >
+                      <span class="visually-hidden">{{ slotLabel(s) }}</span>
+                      <app-med-icon [look]="s.med.look" [size]="34" />
+                      <ng-container
+                        [ngTemplateOutlet]="mark"
+                        [ngTemplateOutletContext]="{ $implicit: s.status }"
+                      />
+                    </button>
                   } @else {
                     <span class="gap"></span>
                   }
@@ -134,7 +128,7 @@
         @if (loose().length) {
           A number is how often you used it that day.
         }
-        Tap a medicine to correct it.
+        Tap a medicine to see or correct it.
       </p>
     } @else {
       <div class="empty"><h2>Nothing planned in this week</h2></div>
@@ -193,7 +187,7 @@
       @if (anySkipped()) {
         Minus: skipped.
       }
-      Tap a day to correct it.
+      Tap a day to see or correct it.
     </p>
     @for (f of figures(); track f.med.id) {
       <section class="card where">

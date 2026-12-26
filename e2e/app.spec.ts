@@ -397,6 +397,23 @@ test('shows where an ointment was used in the week, stronger where it was used m
   await expect(card).toHaveCount(0);
 });
 
+test('shows what is planned on a later day, without a way to log it', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: /^Ointment, Saturday 26 December/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Ointment' });
+  await expect(sheet.getByRole('heading', { name: /^(Morning|Bedtime),/ })).toHaveCount(2);
+  await expect(sheet.getByText('You can log it on the day itself')).toBeVisible();
+  await expect(sheet.getByRole('button')).toHaveText(['']);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('button', { name: 'By time of day' }).click();
+  await page.getByRole('button', { name: /^Iron drops, Saturday 26 December, dinner/ }).click();
+  const iron = page.getByRole('dialog', { name: 'Iron drops' });
+  await expect(iron.getByRole('heading', { name: 'Dinner, 20 drops' })).toBeVisible();
+  await expect(iron.getByRole('button')).toHaveText(['']);
+});
+
 test('lists uses outside a schedule in the week by time of day', async ({ page }) => {
   await openSeeded(page);
   for (const uses of ['1× today', '2× today']) {

@@ -20,6 +20,7 @@ and publishes a GitHub release with these notes.
 
 - Medicines to use whenever you like are at the end of the list on Today, over the full width, so long names fit and everything scrolls together.
 - In the week view, "Box" is now called "By time of day".
+- Tapping a planned dose on a later day in the week view shows it, without buttons to log it.
 
 ## [0.13.0] - 2026-12-26
 

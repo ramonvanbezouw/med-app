@@ -137,8 +137,8 @@ export class WeekPage {
             uses,
             size: varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
             text: dot === 'skipped' ? '−' : varies && amounts[i] ? num(amounts[i]) : '',
-            // Days to come can't be logged, and an empty day has nothing to correct.
-            tappable: !future && (days[i].length > 0 || uses > 0 || med.extra),
+            // An empty day has nothing to show, and days to come can't be logged.
+            tappable: days[i].length > 0 || (!future && (uses > 0 || med.extra)),
             label: this.label(med, day, dot, uses, planned, varies ? amounts[i] : 0),
           };
         });
