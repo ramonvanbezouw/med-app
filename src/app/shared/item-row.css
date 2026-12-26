@@ -1,0 +1,33 @@
+/* A medicine or a package in a list: icon, text, and something on the right. */
+.med,
+.pack {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+}
+.what > span,
+.what b {
+  display: block;
+}
+.what > span {
+  color: var(--soft);
+  font-size: 14px;
+}
+.what b {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.dim {
+  opacity: 0.45;
+}

@@ -1,7 +1,17 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type IconName =
-  'today' | 'week' | 'meds' | 'gear' | 'back' | 'next' | 'plus' | 'minus' | 'check' | 'close';
+  | 'today'
+  | 'week'
+  | 'meds'
+  | 'inventory'
+  | 'gear'
+  | 'back'
+  | 'next'
+  | 'plus'
+  | 'minus'
+  | 'check'
+  | 'close';
 
 /** Line icons for the interface itself. Always decorative: the control carries the label. */
 @Component({
@@ -33,6 +43,10 @@ export type IconName =
             <rect x="3" y="7.8" width="18" height="8.4" rx="4.2" />
             <path d="M12 7.8V16.2" />
           </g>
+        }
+        @case ('inventory') {
+          <rect x="3" y="4.5" width="18" height="5" rx="1.8" />
+          <path d="M4.8 9.5V16.5A3 3 0 0 0 7.8 19.5H16.2A3 3 0 0 0 19.2 16.5V9.5M10 13.3H14" />
         }
         @case ('gear') {
           <path d="M4 7H13M17 7H20M4 17H7M11 17H20" />
