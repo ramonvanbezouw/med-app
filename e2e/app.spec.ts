@@ -42,7 +42,9 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('1 of 2 taken')).toBeVisible();
   await page.getByRole('link', { name: 'Inventory' }).click();
-  await expect(page.getByRole('button', { name: /Vitamin D3 Work bag Exp Mar/ })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /Vitamin D3 Work bag Full Exp Mar/ }),
+  ).toBeVisible();
 });
 
 test('asks where an ointment was used, and an undo removes the use', async ({ page }) => {
@@ -130,6 +132,12 @@ test('keeps a brand together in the inventory, and leaves out a missing date', a
     /Generic.*Aug 2027/,
   ]);
   await expect(page.getByText('No date')).toHaveCount(0);
+  // Each level is on the line of its own package, also below the medicine's name.
+  for (const row of await rows.all()) {
+    const place = (await row.getByText(/^(Work bag|Home), /).boundingBox())!;
+    const level = (await row.locator('app-level').boundingBox())!;
+    expect(Math.abs(place.y + place.height / 2 - level.y - level.height / 2)).toBeLessThan(4);
+  }
 });
 
 test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {
