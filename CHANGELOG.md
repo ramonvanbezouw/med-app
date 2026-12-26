@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Added
 
-- **Marks in the box view:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings.
+- **Marks in the box view:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings. The legend says "Not taken yet" instead of "Still in the box".
 
 ### Changed
 
