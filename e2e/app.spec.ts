@@ -416,6 +416,34 @@ test('logs days from before a medicine was added, with an earlier start', async 
   await expect(page.getByRole('button', { name: /^Zinc, Tuesday/ })).toBeDisabled();
 });
 
+test('shows the history of a medicine by week, to correct from its page', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/ir');
+  // As many weeks as there is something to show for.
+  await expect(page.getByRole('group', { name: /^Week of/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Show earlier weeks' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Iron drops, Tuesday 22 .*: partly taken/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Iron drops' });
+  await sheet.getByRole('button', { name: 'Took it' }).last().click();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Iron drops, Tuesday 22 December: taken' }),
+  ).toBeVisible();
+
+  // Five weeks back, with a start in the past.
+  await page.goto('/#/medicines/ir/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByLabel('Starts').fill('2026-11-25');
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByRole('heading', { name: 'Iron drops' })).toBeVisible();
+  await page.goto('/#/medicines/ir');
+  await expect(page.getByRole('group', { name: /^Week of/ })).toHaveCount(4);
+  await page.getByRole('button', { name: 'Show earlier weeks' }).click();
+  await expect(page.getByRole('group', { name: 'Week of 23 Nov' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show earlier weeks' })).toHaveCount(0);
+});
+
 test('makes a schedule optional without allowing extra uses', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/om/edit');
@@ -650,7 +678,7 @@ test('shows the body parts of an earlier log, and changes them', async ({ page }
 
   // The same from the week view, on top of the sheet of that day.
   await page.goto('/#/week');
-  await page.getByRole('button', { name: /^Ointment, Tue/ }).click();
+  await page.getByRole('button', { name: /^Ointment, Tuesday 22/ }).click();
   const day = page.getByRole('dialog', { name: 'Ointment' });
   await day.getByRole('button', { name: /Change where you used it, Bedtime/ }).click();
   await sheet.getByRole('button', { name: 'Belly' }).click();

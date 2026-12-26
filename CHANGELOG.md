@@ -9,6 +9,16 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.18.0] - 2026-12-26
+
+### Added
+
+- **History on a medicine's page:** the last four weeks with the same circles as in the week view, and earlier weeks if there are any. Tap a circle to see or correct it.
+
+### Fixed
+
+- The hints below the week view say what you can tap: a circle, a number or an icon.
+
 ## [0.17.0] - 2026-12-26
 
 ### Added

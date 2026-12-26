@@ -175,67 +175,6 @@
 .row h2 .soft {
   font-weight: 400;
 }
-.spot {
-  position: relative;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.spot:disabled {
-  color: inherit;
-  cursor: default;
-}
-.dot {
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--soft);
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 600;
-}
-.dot.all {
-  /* The lighter colors need an edge to stand out on the card. */
-  border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
-  background: var(--c);
-  color: var(--on);
-}
-.dot.part {
-  border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
-  background: linear-gradient(90deg, var(--c) 50%, transparent 50%);
-}
-.dot.missed {
-  border-color: var(--bad);
-}
-.dot.optional {
-  border-style: dashed;
-}
-.dot.none {
-  width: 8px;
-  height: 2px;
-  border: 0;
-  border-radius: 0;
-  background: var(--soft);
-}
-.plus {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 0 3px;
-  border-radius: 7px;
-  background: var(--card);
-  font-size: 12px;
-  font-weight: 600;
-}
-.uses {
-  font-weight: 600;
-}
-.uses.zero {
-  color: var(--soft);
-  font-weight: 400;
-}
 .where {
   margin-top: 16px;
 }

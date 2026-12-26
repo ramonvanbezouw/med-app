@@ -42,6 +42,7 @@ import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Stairs } from '../../shared/stairs';
 import { Times } from '../../shared/times';
+import { History } from './history';
 import { PackSheet, packPlace } from './pack-sheet';
 
 @Component({
@@ -57,6 +58,7 @@ import { PackSheet, packPlace } from './pack-sheet';
     ConfirmDialog,
     Called,
     Times,
+    History,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
