@@ -1,46 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Called } from '../../shared/called';
-import { Router, RouterLink } from '@angular/router';
-import { relativeDay } from '../../core/days';
-import { Med, Pack } from '../../core/models';
-import {
-  byUseBy,
-  lastAdded,
-  needsAttention,
-  newPack,
-  pastUseBy,
-  useByText,
-} from '../../core/packs';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Pack } from '../../core/models';
+import { byUseBy, needsAttention, pastUseBy, useByText } from '../../core/packs';
 import { describe } from '../../core/schedule';
 import { Store } from '../../core/store';
+import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
-import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
-import { Sheet } from '../../shared/sheet';
-import { PackSheet, packPlace } from './pack-sheet';
 
+/** What the user takes. What they have of it is in the inventory. */
 @Component({
   selector: 'app-medicines',
-  imports: [RouterLink, Icon, MedIcon, LevelGauge, Sheet, PackSheet, Called],
+  imports: [RouterLink, Icon, MedIcon, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './medicines.html',
-  styleUrl: './medicines.css',
+  styleUrls: ['../../shared/item-row.css', './medicines.css'],
 })
 export class MedicinesPage {
   protected readonly store = inject(Store);
-  private readonly router = inject(Router);
-  /** From the address: `?view=packages`. */
-  readonly view = input<string>();
-  protected readonly packages = computed(() => this.view() === 'packages');
-
   protected readonly showStopped = signal(false);
-  protected readonly showTrashed = signal(false);
-  protected readonly choosing = signal(false);
-  protected readonly open = signal<{ pack: Pack; isNew: boolean } | null>(null);
-  protected readonly openMed = computed(() => {
-    const o = this.open();
-    return o ? this.store.med(o.pack.medId) : undefined;
-  });
 
   private readonly rows = computed(() =>
     this.store.meds().map((med) => {
@@ -65,55 +43,9 @@ export class MedicinesPage {
     ].filter((s) => s.rows.length),
   );
 
-  private readonly packRows = computed(() =>
-    this.store
-      .packs()
-      .map((pack) => ({ pack, med: this.store.med(pack.medId) }))
-      .filter((r): r is { pack: Pack; med: Med } => !!r.med),
-  );
-  protected readonly current = computed(() =>
-    this.packRows()
-      .filter((r) => !r.pack.trashed)
-      .sort((a, b) => byUseBy(a.pack, b.pack)),
-  );
-  protected readonly trashed = computed(() =>
-    this.packRows()
-      .filter((r) => r.pack.trashed)
-      .sort((a, b) => b.pack.trashed!.localeCompare(a.pack.trashed!)),
-  );
-  protected readonly subtitle = computed(() => {
-    if (!this.packages()) return `${this.inUse().length} in use`;
-    const n = this.current().length;
-    return n > 1
-      ? `${n} packages, use the top ones first`
-      : `${n} ${n === 1 ? 'package' : 'packages'}`;
-  });
-
-  protected readonly place = packPlace;
-  protected readonly dateText = (p: Pack) => useByText(p, true);
-  protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());
-  protected readonly when = (p: Pack) => relativeDay(p.trashed!, this.store.today());
-
   private warning(pack: Pack): string {
     return pastUseBy(pack, this.store.today())
       ? 'Past its date'
       : `Use by ${useByText(pack, true).replace(/ \d{4}$/, '')}`;
-  }
-
-  protected show(view: 'packages' | null): void {
-    void this.router.navigate([], { queryParams: { view }, replaceUrl: true });
-  }
-
-  protected choose(med: Med): void {
-    this.choosing.set(false);
-    this.open.set({ pack: newPack(med.id, lastAdded(this.store.packsOf(med.id))), isNew: true });
-  }
-
-  protected async save(packs: Pack[]): Promise<void> {
-    if (await this.store.savePacks(packs)) this.open.set(null);
-  }
-
-  protected async remove(pack: Pack): Promise<void> {
-    if (await this.store.deletePack(pack.id)) this.open.set(null);
   }
 }

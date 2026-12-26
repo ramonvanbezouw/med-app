@@ -41,8 +41,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
 
   await page.reload();
   await expect(page.getByText('1 of 2 taken')).toBeVisible();
-  await page.getByRole('link', { name: 'Medicines' }).click();
-  await page.getByRole('button', { name: 'Packages' }).click();
+  await page.getByRole('link', { name: 'Inventory' }).click();
   await expect(page.getByRole('button', { name: /Vitamin D3 Work bag Mar/ })).toBeVisible();
 });
 
@@ -96,8 +95,7 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
 
 test('marks a package as trashed and lists it apart', async ({ page }) => {
   await openSeeded(page);
-  await page.getByRole('link', { name: 'Medicines' }).click();
-  await page.getByRole('button', { name: 'Packages' }).click();
+  await page.getByRole('link', { name: 'Inventory' }).click();
   await page.getByRole('button', { name: /^Cough syrup/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Cough syrup package' });
   await expect(sheet.getByText('Use by 5 January 2027')).toBeVisible();
@@ -105,6 +103,16 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Show 2 trashed packages' }).click();
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
+});
+
+test('lists all packages of a medicine in one item, soonest first', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/inventory');
+  const item = page.getByRole('list', { name: 'Prednisolone' });
+  await expect(item.getByRole('button')).toHaveText([/Work bag.*Mar 2027/, /Home.*Aug 2027/]);
+  await item.getByRole('button', { name: /Home, Generic/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Prednisolone package' });
+  await expect(sheet.getByText('Use by August 2027')).toBeVisible();
 });
 
 test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {
@@ -492,7 +500,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const path of [
       'week',
       'medicines',
-      'medicines?view=packages',
+      'inventory',
       'medicines/pr',
       'medicines/cr',
       'medicines/new',

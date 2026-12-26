@@ -26,6 +26,7 @@ export class App {
     { path: '/', label: 'Today', icon: 'today' },
     { path: '/week', label: 'Week', icon: 'week' },
     { path: '/medicines', label: 'Medicines', icon: 'meds' },
+    { path: '/inventory', label: 'Inventory', icon: 'inventory' },
   ];
   protected readonly url = signal('/');
   protected readonly fullscreen = signal(false);

@@ -1,0 +1,41 @@
+.pack {
+  min-height: 60px;
+}
+.group {
+  display: flex;
+  gap: 12px;
+}
+.group app-med-icon {
+  flex: none;
+  margin-top: 9px;
+}
+.group ul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.right {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.right.soft {
+  font-size: 14px;
+}
+.date {
+  font-size: 15px;
+  font-weight: 500;
+}
+.urgent {
+  color: var(--bad);
+}
+.choose {
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}

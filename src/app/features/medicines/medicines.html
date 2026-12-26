@@ -2,166 +2,62 @@
   <header class="head">
     <div>
       <h1 tabindex="-1">Medicines</h1>
-      <p>{{ subtitle() }}</p>
+      <p>{{ inUse().length }} in use</p>
     </div>
-    @if (!packages()) {
-      <a class="btn small" routerLink="/medicines/new" aria-label="Add a medicine">
-        <app-icon name="plus" [size]="20" [weight]="2.2" />Add
-      </a>
-    } @else if (store.meds().length) {
-      <button
-        type="button"
-        class="btn small"
-        aria-label="Add a package"
-        (click)="choosing.set(true)"
-      >
-        <app-icon name="plus" [size]="20" [weight]="2.2" />Add
-      </button>
-    }
+    <a class="btn small" routerLink="/medicines/new" aria-label="Add a medicine">
+      <app-icon name="plus" [size]="20" [weight]="2.2" />Add
+    </a>
   </header>
 
-  <div class="switch" role="group" aria-label="View">
-    <button type="button" [attr.aria-pressed]="!packages()" (click)="show(null)">Medicines</button>
-    <button type="button" [attr.aria-pressed]="packages()" (click)="show('packages')">
-      Packages
-    </button>
-  </div>
-
-  @if (!packages()) {
-    @for (s of sections(); track s.title) {
-      <h2 class="group-title">{{ s.title }}</h2>
-      <div class="rows">
-        @for (r of s.rows; track r.med.id) {
-          <a class="med" [routerLink]="['/medicines', r.med.id]">
-            <app-med-icon [look]="r.med.look" [size]="50" />
-            <span class="what">
-              <span class="name">
-                <b>{{ r.med | called }}</b>
-                @if (r.warning) {
-                  <span class="warn">{{ r.warning }}</span>
-                }
-              </span>
-              @if (r.strength) {
-                <span>{{ r.strength }}</span>
+  @for (s of sections(); track s.title) {
+    <h2 class="group-title">{{ s.title }}</h2>
+    <div class="rows">
+      @for (r of s.rows; track r.med.id) {
+        <a class="med" [routerLink]="['/medicines', r.med.id]">
+          <app-med-icon [look]="r.med.look" [size]="50" />
+          <span class="what">
+            <span class="name">
+              <b>{{ r.med | called }}</b>
+              @if (r.warning) {
+                <span class="warn">{{ r.warning }}</span>
               }
+            </span>
+            @if (r.strength) {
+              <span>{{ r.strength }}</span>
+            }
+            <span>{{ r.plan }}</span>
+          </span>
+        </a>
+      }
+    </div>
+  } @empty {
+    <div class="empty">
+      <h2>No medicines yet</h2>
+      <p>Pills, liquids and ointments, and supplements too.</p>
+    </div>
+  }
+  @if (stopped().length) {
+    <button
+      type="button"
+      class="link-btn"
+      [attr.aria-expanded]="showStopped()"
+      (click)="showStopped.set(!showStopped())"
+    >
+      {{ showStopped() ? 'Hide' : 'Show' }} {{ stopped().length }} stopped
+      {{ stopped().length === 1 ? 'medicine' : 'medicines' }}
+    </button>
+    @if (showStopped()) {
+      <div class="rows">
+        @for (r of stopped(); track r.med.id) {
+          <a class="med" [routerLink]="['/medicines', r.med.id]">
+            <app-med-icon class="dim" [look]="r.med.look" [size]="50" />
+            <span class="what">
+              <b>{{ r.med | called }}</b>
               <span>{{ r.plan }}</span>
             </span>
           </a>
         }
       </div>
-    } @empty {
-      <div class="empty">
-        <h2>No medicines yet</h2>
-        <p>Pills, liquids and ointments, and supplements too.</p>
-      </div>
-    }
-    @if (stopped().length) {
-      <button
-        type="button"
-        class="link-btn"
-        [attr.aria-expanded]="showStopped()"
-        (click)="showStopped.set(!showStopped())"
-      >
-        {{ showStopped() ? 'Hide' : 'Show' }} {{ stopped().length }} stopped
-        {{ stopped().length === 1 ? 'medicine' : 'medicines' }}
-      </button>
-      @if (showStopped()) {
-        <div class="rows">
-          @for (r of stopped(); track r.med.id) {
-            <a class="med" [routerLink]="['/medicines', r.med.id]">
-              <app-med-icon class="dim" [look]="r.med.look" [size]="50" />
-              <span class="what">
-                <b>{{ r.med | called }}</b>
-                <span>{{ r.plan }}</span>
-              </span>
-            </a>
-          }
-        </div>
-      }
-    }
-  } @else {
-    @if (current().length) {
-      <div class="rows first">
-        @for (r of current(); track r.pack.id) {
-          <button type="button" class="pack" (click)="open.set({ pack: r.pack, isNew: false })">
-            <app-med-icon [look]="r.med.look" [size]="42" />
-            <span class="what">
-              <b>{{ r.med | called }}</b>
-              <span>{{ place(r.pack) }}</span>
-            </span>
-            <span class="right">
-              <span class="date" [class.urgent]="urgent(r.pack)">{{ dateText(r.pack) }}</span>
-              <app-level [level]="r.pack.level" />
-            </span>
-          </button>
-        }
-      </div>
-    } @else {
-      <div class="empty">
-        <h2>No packages yet</h2>
-        <p>
-          @if (store.meds().length) {
-            Add the boxes, bottles and tubes you have, to see what expires first.
-          } @else {
-            Add a medicine first, then the packages you have of it.
-          }
-        </p>
-      </div>
-    }
-    @if (trashed().length) {
-      <button
-        type="button"
-        class="link-btn"
-        [attr.aria-expanded]="showTrashed()"
-        (click)="showTrashed.set(!showTrashed())"
-      >
-        {{ showTrashed() ? 'Hide' : 'Show' }} {{ trashed().length }} trashed
-        {{ trashed().length === 1 ? 'package' : 'packages' }}
-      </button>
-      @if (showTrashed()) {
-        <div class="rows">
-          @for (r of trashed(); track r.pack.id) {
-            <button type="button" class="pack" (click)="open.set({ pack: r.pack, isNew: false })">
-              <app-med-icon class="dim" [look]="r.med.look" [size]="42" />
-              <span class="what">
-                <b>{{ r.med | called }}</b>
-                <span>{{ place(r.pack) }}</span>
-              </span>
-              <span class="right soft">Trashed<br />{{ when(r.pack) }}</span>
-            </button>
-          }
-        </div>
-      }
     }
   }
 </div>
-
-@if (choosing()) {
-  <app-sheet label="Add a package" (closed)="choosing.set(false)">
-    <h2 class="choose">Add a package of</h2>
-    @for (m of store.meds(); track m.id) {
-      <button type="button" class="pack line" (click)="choose(m)">
-        <app-med-icon [look]="m.look" [size]="42" />
-        <span class="what">
-          <b>{{ m | called }}</b>
-          <span>{{ m.strength }}</span>
-        </span>
-      </button>
-    }
-  </app-sheet>
-}
-
-@if (open(); as o) {
-  @if (openMed(); as m) {
-    <app-pack-sheet
-      [med]="m"
-      [pack]="o.pack"
-      [isNew]="o.isNew"
-      (saved)="save($event)"
-      (another)="open.set({ pack: $event, isNew: true })"
-      (changed)="store.savePack($event)"
-      (removed)="remove($event)"
-      (closed)="open.set(null)"
-    />
-  }
-}
