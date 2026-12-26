@@ -11,6 +11,7 @@ import {
   stacks,
   useBy,
   useByText,
+  countText,
 } from '../../core/packs';
 import { Store } from '../../core/store';
 import { Called } from '../../shared/called';
@@ -43,10 +44,9 @@ export class MedPacksPage {
     ).flat(),
   );
   protected readonly stacks = computed(() => stacks(this.packs()));
-  protected readonly subtitle = computed(() => {
-    const n = this.packs().length;
-    return n ? `${n} ${n === 1 ? 'package' : 'packages'}` : 'No packages left';
-  });
+  protected readonly subtitle = computed(() =>
+    this.packs().length ? countText(this.packs()) : 'No packages left',
+  );
 
   protected readonly dateText = (p: Pack) => (useBy(p) ? useByText(p, true) : '');
   protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());

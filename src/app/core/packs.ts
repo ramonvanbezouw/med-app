@@ -125,3 +125,8 @@ export function stacks(packs: readonly Pack[]): Pack[][] {
   }
   return [...stacks.values()];
 }
+
+/** "1 package", "3 packages". */
+export function countText(packs: readonly Pack[]): string {
+  return `${packs.length} ${packs.length === 1 ? 'package' : 'packages'}`;
+}

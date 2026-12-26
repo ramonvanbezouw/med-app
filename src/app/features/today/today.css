@@ -1,3 +1,11 @@
+/* As tall as the screen, to swipe below a short list too. */
+.page {
+  min-height: calc(100dvh - var(--tabs));
+}
+:host {
+  display: block;
+  overflow-x: clip;
+}
 .actions {
   display: flex;
   margin-right: -10px;

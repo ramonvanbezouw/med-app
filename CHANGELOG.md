@@ -9,6 +9,27 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.18.0] - 2026-12-26
+
+### Added
+
+- **History on a medicine's page:** the last four weeks with the same circles as in the week view, and earlier weeks if there are any. Tap a circle to see or correct it.
+- Tapping a date at the top of the week view opens the list of that day, to check off or correct.
+- Swipe right on Today for the day before, and left to come back.
+
+### Changed
+
+- Settings on Today is a cog at the far right, and it stays there when you look at an earlier day.
+
+### Removed
+
+- The line "What's Inname?" in Settings.
+
+### Fixed
+
+- The hints below the week view say what you can tap: a circle, a number, an icon or a date.
+- The list of medicines also shows how many packages there are when it's only one.
+
 ## [0.17.0] - 2026-12-26
 
 ### Added

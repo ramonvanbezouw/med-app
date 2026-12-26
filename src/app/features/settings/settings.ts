@@ -53,7 +53,6 @@ import { BackupCard } from './backup-card';
       <div class="about">
         <app-mark />
         <b>Doosje</b>
-        <span class="soft">What’s Inname?</span>
         <span class="soft version">Version {{ update.version }} ({{ update.build }})</span>
       </div>
     </div>

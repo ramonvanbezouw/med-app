@@ -12,6 +12,7 @@ import {
   stacks,
   useBy,
   useByText,
+  countText,
 } from '../../core/packs';
 import { Store } from '../../core/store';
 import { Called } from '../../shared/called';
@@ -72,10 +73,7 @@ export class InventoryPage {
       .filter((r) => r.pack.trashed)
       .sort((a, b) => b.pack.trashed!.localeCompare(a.pack.trashed!)),
   );
-  protected readonly subtitle = computed(() => {
-    const n = this.current().length;
-    return `${n} ${n === 1 ? 'package' : 'packages'}`;
-  });
+  protected readonly subtitle = computed(() => countText(this.current().map((r) => r.pack)));
 
   protected readonly place = packPlace;
   protected readonly dateText = (p: Pack) => (useBy(p) ? useByText(p, true) : '');

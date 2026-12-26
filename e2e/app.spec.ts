@@ -167,6 +167,8 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
 
 test('marks a package as trashed and lists it apart', async ({ page }) => {
   await openSeeded(page);
+  await page.getByRole('link', { name: 'Medicines', exact: true }).click();
+  await expect(page.getByRole('link', { name: /^Cough syrup/ })).toContainText('1 package');
   await page.getByRole('link', { name: 'Inventory' }).click();
   await page.getByRole('link', { name: /^Cough syrup/ }).click();
   await page.getByRole('button', { name: /^Home.*Generic/ }).click();
@@ -175,6 +177,10 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Mark as trashed' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByText('No packages left')).toBeVisible();
+  await page.getByRole('link', { name: 'Medicines', exact: true }).click();
+  await expect(page.getByRole('link', { name: /^Cough syrup/ })).not.toContainText('package');
+  await page.getByRole('link', { name: 'Inventory' }).click();
+  await page.getByRole('link', { name: /^Prednisolone/ }).click();
   await page.getByRole('link', { name: 'Back to inventory' }).click();
   await page.getByRole('button', { name: 'Show 2 trashed packages' }).click();
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
@@ -392,6 +398,58 @@ test('goes back a day on Today to log what was missed', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('opens the list of a day from its date in the week view', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  for (const view of ['By medicine', 'By time of day']) {
+    await page.getByRole('button', { name: view }).click();
+    await expect(page.getByRole('link', { name: /^All of/ })).toHaveCount(5);
+    await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
+    await expect(page.getByRole('heading', { name: 'Tuesday' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iron drops 20 drops, missed' })).toBeVisible();
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(page.getByRole('heading', { name: 'Monday' })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'This week', exact: true })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+});
+
+test('swipes between days on Today', async ({ page }) => {
+  await openSeeded(page);
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (dx: number, dy = 0) => {
+    // Starts on a dose, which must not be logged by it.
+    const box = (await page
+      .getByRole('button', { name: /^Omega 3/ })
+      .first()
+      .boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const at = (n: number) => [{ x: x + (dx * n) / 5, y: y + (dy * n) / 5 }];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+    for (let n = 1; n <= 5; n++)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(n) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const title = page.getByRole('heading', { level: 1 });
+  await swipe(-120);
+  await expect(title).toHaveText('Today');
+  await swipe(120);
+  await expect(title).toHaveText('Yesterday');
+  await swipe(120);
+  await expect(title).toHaveText('Wednesday');
+  await swipe(60, -120);
+  await expect(title).toHaveText('Wednesday');
+  await swipe(-120);
+  await expect(title).toHaveText('Yesterday');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await swipe(-120);
+  await expect(title).toHaveText('Today');
+  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+});
+
 test('logs days from before a medicine was added, with an earlier start', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/new');
@@ -414,6 +472,34 @@ test('logs days from before a medicine was added, with an earlier start', async 
   await expect(page.getByRole('button', { name: /^Zinc, Thursday.*: taken/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Zinc, Wednesday.*: not logged/ })).toBeEnabled();
   await expect(page.getByRole('button', { name: /^Zinc, Tuesday/ })).toBeDisabled();
+});
+
+test('shows the history of a medicine by week, to correct from its page', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/ir');
+  // As many weeks as there is something to show for.
+  await expect(page.getByRole('group', { name: /^Week of/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Show earlier weeks' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Iron drops, Tuesday 22 .*: partly taken/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Iron drops' });
+  await sheet.getByRole('button', { name: 'Took it' }).last().click();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Iron drops, Tuesday 22 December: taken' }),
+  ).toBeVisible();
+
+  // Five weeks back, with a start in the past.
+  await page.goto('/#/medicines/ir/edit');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByLabel('Starts').fill('2026-11-25');
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByRole('heading', { name: 'Iron drops' })).toBeVisible();
+  await page.goto('/#/medicines/ir');
+  await expect(page.getByRole('group', { name: /^Week of/ })).toHaveCount(4);
+  await page.getByRole('button', { name: 'Show earlier weeks' }).click();
+  await expect(page.getByRole('group', { name: 'Week of 23 Nov' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show earlier weeks' })).toHaveCount(0);
 });
 
 test('makes a schedule optional without allowing extra uses', async ({ page }) => {
@@ -650,7 +736,7 @@ test('shows the body parts of an earlier log, and changes them', async ({ page }
 
   // The same from the week view, on top of the sheet of that day.
   await page.goto('/#/week');
-  await page.getByRole('button', { name: /^Ointment, Tue/ }).click();
+  await page.getByRole('button', { name: /^Ointment, Tuesday 22/ }).click();
   const day = page.getByRole('dialog', { name: 'Ointment' });
   await day.getByRole('button', { name: /Change where you used it, Bedtime/ }).click();
   await sheet.getByRole('button', { name: 'Belly' }).click();

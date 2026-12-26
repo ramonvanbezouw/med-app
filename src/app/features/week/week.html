@@ -39,12 +39,8 @@
         @if (todayColumn(); as n) {
           <div class="column seven" aria-hidden="true"><i [style.grid-column]="n"></i></div>
         }
-        <div class="seven" aria-hidden="true">
-          @for (d of head(); track d.day) {
-            <div class="day" [class.today]="d.day === store.today()">
-              {{ d.letter }}<b>{{ d.date }}</b>
-            </div>
-          }
+        <div class="seven">
+          <ng-container [ngTemplateOutlet]="dates" />
         </div>
         @for (r of box(); track r.moment) {
           <h2>{{ r.label }}</h2>
@@ -131,7 +127,7 @@
         @if (loose().length) {
           A number is how often you used it that day.
         }
-        Tap a medicine to see or correct it.
+        Tap an icon to see or correct it, or a date for all of that day.
       </p>
     } @else {
       <div class="empty"><h2>Nothing planned in this week</h2></div>
@@ -141,46 +137,23 @@
       @if (todayColumn(); as n) {
         <div class="column eight" aria-hidden="true"><i [style.grid-column]="n + 1"></i></div>
       }
-      <div class="eight" aria-hidden="true">
+      <div class="eight">
         <span></span>
-        @for (d of head(); track d.day) {
-          <div class="day" [class.today]="d.day === store.today()">
-            {{ d.letter }}<b>{{ d.date }}</b>
-          </div>
-        }
+        <ng-container [ngTemplateOutlet]="dates" />
       </div>
       @for (r of rows(); track r.med.id) {
-        <section class="row" [style.--c]="r.color" [style.--on]="r.on">
+        <section class="row">
           <h2>
             {{ r.med | called }} <span class="soft">{{ r.note }}</span>
           </h2>
           <div class="eight">
             <app-med-icon [look]="r.med.look" [size]="38" />
-            @for (c of r.cells; track c.day) {
-              <button
-                type="button"
-                class="spot"
-                [disabled]="!c.tappable"
-                [attr.aria-label]="c.label"
-                (click)="open.set({ medId: r.med.id, day: c.day, moment: null })"
-              >
-                @if (!r.planned) {
-                  <span class="uses" [class.zero]="!c.uses">{{
-                    c.day > store.today() ? '' : c.uses
-                  }}</span>
-                } @else {
-                  <span
-                    [class]="'dot ' + c.dot"
-                    [style.width.px]="c.dot === 'none' ? null : c.size"
-                    [style.height.px]="c.dot === 'none' ? null : c.size"
-                    >{{ c.text }}</span
-                  >
-                  @if (c.uses) {
-                    <span class="plus">+{{ c.uses }}</span>
-                  }
-                }
-              </button>
-            }
+            <app-day-cells
+              [cells]="r.cells"
+              [planned]="r.planned"
+              [look]="r.med.look"
+              (opened)="open.set({ medId: r.med.id, day: $event, moment: null })"
+            />
           </div>
         </section>
       }
@@ -193,7 +166,7 @@
       @if (anySkipped()) {
         Minus: skipped.
       }
-      Tap a day to see or correct it.
+      Tap a circle or a number to see or correct it, or a date for all of that day.
     </p>
     @for (f of figures(); track f.med.id) {
       <section class="card where">
@@ -228,5 +201,27 @@
         <app-icon [name]="status === 'taken' ? 'check' : 'minus'" [size]="12" [weight]="3.6" />
       }
     </span>
+  }
+</ng-template>
+
+<ng-template #dates>
+  @for (d of head(); track d.day) {
+    @if (d.day > store.today()) {
+      <div class="day" aria-hidden="true">
+        {{ d.letter }}<b>{{ d.date }}</b>
+      </div>
+    } @else {
+      <a
+        class="day"
+        [class.today]="d.day === store.today()"
+        routerLink="/today"
+        [queryParams]="d.day === store.today() ? {} : { day: d.day }"
+      >
+        <span class="visually-hidden">All of {{ d.label }}</span>
+        <span aria-hidden="true"
+          >{{ d.letter }}<b>{{ d.date }}</b></span
+        >
+      </a>
+    }
   }
 </ng-template>

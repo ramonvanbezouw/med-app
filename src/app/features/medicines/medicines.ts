@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Pack } from '../../core/models';
-import { byUseBy, needsAttention, pastUseBy, useByText } from '../../core/packs';
+import { byUseBy, needsAttention, pastUseBy, useByText, countText } from '../../core/packs';
 import { describe, isUnscheduled } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Called } from '../../shared/called';
@@ -26,9 +26,7 @@ export class MedicinesPage {
       const urgent = packs.filter((p) => needsAttention(p, this.store.today())).sort(byUseBy)[0];
       return {
         med,
-        strength: [med.strength, packs.length > 1 ? `${packs.length} packages` : '']
-          .filter(Boolean)
-          .join(', '),
+        strength: [med.strength, packs.length ? countText(packs) : ''].filter(Boolean).join(', '),
         plan: describe(med, this.store.today()),
         warning: urgent ? this.warning(urgent) : '',
       };
