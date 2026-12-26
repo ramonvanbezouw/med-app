@@ -14,6 +14,7 @@ and publishes a GitHub release with these notes.
 ### Added
 
 - Inventory shows which packages are opened, and since when.
+- The week view highlights the whole column of today.
 - **Mark as opened today:** a button on a package, so you don't have to edit it.
 
 ### Changed

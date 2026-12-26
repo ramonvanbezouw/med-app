@@ -36,6 +36,9 @@
   @if (view() === 'box') {
     @if (box().length || loose().length) {
       <div class="box">
+        @if (todayColumn(); as n) {
+          <div class="column seven" aria-hidden="true"><i [style.grid-column]="n"></i></div>
+        }
         <div class="seven" aria-hidden="true">
           @for (d of head(); track d.day) {
             <div class="day" [class.today]="d.day === store.today()">
@@ -135,6 +138,9 @@
     }
   } @else if (rows().length) {
     <div class="list">
+      @if (todayColumn(); as n) {
+        <div class="column eight" aria-hidden="true"><i [style.grid-column]="n + 1"></i></div>
+      }
       <div class="eight" aria-hidden="true">
         <span></span>
         @for (d of head(); track d.day) {

@@ -71,6 +71,10 @@ export class WeekPage {
       label: longDay(day),
     })),
   );
+  /** The place of today in the week shown, from 1, or 0 when it's another week. */
+  protected readonly todayColumn = computed(
+    () => this.head().findIndex((d) => d.day === this.store.today()) + 1,
+  );
 
   /** Per medicine: its planned doses for each of the seven days. */
   private readonly grid = computed(() =>

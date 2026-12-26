@@ -442,6 +442,24 @@ test('shows what is planned on a later day, without a way to log it', async ({ p
   await expect(iron.getByRole('button')).toHaveText(['']);
 });
 
+test('highlights the column of today, only in this week', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Week' }).click();
+  for (const view of ['By medicine', 'By time of day']) {
+    await page.getByRole('button', { name: view }).click();
+    await expect(
+      page.locator(view === 'By medicine' ? '.list .column i' : '.box .column i'),
+    ).toBeVisible();
+    const date = (await page.locator('.day.today').boundingBox())!;
+    const column = (await page.locator('.column i').boundingBox())!;
+    expect(Math.abs(column.x + column.width / 2 - date.x - date.width / 2)).toBeLessThan(1);
+    expect(column.height).toBeGreaterThan(200);
+    await page.getByRole('button', { name: 'Next week' }).click();
+    await expect(page.locator('.column')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Previous week' }).click();
+  }
+});
+
 test('lists uses outside a schedule in the week by time of day', async ({ page }) => {
   await openSeeded(page);
   for (const uses of ['1× today', '2× today']) {
