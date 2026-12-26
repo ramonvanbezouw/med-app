@@ -34,7 +34,7 @@
   </div>
 
   @if (view() === 'box') {
-    @if (box().length) {
+    @if (box().length || loose().length) {
       <div class="box">
         <div class="seven" aria-hidden="true">
           @for (d of head(); track d.day) {
@@ -76,6 +76,33 @@
             }
           </div>
         }
+        @if (loose().length) {
+          <h2>Whenever you like</h2>
+          <div class="seven">
+            @for (c of loose(); track c.day) {
+              <div class="cell">
+                @for (i of c.items; track i.med.id) {
+                  @if (i.uses) {
+                    <button
+                      type="button"
+                      class="taken"
+                      (click)="open.set({ medId: i.med.id, day: c.day, moment: null })"
+                    >
+                      <span class="visually-hidden">{{ i.label }}</span>
+                      <app-med-icon [look]="i.med.look" [size]="34" />
+                      <ng-container
+                        [ngTemplateOutlet]="mark"
+                        [ngTemplateOutletContext]="{ $implicit: 'taken', uses: i.uses }"
+                      />
+                    </button>
+                  } @else {
+                    <span class="gap"></span>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
       </div>
       <div class="legend">
         <span
@@ -103,7 +130,12 @@
         }
         <span><i class="sample"></i>Not taken yet</span>
       </div>
-      <p class="hint soft">Tap a medicine to correct it.</p>
+      <p class="hint soft">
+        @if (loose().length) {
+          A number is how often you used it that day.
+        }
+        Tap a medicine to correct it.
+      </p>
     } @else {
       <div class="empty"><h2>Nothing planned in this week</h2></div>
     }
@@ -185,11 +217,13 @@
   }
 }
 
-<ng-template #mark let-status>
+<ng-template #mark let-status let-uses="uses">
   @if (status === 'taken' || status === 'missed' || status === 'skipped') {
     <span class="mark" [class]="status" aria-hidden="true">
       @if (status === 'missed') {
         !
+      } @else if (uses > 1) {
+        {{ uses }}
       } @else {
         <app-icon [name]="status === 'taken' ? 'check' : 'minus'" [size]="12" [weight]="3.6" />
       }

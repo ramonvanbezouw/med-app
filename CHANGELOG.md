@@ -14,6 +14,7 @@ and publishes a GitHub release with these notes.
 ### Added
 
 - **Marks in the week view by time of day:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings. The legend says "Not taken yet" instead of "Still in the box".
+- **Whenever you like, in the same view:** a row with the medicines you used outside a schedule, on the days you did. A number shows more than one use.
 
 ### Changed
 

@@ -98,6 +98,22 @@ export class WeekPage {
       };
     }).filter((r) => r.cells[0].items.length),
   );
+  /** Uses outside the schedule: only medicines that have any this week, on the days they were used. */
+  protected readonly loose = computed(() => {
+    const meds = this.store
+      .meds()
+      .map((med) => ({ med, uses: this.days().map((d) => this.store.extras(med.id, d).length) }))
+      .filter((r) => r.uses.some((n) => n));
+    if (!meds.length) return [];
+    return this.days().map((day, i) => ({
+      day,
+      items: meds.map(({ med, uses }) => ({
+        med,
+        uses: uses[i],
+        label: `${callName(med)}, ${longDay(day)}, whenever you like: ${uses[i]} ${uses[i] === 1 ? 'use' : 'uses'}`,
+      })),
+    }));
+  });
   protected readonly anySkipped = computed(() =>
     this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'skipped'))),
   );

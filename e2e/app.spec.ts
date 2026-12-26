@@ -397,6 +397,24 @@ test('shows where an ointment was used in the week, stronger where it was used m
   await expect(card).toHaveCount(0);
 });
 
+test('lists uses outside a schedule in the week by time of day', async ({ page }) => {
+  await openSeeded(page);
+  for (const uses of ['1× today', '2× today']) {
+    await page.getByRole('button', { name: 'Log Cough syrup' }).click();
+    await expect(page.getByRole('button', { name: `Log Cough syrup ${uses}` })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'By time of day' }).click();
+  await expect(page.getByRole('heading', { name: 'Whenever you like' })).toBeVisible();
+  const uses = page.getByRole('button', { name: /^Cough syrup, .*whenever you like/ });
+  await expect(uses).toHaveText([/Wednesday 23 December.*1 use/, /Friday 25 December.*2 uses/]);
+  await uses.last().click();
+  const sheet = page.getByRole('dialog', { name: 'Cough syrup' });
+  await sheet.getByRole('button', { name: 'Remove' }).first().click();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(uses.last()).toHaveText(/1 use/);
+});
+
 test('sets the time of a dose and of an extra use', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Omega 3 1 capsule' }).click();
