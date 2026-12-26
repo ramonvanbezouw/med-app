@@ -10,6 +10,11 @@ export function spotsText(spots: readonly string[]): string {
   return spots.map((s, i) => (i ? s.toLowerCase() : s)).join(', ');
 }
 
+/** Adds a spot, or takes it away when it was picked already. */
+export function toggled(spots: readonly string[], name: string): string[] {
+  return spots.includes(name) ? spots.filter((x) => x !== name) : [...spots, name];
+}
+
 /** Asks where a topical was used. Closing it without saving logs nothing. */
 @Component({
   selector: 'app-spot-sheet',
@@ -24,7 +29,11 @@ export function spotsText(spots: readonly string[]): string {
           <p>{{ request().med | called }}. Tap every spot.</p>
         </div>
       </div>
-      <app-body-figure [picked]="picked()" (toggled)="toggle($event)" />
+      <app-body-figure
+        [color]="request().med.look.b"
+        [picked]="picked()"
+        (toggled)="toggle($event)"
+      />
       <p class="picked" aria-live="polite">{{ text() }}</p>
       <app-time-field class="time" [(time)]="time" />
       <div class="actions">
@@ -74,7 +83,7 @@ export class SpotSheet {
   protected readonly text = computed(() => spotsText(this.picked()) || 'Nothing picked yet');
 
   protected toggle(name: string): void {
-    this.picked.update((p) => (p.includes(name) ? p.filter((x) => x !== name) : [...p, name]));
+    this.picked.update((p) => toggled(p, name));
   }
 
   protected save(): void {

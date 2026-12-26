@@ -10,6 +10,7 @@ import {
   FRONT_X,
   HEAD_OUTLINE,
 } from './body-shape';
+import { textOn } from './colors';
 
 let nextId = 0;
 
@@ -21,7 +22,13 @@ let nextId = 0;
   selector: 'app-body-figure',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="frame" [style.width.px]="width()" [style.height.px]="height()">
+    <div
+      class="frame"
+      [style.--c]="color()"
+      [style.--on]="onColor()"
+      [style.width.px]="width()"
+      [style.height.px]="height()"
+    >
       <svg
         aria-hidden="true"
         [attr.viewBox]="viewBox"
@@ -39,12 +46,22 @@ let nextId = 0;
           <g [attr.transform]="'translate(' + side.x + ' 0)'">
             <g [attr.clip-path]="'url(#' + uid + side.id + ')'">
               @for (a of side.areas; track a.name) {
-                <path
-                  class="area"
-                  [attr.d]="a.path"
-                  [class.on]="picked()?.includes(a.name)"
-                  [style.--n]="strength(a.name)"
-                />
+                <path class="area" [attr.d]="a.path" />
+              }
+              <!-- On top, so that no neighbor covers their edge. -->
+              @for (a of side.areas; track a.name) {
+                @if (filled(a.name)) {
+                  <clipPath [attr.id]="uid + a.name.replace(' ', '')">
+                    <path [attr.d]="a.path" />
+                  </clipPath>
+                  <path class="area on" [attr.d]="a.path" />
+                  <!-- The part of the body's own outline along this area. -->
+                  <path
+                    class="edge"
+                    [attr.d]="a.name === 'Head' ? head : side.outline"
+                    [attr.clip-path]="'url(#' + uid + a.name.replace(' ', '') + ')'"
+                  />
+                }
               }
             </g>
           </g>
@@ -105,12 +122,21 @@ let nextId = 0;
       display: block;
     }
     .area {
-      fill: color-mix(in srgb, var(--heat) calc(var(--n, 0) * 100%), var(--shell));
+      fill: var(--shell);
       stroke: var(--card);
       stroke-width: 1.3;
     }
+    .area.on,
+    .edge {
+      stroke: color-mix(in srgb, var(--c) 40%, var(--ink));
+      stroke-width: 2;
+    }
+    .edge {
+      fill: none;
+    }
+    /* The edge keeps a pale color apart from the rest of the body. */
     .area.on {
-      fill: var(--acc);
+      fill: var(--c);
     }
     .side {
       position: absolute;
@@ -132,13 +158,13 @@ let nextId = 0;
       font-weight: 500;
     }
     .hit.on {
-      color: var(--on-acc);
+      color: var(--on);
     }
     .count {
       position: absolute;
       display: grid;
       place-items: center;
-      color: var(--on-heat);
+      color: var(--on);
       font-size: 13px;
       font-weight: 700;
     }
@@ -150,14 +176,21 @@ let nextId = 0;
 export class BodyFigure {
   readonly picked = input<readonly string[] | null>(null);
   readonly counts = input<ReadonlyMap<string, number>>(new Map());
+  /** Of the filled areas, as #RRGGBB: the lid in the medicine's icon. */
+  readonly color = input.required<string>();
   readonly scale = input(1.22);
   readonly toggled = output<string>();
 
   protected readonly uid = `body${nextId++}`;
   protected readonly areas = BODY_AREAS;
-  protected readonly sides: { id: string; x: number; areas: BodyArea[] }[] = [
-    { id: 'f', x: FRONT_X, areas: BODY_AREAS.filter((a) => !a.back) },
-    { id: 'b', x: BACK_X, areas: BODY_AREAS.filter((a) => a.back) },
+  protected readonly sides: { id: string; x: number; outline: string; areas: BodyArea[] }[] = [
+    {
+      id: 'f',
+      x: FRONT_X,
+      outline: BODY_OUTLINE,
+      areas: BODY_AREAS.filter((a) => !a.back),
+    },
+    { id: 'b', x: BACK_X, outline: BACK_OUTLINE, areas: BODY_AREAS.filter((a) => a.back) },
   ];
   protected readonly head = HEAD_OUTLINE;
   protected readonly body = BODY_OUTLINE;
@@ -169,9 +202,10 @@ export class BodyFigure {
   protected readonly width = computed(() => BODY_WIDTH * this.scale());
   protected readonly height = computed(() => BODY_HEIGHT * this.scale());
 
-  protected strength(name: string): number {
-    const n = this.counts().get(name) ?? 0;
-    return n ? Math.min(0.55 + 0.1 * n, 1) : 0;
+  protected readonly onColor = computed(() => textOn(this.color()));
+
+  protected filled(name: string): boolean {
+    return this.picked()?.includes(name) ?? this.counts().has(name);
   }
 
   /** Counts sit on the area, or next to it where it is narrow. */

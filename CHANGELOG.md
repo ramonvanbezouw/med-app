@@ -9,6 +9,20 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.7.0] - 2026-12-26
+
+### Added
+
+- **Earlier logs:** tap any log on a medicine's page to see and change its details: taken or skipped, the time, the amount, and for ointments the body parts on the figure. The body parts can also be changed from the week view.
+
+### Changed
+
+- On the body figure, the body parts where you used an ointment have the color of the lid in its icon.
+
+### Fixed
+
+- The strip behind Android's gesture bar has the color of the tab bar in dark mode, instead of bright blue. An installed app can take a while to pick this up.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

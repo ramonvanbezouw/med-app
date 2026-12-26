@@ -239,9 +239,9 @@ test('sets the time of a dose and of an extra use', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: 'Change Omega 3, 08:15' })).toBeVisible();
   await page.goto('/#/medicines/sy');
-  await expect(page.getByRole('button', { name: /Today, extra, 11:30/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Today, extra 11:30/ })).toBeVisible();
   await page.goto('/#/medicines/cr');
-  await expect(page.getByRole('button', { name: /Today, extra, 12:05/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Today, extra 12:05/ })).toBeVisible();
 });
 
 test('logs a part of a dose, and the whole dose again after clearing it', async ({ page }) => {
@@ -283,6 +283,52 @@ test('clears a logged dose in the week view, with an undo', async ({ page }) => 
   await expect(page.getByRole('button', { name: /^Vitamin D3, Thu.*: taken/ })).toBeVisible();
 });
 
+test('shows the body parts of an earlier log, and changes them', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/cr');
+  await page.getByRole('button', { name: 'Show more' }).click();
+  await page
+    .getByRole('button', { name: /^Change Left elbow, upper back.*22 Dec, bedtime/ })
+    .click();
+  const sheet = page.getByRole('dialog', { name: 'Change this use' });
+  await expect(sheet.getByText('Tuesday 22 December, bedtime')).toBeVisible();
+  // Filled in with the color of the lid in the icon.
+  const lid = await sheet.locator('app-med-icon [fill="#FFB9D8"]').count();
+  expect(lid).toBeGreaterThan(0);
+  await expect(sheet.locator('.area.on').first()).toHaveCSS('fill', 'rgb(255, 185, 216)');
+  const elbow = sheet.getByRole('button', { name: 'Left elbow' });
+  await expect(elbow).toHaveAttribute('aria-pressed', 'true');
+  await elbow.click();
+  await sheet.getByRole('button', { name: 'Upper back' }).click();
+  await expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Right knee' }).click();
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: /^Change Right knee.*22 Dec, bedtime/ }),
+  ).toBeVisible();
+
+  // The same from the week view, on top of the sheet of that day.
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: /^Ointment, Tue/ }).click();
+  const day = page.getByRole('dialog', { name: 'Ointment' });
+  await day.getByRole('button', { name: /Change where you used it, Bedtime/ }).click();
+  await sheet.getByRole('button', { name: 'Belly' }).click();
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(day.getByText('Right knee, belly')).toBeVisible();
+});
+
+test('turns an earlier dose from skipped into taken', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/mg');
+  await page.getByRole('button', { name: /^Change Skipped/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change this use' });
+  await sheet.getByRole('button', { name: 'Took it' }).click();
+  await sheet.getByLabel('When did you use it?').fill('22:30');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: /^Change 1 tablet.*bedtime 22:30/ })).toBeVisible();
+});
+
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/week');
@@ -296,7 +342,7 @@ test('leaves the time of an earlier day open until it is filled in', async ({ pa
   await sheet.getByRole('button', { name: 'Close' }).click();
   await page.goto('/#/medicines/ir');
   await page.getByRole('button', { name: 'Show more' }).click();
-  await expect(page.getByRole('button', { name: /22 Dec, dinner, 18:40/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /22 Dec, dinner 18:40/ })).toBeVisible();
 });
 
 test('restores a backup, and an undo brings the earlier data back', async ({ page }) => {

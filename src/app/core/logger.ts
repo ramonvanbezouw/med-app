@@ -25,8 +25,8 @@ export class Logger {
   private readonly toast = inject(ToastService);
   /** The open "Where did you use it?" question. */
   readonly spotRequest = signal<SpotRequest | null>(null);
-  /** The use whose time and amount are being changed. */
-  readonly timeRequest = signal<Log | null>(null);
+  /** The logged use that is open to look at or change. */
+  readonly editRequest = signal<Log | null>(null);
 
   async mark(slot: Slot, status: SlotStatus): Promise<void> {
     if (slot.status === status) return;
@@ -56,7 +56,7 @@ export class Logger {
       `${callName(med)} logged${when}`,
       () => void this.store.removeLog(log.id),
       // For a topical the time was part of the question.
-      answer ? undefined : { label: 'Change', run: () => this.timeRequest.set(log) },
+      answer ? undefined : { label: 'Change', run: () => this.editRequest.set(log) },
     );
   }
 
