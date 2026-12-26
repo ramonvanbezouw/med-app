@@ -33,6 +33,11 @@ export function isOptional(med: Pick<Med, 'extra'>, plan: Plan): boolean {
   return plan.kind !== 'needed' && (plan.optional ?? med.extra);
 }
 
+/** Neither planned nor used whenever you like: it waits for a schedule. */
+export function isUnscheduled(med: Med): boolean {
+  return !med.extra && latestPlan(med).kind === 'needed';
+}
+
 export function stepsLength(steps: readonly Step[]): number {
   return steps.reduce((n, s) => n + s.days, 0);
 }
@@ -131,7 +136,7 @@ export function everyOtherDay(plan: Plan): boolean {
 export function describe(med: Med, today: Day): string {
   if (med.stopped && today >= med.stopped) return `Stopped ${shortDay(med.stopped, today)}`;
   const plan = latestPlan(med);
-  if (plan.kind === 'needed') return 'As needed';
+  if (plan.kind === 'needed') return med.extra ? 'As needed' : 'No schedule yet';
   const when = moments(plan);
   let how: string;
   switch (plan.kind) {

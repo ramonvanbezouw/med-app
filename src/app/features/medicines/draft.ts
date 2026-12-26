@@ -1,10 +1,14 @@
 import { Day } from '../../core/days';
-import { Look, MOMENTS, Med, MedType, Moment, Plan, Shape } from '../../core/models';
-import { isOptional, latestPlan, samePlan, withPlan } from '../../core/schedule';
+import { Look, MOMENTS, Med, MedType, Moment, Plan, PlanKind, Shape } from '../../core/models';
+import { isOptional, isUnscheduled, latestPlan, samePlan, withPlan } from '../../core/schedule';
 import { PALETTE } from '../../shared/colors';
 
+/** `none` is a medicine without a schedule that can't be used whenever you like either. */
+export type DraftKind = PlanKind | 'none';
+
 /** What the add and edit screens work on: a medicine with one plan, without its history. */
-export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> & Required<Omit<Plan, 'from'>>;
+export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> &
+  Required<Omit<Plan, 'from' | 'kind'>> & { kind: DraftKind };
 
 export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   pill: [
@@ -55,7 +59,12 @@ export function newDraft(today: Day): Draft {
 export function draftOf(med: Med): Draft {
   const { plans: _, id: __, stopped: ___, ...rest } = med;
   const { from: ____, ...plan } = latestPlan(med);
-  return { ...rest, ...plan, optional: isOptional(med, latestPlan(med)) };
+  return {
+    ...rest,
+    ...plan,
+    kind: isUnscheduled(med) ? 'none' : plan.kind,
+    optional: isOptional(med, latestPlan(med)),
+  };
 }
 
 /** Another type starts with its own shape, colors and usual extra uses. */
@@ -72,7 +81,7 @@ export function withType(d: Draft, type: MedType): Draft {
   };
 }
 
-export function withKind(d: Draft, kind: Plan['kind'], today: Day): Draft {
+export function withKind(d: Draft, kind: DraftKind, today: Day): Draft {
   if (kind === d.kind) return d;
   const steps =
     kind === 'alternating'
@@ -95,6 +104,7 @@ export function toggleMoment(d: Draft, moment: Moment): Draft {
 
 /** What still has to be filled in for the schedule, or an empty text. */
 export function scheduleProblem(d: Draft): string {
+  if (d.kind === 'none') return '';
   if (d.kind === 'needed')
     return d.type !== 'topical' && d.extraAmount <= 0 ? 'Fill in an amount above zero.' : '';
   const moments = MOMENTS.filter((m) => d.doses[m] !== undefined);
@@ -113,11 +123,13 @@ export function scheduleProblem(d: Draft): string {
 /** Turns the draft into a medicine. An unchanged schedule keeps its plan as it was. */
 export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
   const { type, name, nickname, strength, notes, unit, look, extraAmount } = d;
-  const needed = d.kind === 'needed';
+  const kind = d.kind === 'none' ? 'needed' : d.kind;
+  const needed = kind === 'needed';
+  const started = existing && latestPlan(existing).start;
   const plan: Omit<Plan, 'from'> = {
-    // As needed has no moments, so an unused start date can't make it look different.
-    start: needed ? (existing ? latestPlan(existing).start : today) : d.start,
-    kind: d.kind,
+    // Without moments, an unused start date can't make it look different, or make it wait.
+    start: needed ? (started && started < today ? started : today) : d.start,
+    kind,
     doses: needed ? {} : d.doses,
     weekdays: d.kind === 'weekdays' ? [...d.weekdays].sort() : [],
     steps: d.kind === 'alternating' || d.kind === 'taper' ? d.steps : [],
@@ -139,7 +151,7 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
     notes: notes.trim(),
     unit,
     look: { ...look, text: look.text.trim() },
-    extra: needed || d.extra,
+    extra: d.kind === 'needed' || (d.kind !== 'none' && d.extra),
     extraAmount,
     plans,
     stopped: existing?.stopped ?? null,

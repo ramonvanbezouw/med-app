@@ -10,16 +10,7 @@ import {
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { WEEKDAYS } from '../../core/days';
-import {
-  Look,
-  MOMENTS,
-  MOMENT_LABEL,
-  MedType,
-  Moment,
-  Pack,
-  PlanKind,
-  Step,
-} from '../../core/models';
+import { Look, MOMENTS, MOMENT_LABEL, MedType, Moment, Pack, Step } from '../../core/models';
 import { stepsLength, unitOf } from '../../core/schedule';
 import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
@@ -32,6 +23,7 @@ import { NumberField } from '../../shared/number-field';
 import { Stairs } from '../../shared/stairs';
 import {
   Draft,
+  DraftKind,
   LOOK_FOR,
   SHAPES_FOR,
   draftOf,
@@ -110,9 +102,12 @@ export class EditPage implements OnInit {
         { value: 'alternating', label: 'Alternating' },
         { value: 'taper', label: 'Tapering off' },
         { value: 'needed', label: 'As needed' },
-      ] satisfies { value: PlanKind; label: string }[]
+        { value: 'none', label: 'No schedule yet' },
+      ] satisfies { value: DraftKind; label: string }[]
     ).filter((k) => k.value !== 'taper' || this.draft().type !== 'topical'),
   );
+  /** Whether the chosen kind has doses to plan. */
+  protected readonly scheduled = computed(() => !['needed', 'none'].includes(this.draft().kind));
   protected readonly momentList = MOMENTS;
   protected readonly momentText = MOMENT_LABEL;
   protected readonly weekdays = WEEKDAYS;
@@ -145,7 +140,7 @@ export class EditPage implements OnInit {
   protected setType(type: MedType): void {
     this.patch(withType(this.draft(), type));
   }
-  protected setKind(kind: PlanKind): void {
+  protected setKind(kind: DraftKind): void {
     this.patch(withKind(this.draft(), kind, this.store.today()));
   }
   protected toggleMoment(m: Moment): void {

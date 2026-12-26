@@ -35,6 +35,26 @@ it('makes an as-needed medicine loggable at any time, without planned moments', 
   expect(med.plans[0].doses).toEqual({});
 });
 
+it('takes a medicine off its schedule from today, and puts it back on later', () => {
+  const med = toMed({ ...base, start: '2026-12-01', extra: true }, 'm', '2026-12-01');
+  // The newest plan only starts later; no schedule counts right away.
+  const later = toMed({ ...draftOf(med), start: '2027-01-10' }, 'm', today, med);
+  for (const from of [med, later]) {
+    const off = toMed(withKind(draftOf(from), 'none', today), 'm', today, from);
+    expect(off.extra).toBe(false);
+    expect(off.plans.map((p) => [p.from, p.kind])).toEqual([
+      ['2026-12-01', 'daily'],
+      [today, 'needed'],
+    ]);
+    expect(draftOf(off).kind).toBe('none');
+    expect(toMed(draftOf(off), 'm', '2026-12-28', off)).toEqual(off);
+  }
+  const off = toMed(withKind(base, 'none', today), 'm', today);
+  const needed = toMed(withKind(draftOf(off), 'needed', today), 'm', today, off);
+  expect(needed.extra).toBe(true);
+  expect(draftOf(needed).kind).toBe('needed');
+});
+
 it('keeps an optional schedule and extra uses apart, and changes them from today', () => {
   // As stored before plans had the setting.
   const med = toMed({ ...base, start: '2026-12-01' }, 'm', '2026-12-01');

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { Pack } from '../../core/models';
 import { byUseBy, needsAttention, pastUseBy, useByText } from '../../core/packs';
-import { describe } from '../../core/schedule';
+import { describe, isUnscheduled } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
@@ -38,8 +38,12 @@ export class MedicinesPage {
   protected readonly stopped = computed(() => this.rows().filter((r) => r.med.stopped));
   protected readonly sections = computed(() =>
     [
-      { title: 'On a schedule', rows: this.inUse().filter((r) => !r.med.extra) },
+      {
+        title: 'On a schedule',
+        rows: this.inUse().filter((r) => !r.med.extra && !isUnscheduled(r.med)),
+      },
       { title: 'Use whenever you like', rows: this.inUse().filter((r) => r.med.extra) },
+      { title: 'No schedule yet', rows: this.inUse().filter((r) => isUnscheduled(r.med)) },
     ].filter((s) => s.rows.length),
   );
 

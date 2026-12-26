@@ -283,6 +283,31 @@ test('makes a schedule optional without allowing extra uses', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Log Omega 3' })).toHaveCount(0);
 });
 
+test('keeps a medicine without a schedule, off Today', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/cr');
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'No schedule yet' }).click();
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByRole('heading', { name: 'Ointment' })).toBeVisible();
+  await expect(page.getByText('No schedule yet')).toBeVisible();
+  // What was logged before stays.
+  await expect(page.getByRole('button', { name: /^Change / }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'Back to medicines' }).click();
+  await expect(page.getByRole('heading', { name: 'No schedule yet' })).toBeVisible();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ointment/ })).toHaveCount(0);
+  // Days before today keep the doses they had.
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Box' }).click();
+  await expect(page.getByRole('button', { name: /Ointment, Thu/ }).first()).toBeVisible();
+  await expect(page.getByLabel(/Ointment, Fri/)).toHaveCount(0);
+});
+
 test('sets the time of a dose and of an extra use', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Omega 3 1 capsule' }).click();
