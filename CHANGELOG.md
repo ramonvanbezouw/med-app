@@ -9,7 +9,11 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
-## [0.4.1] - 2026-12-26
+## [0.5.0] - 2026-12-26
+
+### Added
+
+- **Friendly name:** give a medicine with a long or complex name a name of your own. The app shows it everywhere, with the full name on the medicine's own page.
 
 ### Changed
 

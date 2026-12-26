@@ -52,7 +52,7 @@
               >
                 <app-med-icon [look]="s.med.look" />
                 <span class="what">
-                  <b>{{ s.med.name }}</b>
+                  <b>{{ s.med | called }}</b>
                   <span class="soft">{{ detail(s) }}</span>
                 </span>
                 <span
@@ -69,7 +69,7 @@
               </button>
               @if (s.status === 'taken' && s.log; as l) {
                 <button type="button" class="time" (click)="logger.timeRequest.set(l)">
-                  <span class="visually-hidden">Change {{ s.med.name }},</span>
+                  <span class="visually-hidden">Change {{ s.med | called }},</span>
                   {{ timeOf(l) ?? 'Set time' }}
                 </button>
               }
@@ -93,7 +93,7 @@
           <span class="visually-hidden">Log </span>
           <app-med-icon [look]="q.med.look" [size]="36" />
           <span class="what">
-            <b>{{ q.med.name }}</b>
+            <b>{{ q.med | called }}</b>
             <span class="soft">{{ q.uses }}× today</span>
           </span>
           <app-icon name="plus" [size]="20" [weight]="2.2" />

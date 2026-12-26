@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Called } from '../../shared/called';
 import { Day, longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { Log, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
@@ -14,14 +15,14 @@ import { spotsText } from './spot-sheet';
 /** Everything about one medicine on one day: correct planned doses, and add or remove extra uses. */
 @Component({
   selector: 'app-day-sheet',
-  imports: [Sheet, MedIcon, Icon, TimeField, AmountField],
+  imports: [Sheet, MedIcon, Icon, TimeField, AmountField, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-sheet [label]="med().name" (closed)="closed.emit()">
+    <app-sheet [label]="med() | called" (closed)="closed.emit()">
       <div class="sheet-head">
         <app-med-icon [look]="med().look" [size]="56" />
         <div>
-          <h2>{{ med().name }}</h2>
+          <h2>{{ med() | called }}</h2>
           <p>{{ longDay(day()) }}</p>
         </div>
         <button type="button" class="icon-btn" aria-label="Close" (click)="closed.emit()">

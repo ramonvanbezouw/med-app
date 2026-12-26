@@ -1,12 +1,12 @@
 <app-sheet
-  [label]="editing() ? 'Package details' : med().name + ' package'"
+  [label]="editing() ? 'Package details' : (med() | called) + ' package'"
   (closed)="closed.emit()"
 >
   @if (!editing()) {
     <div class="sheet-head">
       <app-med-icon [look]="med().look" [size]="56" />
       <div>
-        <h2>{{ med().name }}</h2>
+        <h2>{{ med() | called }}</h2>
         <p>{{ line() }}</p>
       </div>
       <button type="button" class="link-btn" (click)="editing.set(true)">Edit</button>

@@ -8,7 +8,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
 
   await page.getByRole('button', { name: /^Next/ }).click();
   await expect(page.getByRole('alert')).toHaveText('Give it a name first.');
-  await page.getByLabel('Name').fill('Vitamin D3');
+  await page.getByLabel('Name', { exact: true }).fill('Vitamin D3');
   await page.getByLabel('Strength').fill('25 µg');
   await page.getByRole('button', { name: 'Add a package' }).click();
   const sheet = page.getByRole('dialog', { name: 'Package details' });
@@ -135,6 +135,27 @@ test('opens the date picker for an opened package, and asks for a day only when 
   await page.getByRole('button', { name: /^Home.*15 Mar/ }).click();
   const saved = page.getByRole('dialog', { name: 'Omega 3 package' });
   await expect(saved.getByText('20 December 2026')).toBeVisible();
+});
+
+test('shows the friendly name everywhere, and the full name on its own page', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines/pr/edit');
+  await page.getByLabel('Friendly name').fill('Pred');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pred 2 tablets' })).toBeVisible();
+  await page.getByRole('link', { name: 'Week' }).click();
+  await expect(page.getByRole('button', { name: /^Pred, Fri/ })).toBeVisible();
+  await page.goto('/#/medicines');
+  await expect(page.getByText('Prednisolone')).toHaveCount(0);
+  await page.getByRole('link', { name: /^Pred/ }).click();
+  await expect(page.getByRole('heading', { name: 'Pred', exact: true })).toBeVisible();
+  await expect(page.getByText('Prednisolone', { exact: true })).toBeVisible();
+
+  // Without a friendly name the full one is back.
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByLabel('Friendly name').fill('');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Prednisolone' })).toBeVisible();
 });
 
 test('changing a schedule leaves the past alone', async ({ page }) => {

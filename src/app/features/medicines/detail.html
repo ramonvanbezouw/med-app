@@ -13,7 +13,10 @@
     <div class="title">
       <app-med-icon [look]="m.look" [size]="84" />
       <div>
-        <h1 tabindex="-1">{{ m.name }}</h1>
+        <h1 tabindex="-1">{{ m | called }}</h1>
+        @if ((m | called) !== m.name) {
+          <p>{{ m.name }}</p>
+        }
         @if (m.strength) {
           <p class="soft">{{ m.strength }}</p>
         }

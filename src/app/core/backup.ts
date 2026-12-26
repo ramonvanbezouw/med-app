@@ -77,6 +77,8 @@ const med = shape({
   id,
   type: oneOf('pill', 'liquid', 'topical'),
   name: text,
+  // Medicines from before 0.5.0 don't have it.
+  nickname: (v) => v === undefined || text(v),
   strength: text,
   notes: text,
   unit: oneOf('ml', 'drops'),

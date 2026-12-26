@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
@@ -13,7 +14,7 @@ import { spotsText } from '../log/spot-sheet';
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, Icon, MedIcon, AppMark],
+  imports: [RouterLink, Icon, MedIcon, AppMark, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.css',

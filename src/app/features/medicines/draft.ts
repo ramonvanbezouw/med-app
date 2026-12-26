@@ -35,6 +35,7 @@ export function newDraft(today: Day): Draft {
   return {
     type: 'pill',
     name: '',
+    nickname: '',
     strength: '',
     notes: '',
     unit: 'drops',
@@ -111,7 +112,7 @@ export function scheduleProblem(d: Draft): string {
 
 /** Turns the draft into a medicine. An unchanged schedule keeps its plan as it was. */
 export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
-  const { type, name, strength, notes, unit, look, extraAmount } = d;
+  const { type, name, nickname, strength, notes, unit, look, extraAmount } = d;
   const needed = d.kind === 'needed';
   const plan: Omit<Plan, 'from'> = {
     // As needed has no moments, so an unused start date can't make it look different.
@@ -133,6 +134,7 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
     id,
     type,
     name: name.trim(),
+    nickname: nickname?.trim() ?? '',
     strength: strength.trim(),
     notes: notes.trim(),
     unit,

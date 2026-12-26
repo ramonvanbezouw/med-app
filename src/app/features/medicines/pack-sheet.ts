@@ -11,8 +11,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Called } from '../../shared/called';
 import { MONTHS, lastDayOfMonth } from '../../core/days';
-import { LEVEL_LABEL, Level, Look, Pack, Period } from '../../core/models';
+import { LEVEL_LABEL, Level, Look, Pack, Period, callName } from '../../core/models';
 import { dateText, pastUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
@@ -45,14 +46,19 @@ export function packPlace(p: Pack): string {
 /** One package: look at it and set its level, or fill in its details. */
 @Component({
   selector: 'app-pack-sheet',
-  imports: [Sheet, MedIcon, LevelGauge, NumberField, ConfirmDialog, Icon, Picker],
+  imports: [Sheet, MedIcon, LevelGauge, NumberField, ConfirmDialog, Icon, Picker, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-sheet.html',
   styleUrl: './pack-sheet.css',
 })
 export class PackSheet {
   private readonly store = inject(Store);
-  readonly med = input.required<{ name: string; strength: string; look: Look }>();
+  readonly med = input.required<{
+    name: string;
+    nickname?: string;
+    strength: string;
+    look: Look;
+  }>();
   readonly pack = input.required<Pack>();
   readonly isNew = input(false);
   /** Details filled in and confirmed. */
@@ -76,7 +82,7 @@ export class PackSheet {
   protected readonly dateText = dateText;
 
   protected readonly title = computed(() =>
-    [this.med().name || 'New medicine', this.med().strength].filter(Boolean).join(', '),
+    [callName(this.med()) || 'New medicine', this.med().strength].filter(Boolean).join(', '),
   );
   protected readonly line = computed(() => packPlace(this.p()));
   protected readonly useBy = computed(() => {

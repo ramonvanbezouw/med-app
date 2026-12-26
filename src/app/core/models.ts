@@ -75,6 +75,8 @@ export interface Med {
   id: string;
   type: MedType;
   name: string;
+  /** A shorter or friendlier name, shown instead of `name` when there is one. */
+  nickname?: string;
   strength: string;
   notes: string;
   unit: LiquidUnit;
@@ -87,6 +89,11 @@ export interface Med {
   extraAmount: number;
   /** No longer in use from this day on. */
   stopped: Day | null;
+}
+
+/** The name to show for a medicine. */
+export function callName(med: Pick<Med, 'name' | 'nickname'>): string {
+  return med.nickname || med.name;
 }
 
 export type Level = 0 | 1 | 2;

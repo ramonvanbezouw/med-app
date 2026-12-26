@@ -244,3 +244,7 @@ small {
 .actions .btn {
   flex: 1 1 auto;
 }
+.tip {
+  margin-top: 6px;
+  font-size: 14px;
+}

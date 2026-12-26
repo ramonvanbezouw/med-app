@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { Called } from '../../shared/called';
 import { SpotRequest } from '../../core/logger';
 import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
@@ -12,7 +13,7 @@ export function spotsText(spots: readonly string[]): string {
 /** Asks where a topical was used. Closing it without saving logs nothing. */
 @Component({
   selector: 'app-spot-sheet',
-  imports: [Sheet, MedIcon, BodyFigure, TimeField],
+  imports: [Sheet, MedIcon, BodyFigure, TimeField, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet label="Where did you use it?" (closed)="request().done(null)">
@@ -20,7 +21,7 @@ export function spotsText(spots: readonly string[]): string {
         <app-med-icon [look]="request().med.look" [size]="48" />
         <div>
           <h2>Where did you use it?</h2>
-          <p>{{ request().med.name }}. Tap every spot.</p>
+          <p>{{ request().med | called }}. Tap every spot.</p>
         </div>
       </div>
       <app-body-figure [picked]="picked()" (toggled)="toggle($event)" />
