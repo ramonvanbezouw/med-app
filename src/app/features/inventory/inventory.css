@@ -1,19 +1,48 @@
 .pack {
   min-height: 60px;
 }
-/* The first lines of both sides level, also when the place wraps. */
-.group .pack:has(.date) {
+/* A package of a medicine: the name once, then its place and level on one line. */
+.item {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+.item b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.row {
+  display: flex;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.row app-level {
+  flex: none;
+}
+.item .date {
+  align-self: flex-end;
 }
 /* One brand close together, with the whole row still there to tap. */
-.pack.same,
-.pack.more {
+.same,
+.more,
+.item.line {
   min-height: 32px;
 }
-.pack.same {
+.same {
   padding-top: 2px;
 }
-.pack.more {
+.more {
   padding-bottom: 2px;
 }
 .group {

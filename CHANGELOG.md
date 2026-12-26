@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.9.3] - 2026-12-26
+
+### Fixed
+
+- **Inventory:** how full a package is stands on the same line as the package itself, also for the first one below a medicine's name. The date is below it.
+
 ## [0.9.2] - 2026-12-26
 
 ### Changed
