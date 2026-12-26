@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.9.1] - 2026-12-26
+
+### Changed
+
+- New icons for the Today and Week tabs: a check in a circle and a calendar.
+
 ## [0.9.0] - 2026-12-26
 
 ### Changed
