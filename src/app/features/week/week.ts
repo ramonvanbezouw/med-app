@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Called } from '../../shared/called';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
-import { isCounted } from '../../core/med-types';
+import { isCounted, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Med, Moment, callName } from '../../core/models';
 import { Slot, amountText, describeUse, isPartial, num } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { mainColor, textOn } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
+import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
 import { DaySheet } from '../log/day-sheet';
 
@@ -36,7 +37,7 @@ export function dotOf(all: readonly Slot[]): Dot {
 
 @Component({
   selector: 'app-week',
-  imports: [Icon, MedIcon, DaySheet, Called],
+  imports: [BodyFigure, Icon, MedIcon, DaySheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',
@@ -135,6 +136,22 @@ export class WeekPage {
       })
       .filter((r) => r.planned || r.cells.some((c) => c.uses) || (r.med.extra && !r.med.stopped)),
   );
+
+  /** Where each medicine for on the body was used in this week. */
+  protected readonly figures = computed(() => {
+    const [first, last] = [this.days()[0], this.days()[6]];
+    return this.store
+      .meds()
+      .filter(onBody)
+      .map((med) => {
+        const counts = new Map<string, number>();
+        for (const l of this.store.logsOf(med.id))
+          if (l.day >= first && l.day <= last)
+            for (const s of l.spots) counts.set(s, (counts.get(s) ?? 0) + 1);
+        return { med, counts };
+      })
+      .filter((f) => f.counts.size);
+  });
 
   protected readonly anyOptional = computed(() =>
     this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'optional'))),
