@@ -4,13 +4,12 @@ import { RouterLink } from '@angular/router';
 import { longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
-import { Slot, doseText } from '../../core/schedule';
+import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
-import { spotsText } from '../log/spot-sheet';
 
 @Component({
   selector: 'app-today',
@@ -61,7 +60,7 @@ export class TodayPage {
 
   protected detail(s: Slot): string {
     if (s.status === 'skipped') return 'Skipped';
-    if (s.log?.spots.length) return spotsText(s.log.spots);
+    if (s.log?.spots.length) return logText(s.med, s.log, doseText(s));
     return doseText(s) + (s.optional ? ', optional' : '');
   }
 

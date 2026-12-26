@@ -11,12 +11,14 @@ import { Called } from '../../shared/called';
 import { Router, RouterLink } from '@angular/router';
 import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
 import { Logger } from '../../core/logger';
+import { onBody } from '../../core/med-types';
 import { Log, MOMENT_LABEL, Pack, timeOf, callName } from '../../core/models';
 import { byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from '../../core/packs';
 import {
   amountText,
   describeUse,
   latestPlan,
+  logText,
   num,
   resumed,
   stepIndex,
@@ -31,7 +33,6 @@ import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Stairs } from '../../shared/stairs';
-import { spotsText } from '../log/spot-sheet';
 import { PackSheet, packPlace } from './pack-sheet';
 
 @Component({
@@ -55,6 +56,7 @@ export class DetailPage {
   protected readonly store = inject(Store);
   protected readonly logger = inject(Logger);
   protected readonly timeOf = timeOf;
+  protected readonly onBody = onBody;
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly confirm = viewChild.required(ConfirmDialog);
@@ -144,7 +146,7 @@ export class DetailPage {
 
   protected what(l: Log): string {
     if (l.status === 'skipped') return 'Skipped';
-    return l.spots.length ? spotsText(l.spots) : amountText(this.med()!, l.amount);
+    return logText(this.med()!, l);
   }
 
   protected add(): void {

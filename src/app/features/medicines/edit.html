@@ -19,7 +19,7 @@
               [attr.aria-pressed]="d.type === t.value"
               (click)="setType(t.value)"
             >
-              <app-med-icon [look]="t.look" [size]="56" />{{ t.label }}
+              <app-med-icon [look]="t.look" [size]="48" />{{ t.label }}
             </button>
           }
         </div>
@@ -55,7 +55,7 @@
           class="input"
           maxlength="40"
           autocomplete="off"
-          [placeholder]="d.type === 'pill' ? '25 µg' : d.type === 'liquid' ? '20 mg/ml' : '1%'"
+          [placeholder]="info().strength"
           [value]="d.strength"
           (input)="patch({ strength: $any($event.target).value })"
         />
@@ -121,22 +121,24 @@
 
     @case (2) {
       <div class="preview"><app-med-icon [look]="d.look" [size]="132" label="Preview" /></div>
-      <h2 class="field-title">Shape</h2>
-      <div class="shapes">
-        @for (s of shapes(); track s.shape) {
-          <button
-            type="button"
-            [attr.aria-pressed]="d.look.shape === s.shape"
-            (click)="look({ shape: s.shape })"
-          >
-            <app-med-icon
-              [look]="{ shape: s.shape, a: '#7E8A97', b: '#BEC4CB', text: '' }"
-              [size]="44"
-            />
-            {{ s.label }}
-          </button>
-        }
-      </div>
+      @if (shapes().length > 1) {
+        <h2 class="field-title">Shape</h2>
+        <div class="shapes">
+          @for (s of shapes(); track s.shape) {
+            <button
+              type="button"
+              [attr.aria-pressed]="d.look.shape === s.shape"
+              (click)="look({ shape: s.shape })"
+            >
+              <app-med-icon
+                [look]="{ shape: s.shape, a: '#7E8A97', b: '#BEC4CB', text: '' }"
+                [size]="44"
+              />
+              {{ s.label }}
+            </button>
+          }
+        </div>
+      }
       <h2 class="field-title">First color</h2>
       <div class="colors" role="group" aria-label="First color">
         @for (c of palette; track c.hex) {
@@ -246,11 +248,9 @@
         </div>
       }
 
-      @if (
-        (d.kind === 'daily' || d.kind === 'weekdays') && d.type !== 'topical' && chosen().length
-      ) {
+      @if ((d.kind === 'daily' || d.kind === 'weekdays') && info().counted && chosen().length) {
         <section class="card amounts">
-          <h2>How much?</h2>
+          <h2>How much{{ side() ? ' per ' + side() : '' }}?</h2>
           @for (m of chosen(); track m) {
             <div class="amount">
               <span>{{ momentText[m] }}</span>
@@ -279,7 +279,7 @@
           }
           @for (s of d.steps; track $index; let i = $index) {
             <div class="step" role="group" [attr.aria-label]="'Step ' + (i + 1)">
-              @if (d.type === 'topical') {
+              @if (!info().counted) {
                 <div class="chips">
                   <button
                     type="button"
@@ -398,7 +398,7 @@
           />
         </label>
       }
-      @if (((scheduled() && d.extra) || d.kind === 'needed') && d.type !== 'topical') {
+      @if (((scheduled() && d.extra) || d.kind === 'needed') && info().counted) {
         <div class="between field">
           <span>Each {{ d.kind === 'needed' ? 'use' : 'extra use' }}</span>
           <span class="with-unit">

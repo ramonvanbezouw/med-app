@@ -36,6 +36,31 @@ const PARTS: Record<Shape, { a: string; b: string; turn?: string }> = {
     a: 'M-7-8H7A4 4 0 0 1 11-4V14A4 4 0 0 1 7 18H-7A4 4 0 0 1-11 14V-4A4 4 0 0 1-7-8Z',
     b: 'M-6-18H6V-7.5H-6Z',
   },
+  spray: {
+    a: 'M-8.5 1H8.5V14.5A4 4 0 0 1 4.5 18.5H-4.5A4 4 0 0 1-8.5 14.5Z',
+    b: 'M-2.8-16.2A2.8 2.8 0 0 1 2.8-16.2L4.4-5.5H9.5A3 3 0 0 1 12.5-2.5V1.5H-12.5V-2.5A3 3 0 0 1-9.5-5.5H-4.4Z',
+  },
+  inhaler: {
+    a: 'M-11-8.5H1A2 2 0 0 1 3-6.5V4H11A2.5 2.5 0 0 1 13.5 6.5V15A2.5 2.5 0 0 1 11 17.5H-9A4 4 0 0 1-13 13.5V-6.5A2 2 0 0 1-11-8.5Z',
+    b: 'M-10-15.5A3 3 0 0 1-7-18.5H-3A3 3 0 0 1 0-15.5V-8H-10Z',
+  },
+  eye: {
+    a: 'M-19.5-1.3C-14.5-9-8-13 0-13S14.5-9 19.5-1.3Q20.3 0 19.5 1.3C14.5 9 8 13 0 13S-14.5 9-19.5 1.3Q-20.3 0-19.5-1.3Z',
+    b: 'M0-10.5L5.9-1.6A7 7 0 1 1-5.9-1.6Z',
+  },
+  ear: {
+    a: 'M-12.5-6A12.5 12.5 0 0 1 12.5-6C12.5 2.5 6.5 4.5 5.5 11.5A7.2 7.2 0 0 1-8.8 11C-9 6-12.5 1-12.5-6Z',
+    b: 'M0-15L5.2-7.1A6.2 6.2 0 1 1-5.2-7.1Z',
+  },
+  patch: {
+    a: 'M-10-16H10A6 6 0 0 1 16-10V10A6 6 0 0 1 10 16H-10A6 6 0 0 1-16 10V-10A6 6 0 0 1-10-16Z',
+    b: 'M-6-9.5H6A3.5 3.5 0 0 1 9.5-6V6A3.5 3.5 0 0 1 6 9.5H-6A3.5 3.5 0 0 1-9.5 6V-6A3.5 3.5 0 0 1-6-9.5Z',
+  },
+  syringe: {
+    a: 'M-9-7H8A2.5 2.5 0 0 1 10.5-4.5V4.5A2.5 2.5 0 0 1 8 7H-9Z',
+    b: 'M10-1.3H20.5V1.3H10ZM-12-10H-8.5V10H-12V2.4H-16.5V6.5H-20V-6.5H-16.5V-2.4H-12Z',
+    turn: 'rotate(-45)',
+  },
   tube: {
     a: 'M-11.5-17.5H11.5Q13.4-17.5 13-15.5L9.4 7Q9 9 7 9H-7Q-9 9-9.4 7L-13-15.5Q-13.4-17.5-11.5-17.5Z',
     b: 'M-5.5 8.5H5.5V18H-5.5Z',
@@ -150,6 +175,18 @@ export class MedIcon {
         return halves(5.6, 9, 12.5);
       case 'bottle':
         return whole(t.length > 1 ? 9 : 10, t.length > 1 ? 12 : 15, on(a));
+      case 'spray':
+        return whole(t.length > 1 ? 13.5 : 14.5, t.length > 1 ? 10.5 : 13.5, on(a));
+      case 'inhaler':
+        return whole(14.8, t.length > 1 ? 11 : 12.5, on(a));
+      case 'eye':
+        return whole(t.length > 1 ? 5.6 : 6.4, t.length > 1 ? 9 : 12, on(b));
+      case 'ear':
+        return whole(t.length > 1 ? -0.8 : 0, t.length > 1 ? 8 : 11, on(b));
+      case 'patch':
+        return whole(4.6, 13, on(b));
+      case 'syringe':
+        return whole(4, 11.5, on(a));
       case 'tube':
         return whole(1, t.length > 1 ? 11 : 14, on(a));
       case 'jar':

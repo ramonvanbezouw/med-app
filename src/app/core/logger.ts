@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Day, relativeDay } from './days';
+import { isCounted, whereOf } from './med-types';
 import { Log, Med, callName } from './models';
 import { Slot, SlotStatus } from './schedule';
 import { Store } from './store';
@@ -18,7 +19,7 @@ export interface SpotAnswer {
   time: string | null;
 }
 
-/** The logging steps every screen shares: ask where for topicals, store, offer an undo. */
+/** The logging steps every screen shares: ask where it was used, store, offer an undo. */
 @Injectable({ providedIn: 'root' })
 export class Logger {
   private readonly store = inject(Store);
@@ -31,7 +32,7 @@ export class Logger {
   async mark(slot: Slot, status: SlotStatus): Promise<void> {
     if (slot.status === status) return;
     let answer: SpotAnswer | null = null;
-    if (status === 'taken' && slot.med.type === 'topical') {
+    if (status === 'taken' && whereOf(slot.med)) {
       answer = await this.askSpots(slot.med, slot.day);
       if (!answer) return;
     }
@@ -45,7 +46,7 @@ export class Logger {
 
   async extra(med: Med, day: Day): Promise<void> {
     let answer: SpotAnswer | null = null;
-    if (med.type === 'topical') {
+    if (whereOf(med)) {
       answer = await this.askSpots(med, day);
       if (!answer) return;
     }
@@ -55,8 +56,10 @@ export class Logger {
     this.toast.show(
       `${callName(med)} logged${when}`,
       () => void this.store.removeLog(log.id),
-      // For a topical the time was part of the question.
-      answer ? undefined : { label: 'Change', run: () => this.editRequest.set(log) },
+      // Without an amount, everything was part of the question.
+      answer && !isCounted(med)
+        ? undefined
+        : { label: 'Change', run: () => this.editRequest.set(log) },
     );
   }
 

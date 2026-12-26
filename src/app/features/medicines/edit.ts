@@ -10,7 +10,17 @@ import {
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { WEEKDAYS } from '../../core/days';
-import { Look, MOMENTS, MOMENT_LABEL, MedType, Moment, Pack, Step } from '../../core/models';
+import { TYPES, sideOf } from '../../core/med-types';
+import {
+  Look,
+  MED_TYPES,
+  MOMENTS,
+  MOMENT_LABEL,
+  MedType,
+  Moment,
+  Pack,
+  Step,
+} from '../../core/models';
 import { stepsLength, unitOf } from '../../core/schedule';
 import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
@@ -78,15 +88,16 @@ export class EditPage implements OnInit {
       ],
   );
 
-  protected readonly types: { value: MedType; label: string; look: Look }[] = [
-    { value: 'pill', label: 'Pill', look: LOOK_FOR.pill },
-    {
-      value: 'liquid',
-      label: 'Liquid',
-      look: { ...LOOK_FOR.liquid, shape: 'bottle', a: PALETTE[10].hex, b: PALETTE[11].hex },
-    },
-    { value: 'topical', label: 'Topical', look: LOOK_FOR.topical },
-  ];
+  protected readonly types = MED_TYPES.map((value) => ({
+    value,
+    label: TYPES[value].label,
+    look:
+      value === 'liquid'
+        ? { ...LOOK_FOR.liquid, shape: 'bottle' as const, a: PALETTE[10].hex, b: PALETTE[11].hex }
+        : LOOK_FOR[value],
+  }));
+  protected readonly info = computed(() => TYPES[this.draft().type]);
+  protected readonly side = computed(() => sideOf(this.draft()));
   protected readonly palette = PALETTE;
   /** `undefined` picks a readable color for each half. */
   protected readonly inks: { hex: string | undefined; name: string }[] = [
@@ -104,7 +115,7 @@ export class EditPage implements OnInit {
         { value: 'needed', label: 'As needed' },
         { value: 'none', label: 'No schedule yet' },
       ] satisfies { value: DraftKind; label: string }[]
-    ).filter((k) => k.value !== 'taper' || this.draft().type !== 'topical'),
+    ).filter((k) => k.value !== 'taper' || this.info().counted),
   );
   /** Whether the chosen kind has doses to plan. */
   protected readonly scheduled = computed(() => !['needed', 'none'].includes(this.draft().kind));

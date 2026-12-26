@@ -37,6 +37,11 @@
   background: var(--card);
   font-weight: 500;
 }
+.types button {
+  gap: 6px;
+  padding: 10px 2px 9px;
+  font-size: 15px;
+}
 .shapes button {
   gap: 4px;
   padding: 7px 0 8px;

@@ -45,6 +45,75 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Vitamin D3.*Work bag.*Exp Mar/ })).toBeVisible();
 });
 
+test('adds a nasal spray, counted in sprays', async ({ page }) => {
+  await page.goto('/#/medicines/new');
+  await page.getByRole('button', { name: 'Nasal spray' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Xylometazoline');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByRole('heading', { name: 'First color' })).toBeVisible();
+  // There is only one shape, so nothing to choose.
+  await expect(page.getByRole('heading', { name: 'Shape' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByLabel('Morning, amount', { exact: true }).fill('2');
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByText('Morning, every day')).toBeVisible();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('button', { name: 'Xylometazoline 2 sprays' }).click();
+  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+});
+
+test('asks which eye drops were for, and starts with the same side next time', async ({ page }) => {
+  await page.goto('/#/medicines/new');
+  await page.getByRole('button', { name: 'Eye drops' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Tears');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByRole('heading', { name: 'How much per eye?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Bedtime' }).click();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByText('Morning and bedtime, every day')).toBeVisible();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('button', { name: 'Tears 1 drop' }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Which eye?' });
+  await expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Both' }).click();
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: 'Tears 1 drop, both eyes' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Tears 1 drop', exact: true }).click();
+  await expect(sheet.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Left' }).click();
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: 'Tears 1 drop, left eye' })).toBeVisible();
+});
+
+test('keeps a patch in one place, and shows where the last one was', async ({ page }) => {
+  await page.goto('/#/medicines/new');
+  await page.getByRole('button', { name: 'Patch', exact: true }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Plaster');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await expect(page.getByRole('button', { name: 'Tapering off' })).toHaveCount(0);
+  await page.getByRole('switch', { name: /^Also use whenever/ }).check();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await expect(page.getByText('Morning, every day')).toBeVisible();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('button', { name: 'Plaster 1 patch' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Where did you use it?' });
+  await sheet.getByRole('button', { name: 'Belly' }).click();
+  await sheet.getByRole('button', { name: 'Left thigh' }).click();
+  await expect(sheet.getByRole('button', { name: 'Belly' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: 'Plaster Left thigh' })).toBeVisible();
+  await page.getByRole('button', { name: 'Log Plaster' }).click();
+  await expect(sheet.getByText('Last time: left thigh.')).toBeVisible();
+});
+
 test('asks where an ointment was used, and an undo removes the use', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Log Ointment' }).click();

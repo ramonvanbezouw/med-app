@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { Called } from '../../shared/called';
 import { Day, longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
+import { isCounted, spotsText, usedText } from '../../core/med-types';
 import { Log, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
-import { Slot, amountText, doseText } from '../../core/schedule';
+import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { AmountField } from '../../shared/amount-field';
 import { TimeField } from '../../shared/time-field';
-import { spotsText } from './spot-sheet';
 
 /** Everything about one medicine on one day: correct planned doses, and add or remove extra uses. */
 @Component({
@@ -62,7 +62,7 @@ import { spotsText } from './spot-sheet';
               [attr.aria-pressed]="s.status === 'taken'"
               (click)="logger.mark(s, 'taken')"
             >
-              {{ med().type === 'topical' ? 'Used it' : 'Took it' }}
+              {{ usedText(med()) }}
             </button>
             <button
               type="button"
@@ -75,7 +75,7 @@ import { spotsText } from './spot-sheet';
           </div>
           @if (s.status === 'taken' && s.log; as l) {
             <app-time-field class="time" [time]="timeOf(l)" (timeChange)="setTime(l, $event)" />
-            @if (med().type !== 'topical') {
+            @if (isCounted(med())) {
               <app-amount-field
                 class="time"
                 [med]="med()"
@@ -189,6 +189,8 @@ export class DaySheet {
   protected readonly longDay = longDay;
   protected readonly moments = MOMENT_LABEL;
   protected readonly spots = spotsText;
+  protected readonly usedText = usedText;
+  protected readonly isCounted = isCounted;
   protected readonly timeOf = timeOf;
   protected readonly slots = computed(() => {
     const m = this.moment();
@@ -204,7 +206,7 @@ export class DaySheet {
   }
 
   protected extraText(l: Log): string {
-    return l.spots.length ? spotsText(l.spots) : amountText(this.med(), l.amount);
+    return logText(this.med(), l);
   }
 
   protected setTime(log: Log, time: string | null): void {
