@@ -44,6 +44,7 @@ export interface Step {
   days: number;
 }
 
+/** `needed` plans nothing: used whenever you like, or not at all when `extra` is off. */
 export type PlanKind = 'daily' | 'weekdays' | 'alternating' | 'taper' | 'needed';
 
 /**

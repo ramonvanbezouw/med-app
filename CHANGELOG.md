@@ -9,6 +9,22 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.11.0] - 2026-12-26
+
+### Added
+
+- **No schedule yet:** a medicine can be kept without a schedule. It has its own group in Medicines and stays in the Inventory, but isn't on Today, is never missed and can't be logged. Earlier logs stay when you take a medicine off its schedule.
+
+## [0.10.0] - 2026-12-26
+
+### Added
+
+- **Packages of one medicine:** tap a medicine in the Inventory to see its packages as large items. Tap one of those to change it.
+
+### Changed
+
+- In the Inventory, a medicine is one item to tap, instead of a small line for each package.
+
 ## [0.9.3] - 2026-12-26
 
 ### Fixed

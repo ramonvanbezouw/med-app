@@ -207,6 +207,13 @@
         }
       </div>
 
+      @if (d.kind === 'none') {
+        <p class="soft field">
+          It stays with your medicines and in the inventory, but not on Today. You can log it once
+          it has a schedule.
+        </p>
+      }
+
       @if (d.kind === 'weekdays') {
         <div class="days field" role="group" aria-label="Days">
           @for (w of weekdays; track w; let i = $index) {
@@ -223,7 +230,7 @@
         </div>
       }
 
-      @if (d.kind !== 'needed') {
+      @if (scheduled()) {
         <h2 class="field-title">When?</h2>
         <div class="chips field">
           @for (m of momentList; track m) {
@@ -351,7 +358,7 @@
         }
       }
 
-      @if (d.kind !== 'needed') {
+      @if (scheduled()) {
         <div class="between field">
           <label for="start">Starts</label>
           <input
@@ -391,7 +398,7 @@
           />
         </label>
       }
-      @if ((d.extra || d.kind === 'needed') && d.type !== 'topical') {
+      @if (((scheduled() && d.extra) || d.kind === 'needed') && d.type !== 'topical') {
         <div class="between field">
           <span>Each {{ d.kind === 'needed' ? 'use' : 'extra use' }}</span>
           <span class="with-unit">

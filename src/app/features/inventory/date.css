@@ -1,0 +1,16 @@
+/* Until when a package is good. */
+.date {
+  font-size: 15px;
+  font-weight: 500;
+}
+/* Fainter than the date, but red along with it. */
+.date small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.date:not(.urgent) small {
+  color: var(--soft);
+}
+.urgent {
+  color: var(--bad);
+}
