@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
-- Medicines to use whenever you like have the full width at the bottom of Today, so long names fit. The list above fades out behind them.
+- Medicines to use whenever you like are at the end of the list on Today, over the full width, so long names fit and everything scrolls together.
 
 ## [0.13.0] - 2026-12-26
 
