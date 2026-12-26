@@ -114,7 +114,13 @@ describe('slotsOn', () => {
 });
 
 describe('optional schedules', () => {
-  it('never misses a dose when the medicine can be used at any time, unless it is required', () => {
+  it('never misses a dose, also without extra uses', () => {
+    const m = med({ plans: [plan({ optional: true })] });
+    expect(day(m, '2026-12-24')).toEqual(['morning 1 optional']);
+    expect(describeUse(m, '2026-12-25')).toBe('Morning, every day, optional');
+  });
+
+  it('follows extra uses for plans from before the choice existed', () => {
     expect(day(med({ extra: true }), '2026-12-24')).toEqual(['morning 1 optional']);
     expect(day(med({ extra: true }), '2026-12-25')).toEqual(['morning 1 optional']);
     expect(text(med({ extra: true }), '2026-12-25')).toBe('Morning, every day, optional');

@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.3.0] - 2026-12-26
+
+### Changed
+
+- "Schedule is optional" and "Also use whenever you like" are separate switches. A schedule can now be optional without allowing extra uses. Medicines you already added keep their settings.
+- The week view shows optional doses with a dashed line, as on Today. A skipped dose now has a minus.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

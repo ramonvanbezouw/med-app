@@ -26,7 +26,7 @@ export function latestPlan(med: Med): Plan {
   return med.plans[med.plans.length - 1];
 }
 
-/** Without a choice of its own, a schedule is optional when the medicine can be used at any time. */
+/** Plans from before 0.2.0 have no choice of their own, and follow whether there can be extra uses. */
 export function isOptional(med: Pick<Med, 'extra'>, plan: Plan): boolean {
   return plan.kind !== 'needed' && (plan.optional ?? med.extra);
 }
@@ -150,11 +150,10 @@ export function describe(med: Med, today: Day): string {
   return `${when}, ${how}${starts}${isOptional(med, plan) ? ', optional' : ''}`;
 }
 
-/** The schedule, and whether there can be extra uses. An optional schedule already implies them. */
+/** The schedule, and whether there can be extra uses. */
 export function describeUse(med: Med, today: Day): string {
   const text = describe(med, today);
-  const plan = latestPlan(med);
-  const extra = med.extra && !med.stopped && plan.kind !== 'needed' && !isOptional(med, plan);
+  const extra = med.extra && !med.stopped && latestPlan(med).kind !== 'needed';
   return extra ? `${text}, plus extra` : text;
 }
 
