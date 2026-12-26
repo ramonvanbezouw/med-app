@@ -115,9 +115,8 @@ export class WeekPage {
             day,
             dot,
             uses,
-            size:
-              dot === 'optional' ? 14 : varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
-            text: dot !== 'optional' && varies && amounts[i] ? num(amounts[i]) : '',
+            size: varies && amounts[i] ? 20 + 10 * (amounts[i] / top) : 26,
+            text: dot === 'skipped' ? '−' : varies && amounts[i] ? num(amounts[i]) : '',
             // Days to come can't be logged, and an empty day has nothing to correct.
             tappable: !future && (days[i].length > 0 || uses > 0 || med.extra),
             label: this.label(med, day, dot, uses, planned, varies ? amounts[i] : 0),
@@ -136,7 +135,7 @@ export class WeekPage {
   );
 
   protected readonly anyOptional = computed(() =>
-    this.rows().some((r) => r.cells.some((c) => c.dot === 'optional')),
+    this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'optional'))),
   );
 
   private label(
