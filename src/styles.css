@@ -20,9 +20,6 @@
   /* The circle behind a medicine icon: this much of its color, mixed into this base. */
   --tint-amount: 36%;
   --tint-base: #ffffff;
-  /* How often an area was used, on the body figure. */
-  --heat: #7a4fbc;
-  --on-heat: #ffffff;
 }
 
 [data-theme='dark'] {
@@ -42,8 +39,6 @@
   --scrim: rgb(4 6 12 / 0.62);
   --tint-amount: 42%;
   --tint-base: #1a2031;
-  --heat: #c3a2f2;
-  --on-heat: #141a2e;
 }
 
 /* ---------- Base ---------- */

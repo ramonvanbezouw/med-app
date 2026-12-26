@@ -15,6 +15,10 @@ and publishes a GitHub release with these notes.
 
 - **Earlier logs:** tap any log on a medicine's page to see and change its details: taken or skipped, the time, the amount, and for ointments the body parts on the figure. The body parts can also be changed from the week view.
 
+### Changed
+
+- On the body figure, the body parts where you used an ointment have the color of the lid in its icon.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

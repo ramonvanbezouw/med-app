@@ -292,6 +292,10 @@ test('shows the body parts of an earlier log, and changes them', async ({ page }
     .click();
   const sheet = page.getByRole('dialog', { name: 'Change this use' });
   await expect(sheet.getByText('Tuesday 22 December, bedtime')).toBeVisible();
+  // Filled in with the color of the lid in the icon.
+  const lid = await sheet.locator('app-med-icon [fill="#FFB9D8"]').count();
+  expect(lid).toBeGreaterThan(0);
+  await expect(sheet.locator('.area.on').first()).toHaveCSS('fill', 'rgb(255, 185, 216)');
   const elbow = sheet.getByRole('button', { name: 'Left elbow' });
   await expect(elbow).toHaveAttribute('aria-pressed', 'true');
   await elbow.click();

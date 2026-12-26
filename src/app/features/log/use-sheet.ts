@@ -55,7 +55,11 @@ import { spotsText, toggled } from './spot-sheet';
         }
         @if (status() === 'taken') {
           @if (topical()) {
-            <app-body-figure [picked]="spots()" (toggled)="spots.set(flip(spots(), $event))" />
+            <app-body-figure
+              [color]="m.look.b"
+              [picked]="spots()"
+              (toggled)="spots.set(flip(spots(), $event))"
+            />
             <p class="picked" aria-live="polite">
               {{ spotsText(spots()) || 'Nothing picked yet' }}
             </p>

@@ -43,7 +43,7 @@
       <section class="card">
         <h2>Where, last 7 days</h2>
         @if (where().size) {
-          <app-body-figure class="figure" [counts]="where()" [scale]="0.86" />
+          <app-body-figure class="figure" [color]="m.look.b" [counts]="where()" [scale]="0.86" />
         } @else {
           <p class="soft says">Not used in the last 7 days.</p>
         }
