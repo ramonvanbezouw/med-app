@@ -41,6 +41,12 @@ through Fontsource. A strict Content Security Policy blocks any outside connecti
 - **Storage names are Doosje's own.** Apps on the same github.io address share browser storage,
   so the database is called `doosje` and the theme setting `doosje-theme`.
 
+## Colors of the installed app
+
+Android colors the strip behind its gesture bar with `theme_color` from `manifest.webmanifest`. It
+takes one color for light and dark mode, and the page can't change it, so it is the tab bar's color
+in dark mode (`--card`). An installed app picks up a change late, or after installing it again.
+
 ## Deployment
 
 GitHub Actions runs the unit tests, the build and the browser tests on every pull request.

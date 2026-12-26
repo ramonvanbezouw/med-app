@@ -19,6 +19,10 @@ and publishes a GitHub release with these notes.
 
 - On the body figure, the body parts where you used an ointment have the color of the lid in its icon.
 
+### Fixed
+
+- The strip behind Android's gesture bar has the color of the tab bar in dark mode, instead of bright blue. An installed app can take a while to pick this up.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed
