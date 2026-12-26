@@ -9,6 +9,16 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.8.1] - 2026-12-26
+
+### Changed
+
+- The brand of a package is a plain text field again, without buttons for earlier brands. It still starts with the brand of the package you added last for that medicine.
+
+### Fixed
+
+- On the body figure, the neck runs straight up behind the head, without the odd edge between them.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

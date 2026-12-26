@@ -36,10 +36,8 @@ let nextId = 0;
         [attr.height]="height()"
       >
         <defs>
-          <clipPath [attr.id]="uid + 'f'">
-            <path [attr.d]="head" />
-            <path [attr.d]="body" />
-          </clipPath>
+          <clipPath [attr.id]="uid + 'f'"><path [attr.d]="body" /></clipPath>
+          <clipPath [attr.id]="uid + 'h'"><path [attr.d]="head" /></clipPath>
           <clipPath [attr.id]="uid + 'b'"><path [attr.d]="back" /></clipPath>
         </defs>
         @for (side of sides; track side.id) {
@@ -56,16 +54,26 @@ let nextId = 0;
                   </clipPath>
                   <path class="area on" [attr.d]="a.path" />
                   <!-- The part of the body's own outline along this area. -->
-                  <path
-                    class="edge"
-                    [attr.d]="a.name === 'Head' ? head : side.outline"
-                    [attr.clip-path]="'url(#' + uid + a.name.replace(' ', '') + ')'"
-                  />
+                  <g [attr.clip-path]="'url(#' + uid + a.name.replace(' ', '') + ')'">
+                    <path class="edge" [attr.d]="side.outline" />
+                    @if (a.name === 'Neck') {
+                      <path class="edge" [attr.d]="head" />
+                    }
+                  </g>
                 }
               }
             </g>
           </g>
         }
+        <!-- Last, in front of the neck. -->
+        <g [attr.transform]="'translate(' + frontX + ' 0)'">
+          <path
+            class="area"
+            [class.on]="filled('Head')"
+            [attr.d]="head"
+            [attr.clip-path]="'url(#' + uid + 'h)'"
+          />
+        </g>
       </svg>
       @if (picked(); as p) {
         <span class="side" [style.left.px]="21 * scale()" aria-hidden="true">Left</span>
@@ -188,13 +196,14 @@ export class BodyFigure {
       id: 'f',
       x: FRONT_X,
       outline: BODY_OUTLINE,
-      areas: BODY_AREAS.filter((a) => !a.back),
+      areas: BODY_AREAS.filter((a) => !a.back && a.name !== 'Head'),
     },
     { id: 'b', x: BACK_X, outline: BACK_OUTLINE, areas: BODY_AREAS.filter((a) => a.back) },
   ];
   protected readonly head = HEAD_OUTLINE;
   protected readonly body = BODY_OUTLINE;
   protected readonly back = BACK_OUTLINE;
+  protected readonly frontX = FRONT_X;
   protected readonly backX = BACK_X;
   protected readonly viewBox = `0 0 ${BODY_WIDTH} ${BODY_HEIGHT}`;
   /** Areas with room for their own name. */
