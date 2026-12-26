@@ -165,15 +165,15 @@ test('makes a schedule optional without allowing extra uses', async ({ page }) =
 test('sets the time of a dose and of an extra use', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Omega 3 1 capsule' }).click();
-  await page.getByRole('button', { name: 'Change time of Omega 3, 15:00' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Set the time' });
+  await page.getByRole('button', { name: 'Change Omega 3, 15:00' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change this use' });
   await sheet.getByLabel('When did you use it?').fill('08:15');
   await sheet.getByRole('button', { name: 'Save' }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Change time of Omega 3, 08:15' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change Omega 3, 08:15' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Log Cough syrup' }).click();
-  await page.getByRole('button', { name: 'Set time' }).click();
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
   await sheet.getByLabel('When did you use it?').fill('11:30');
   await sheet.getByRole('button', { name: 'Save' }).click();
 
@@ -186,11 +186,36 @@ test('sets the time of a dose and of an extra use', async ({ page }) => {
   await expect(spots).toBeHidden();
 
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Change time of Omega 3, 08:15' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change Omega 3, 08:15' })).toBeVisible();
   await page.goto('/#/medicines/sy');
   await expect(page.getByRole('button', { name: /Today, extra, 11:30/ })).toBeVisible();
   await page.goto('/#/medicines/cr');
   await expect(page.getByRole('button', { name: /Today, extra, 12:05/ })).toBeVisible();
+});
+
+test('logs a part of a dose, and the whole dose again after clearing it', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('button', { name: 'Prednisolone 2 tablets' }).click();
+  await page.getByRole('button', { name: 'Change Prednisolone, 15:00' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change this use' });
+  await sheet.getByRole('textbox', { name: 'Amount' }).fill('1');
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  const dose = page.getByRole('button', { name: /^Prednisolone/ });
+  await expect(dose).toHaveText(/1 of 2 tablets/);
+
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: /^Prednisolone, Fri.*partly taken, 1 tablet/ }).click();
+  const day = page.getByRole('dialog', { name: 'Prednisolone' });
+  await day.getByRole('button', { name: 'More, Amount' }).click();
+  await expect(day.getByText('1.5 of 2 tablets')).toBeVisible();
+  await day.getByRole('button', { name: 'Close' }).click();
+
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(dose).toHaveText(/1.5 of 2 tablets/);
+  await dose.click();
+  await dose.click();
+  await expect(dose).toHaveAttribute('aria-pressed', 'true');
+  await expect(dose).not.toHaveText(/ of 2/);
 });
 
 test('leaves the time of an earlier day open until it is filled in', async ({ page }) => {
@@ -316,7 +341,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect.soft(wide, `${where} scrolls sideways`).toBeLessThanOrEqual(0);
     };
     await check('today');
-    await page.getByRole('button', { name: /^Change time of Vitamin D3/ }).click();
+    await page.getByRole('button', { name: /^Change Vitamin D3/ }).click();
     await check('time');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Log Ointment' }).click();

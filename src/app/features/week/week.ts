@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
 import { MOMENTS, MOMENT_LABEL, Med, Moment } from '../../core/models';
-import { Slot, amountText, describeUse, num } from '../../core/schedule';
+import { Slot, amountText, describeUse, isPartial, num } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { mainColor, textOn } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
@@ -26,7 +26,7 @@ export function dotOf(all: readonly Slot[]): Dot {
   const slots = all.filter((s) => s.status !== 'optional');
   if (!slots.length) return 'optional';
   const n = (s: Slot['status']) => slots.filter((x) => x.status === s).length;
-  if (n('taken') === slots.length) return 'all';
+  if (n('taken') === slots.length && !slots.some(isPartial)) return 'all';
   if (n('taken')) return 'part';
   if (n('missed')) return 'missed';
   return n('open') ? 'open' : 'skipped';
@@ -153,7 +153,7 @@ export class WeekPage {
   }
 
   protected slotLabel(s: Slot): string {
-    const status = s.status === 'open' ? 'not taken yet' : s.status;
+    const status = s.status === 'open' ? 'not taken yet' : isPartial(s) ? 'partly taken' : s.status;
     return `${s.med.name}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
   }
 }

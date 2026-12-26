@@ -9,7 +9,9 @@ export interface Slot {
   med: Med;
   day: Day;
   moment: Moment;
+  /** What was logged, or else what is planned. */
   amount: number;
+  planned: number;
   /** Also true once it is logged. */
   optional: boolean;
   status: SlotStatus;
@@ -72,7 +74,17 @@ export function slotsOn(med: Med, day: Day, today: Day, logs: ReadonlyMap<string
     const amount = log?.amount ?? doses[moment];
     if (amount === undefined) continue;
     const unlogged = optional ? 'optional' : day < today ? 'missed' : 'open';
-    slots.push({ med, day, moment, amount, optional, status: log?.status ?? unlogged, log });
+    const goal = doses[moment] ?? amount;
+    slots.push({
+      med,
+      day,
+      moment,
+      amount,
+      planned: goal,
+      optional,
+      status: log?.status ?? unlogged,
+      log,
+    });
   }
   return slots;
 }
@@ -171,6 +183,18 @@ export function unitOf(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): str
 
 export function amountText(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
   return med.type === 'topical' ? 'Routine' : `${num(n)} ${unitOf(med, n)}`;
+}
+
+/** Whether less was used than planned. */
+export function isPartial(s: Slot): boolean {
+  return s.status === 'taken' && s.med.type !== 'topical' && s.amount < s.planned;
+}
+
+/** "2 tablets", or "1 of 2 tablets" when less was used. */
+export function doseText(s: Slot): string {
+  return isPartial(s)
+    ? `${num(s.amount)} of ${amountText(s.med, s.planned)}`
+    : amountText(s.med, s.amount);
 }
 
 /** Starts a stopped medicine again. The days it was stopped stay free of missed doses. */

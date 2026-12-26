@@ -2,18 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { Day, longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { Log, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
-import { Slot, SlotStatus, amountText } from '../../core/schedule';
+import { Slot, SlotStatus, amountText, doseText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
+import { AmountField } from '../../shared/amount-field';
 import { TimeField } from '../../shared/time-field';
 import { spotsText } from './spot-sheet';
 
 /** Everything about one medicine on one day: correct planned doses, and add or remove extra uses. */
 @Component({
   selector: 'app-day-sheet',
-  imports: [Sheet, MedIcon, Icon, TimeField],
+  imports: [Sheet, MedIcon, Icon, TimeField, AmountField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet [label]="med().name" (closed)="closed.emit()">
@@ -67,6 +68,14 @@ import { spotsText } from './spot-sheet';
           </div>
           @if (s.status === 'taken' && s.log; as l) {
             <app-time-field class="time" [time]="timeOf(l)" (timeChange)="setTime(l, $event)" />
+            @if (med().type !== 'topical') {
+              <app-amount-field
+                class="time"
+                [med]="med()"
+                [amount]="l.amount"
+                (amountChange)="setAmount(l, $event)"
+              />
+            }
           }
         </section>
       }
@@ -158,7 +167,7 @@ export class DaySheet {
   );
 
   protected amount(s: Slot): string {
-    return amountText(this.med(), s.amount).toLowerCase();
+    return doseText(s).toLowerCase();
   }
 
   protected extraText(l: Log): string {
@@ -167,6 +176,10 @@ export class DaySheet {
 
   protected setTime(log: Log, time: string | null): void {
     void this.store.putLog({ ...log, time });
+  }
+
+  protected setAmount(log: Log, amount: number): void {
+    void this.store.putLog({ ...log, amount });
   }
 
   protected mark(slot: Slot, status: SlotStatus): void {

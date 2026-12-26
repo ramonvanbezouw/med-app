@@ -3,6 +3,7 @@ import {
   amountText,
   describe as text,
   describeUse,
+  doseText,
   planOn,
   resumed,
   samePlan,
@@ -61,6 +62,16 @@ describe('slotsOn', () => {
   it('shows what was logged', () => {
     const logs = [log({ day: '2026-12-24', status: 'skipped' })];
     expect(day(med({}), '2026-12-24', undefined, logs)).toEqual(['morning 1 skipped']);
+  });
+
+  it('knows when less was used than planned', () => {
+    const m = med({ plans: [plan({ doses: { morning: 2 } })] });
+    const logs = [log({ day: '2026-12-24', amount: 1 }), log({ day: '2026-12-23', amount: 2 })];
+    const text = (d: string) =>
+      doseText(slotsOn(m, d, '2026-12-25', new Map(logs.map((l) => [l.id, l])))[0]);
+    expect(text('2026-12-24')).toBe('1 of 2 tablets');
+    expect(text('2026-12-23')).toBe('2 tablets');
+    expect(text('2026-12-25')).toBe('2 tablets');
   });
 
   it('plans certain days only (25 December 2026 is a Friday)', () => {

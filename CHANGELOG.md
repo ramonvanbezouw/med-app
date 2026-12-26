@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- **Amount used:** change how much you took of a logged dose, for example one of two tablets. Tap its time on Today or on the medicine's page, or tap the day in the week view. The week shows a half dot when it was less than planned.
+
 ## [0.3.0] - 2026-12-26
 
 ### Changed

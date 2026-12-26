@@ -12,15 +12,16 @@ import { Log, MOMENT_LABEL, timeOf } from '../../core/models';
 import { Store } from '../../core/store';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
+import { AmountField } from '../../shared/amount-field';
 import { TimeField } from '../../shared/time-field';
 
-/** Changes when something was used. Clearing the field means the time isn't known. */
+/** Changes when, and how much of, something was used. An empty time means it isn't known. */
 @Component({
   selector: 'app-time-sheet',
-  imports: [Sheet, MedIcon, TimeField],
+  imports: [Sheet, MedIcon, TimeField, AmountField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-sheet label="Set the time" (closed)="closed.emit()">
+    <app-sheet label="Change this use" (closed)="closed.emit()">
       <div class="sheet-head">
         @if (med(); as m) {
           <app-med-icon [look]="m.look" [size]="48" />
@@ -31,10 +32,18 @@ import { TimeField } from '../../shared/time-field';
         </div>
       </div>
       <app-time-field label="When did you use it?" [(time)]="time" />
+      @if (med(); as m) {
+        @if (m.type !== 'topical') {
+          <app-amount-field class="amount" [med]="m" [(amount)]="amount" />
+        }
+      }
       <button type="button" class="btn wide" (click)="save()">Save</button>
     </app-sheet>
   `,
   styles: `
+    .amount {
+      margin-top: 14px;
+    }
     .btn {
       margin-top: 20px;
     }
@@ -47,6 +56,7 @@ export class TimeSheet {
 
   protected readonly med = computed(() => this.store.med(this.log().medId));
   protected readonly time = linkedSignal(() => timeOf(this.log()));
+  protected readonly amount = linkedSignal(() => this.log().amount);
   protected readonly when = computed(() => {
     const { day, moment } = this.log();
     const part = moment ? MOMENT_LABEL[moment].toLowerCase() : 'extra';
@@ -54,6 +64,7 @@ export class TimeSheet {
   });
 
   protected async save(): Promise<void> {
-    if (await this.store.putLog({ ...this.log(), time: this.time() })) this.closed.emit();
+    const log = { ...this.log(), time: this.time(), amount: this.amount() };
+    if (await this.store.putLog(log)) this.closed.emit();
   }
 }
