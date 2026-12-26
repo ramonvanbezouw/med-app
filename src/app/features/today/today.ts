@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { longDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
-import { Slot, amountText } from '../../core/schedule';
+import { Slot, doseText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
@@ -61,7 +61,7 @@ export class TodayPage {
   protected detail(s: Slot): string {
     if (s.status === 'skipped') return 'Skipped';
     if (s.log?.spots.length) return spotsText(s.log.spots);
-    return amountText(s.med, s.amount) + (s.optional ? ', optional' : '');
+    return doseText(s) + (s.optional ? ', optional' : '');
   }
 
   protected toggle(s: Slot): void {

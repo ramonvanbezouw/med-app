@@ -113,7 +113,7 @@ export class Store {
       day: slot.day,
       moment: slot.moment,
       status,
-      amount: slot.amount,
+      amount: slot.planned,
       spots,
       time: status === 'taken' ? time : null,
       at: new Date().toISOString(),

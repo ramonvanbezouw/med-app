@@ -99,7 +99,7 @@
             </span>
             @if (l.status === 'taken') {
               <button type="button" class="link-btn time" (click)="logger.timeRequest.set(l)">
-                <span class="visually-hidden">Change time of {{ when(l) }},</span>
+                <span class="visually-hidden">Change {{ when(l) }},</span>
                 {{ timeOf(l) ?? 'Set time' }}
               </button>
             }
