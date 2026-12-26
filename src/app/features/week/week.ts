@@ -186,14 +186,16 @@ export class WeekPage {
     planned: boolean,
     amount: number,
   ): string {
-    const parts = planned ? [DOT_TEXT[dot]] : [];
+    const past = day < this.store.today();
+    const parts = planned ? [dot === 'open' && past ? 'not logged' : DOT_TEXT[dot]] : [];
     if (amount) parts.push(amountText(med, amount));
     if (uses || !planned) parts.push(`${uses} extra ${uses === 1 ? 'use' : 'uses'}`);
     return `${callName(med)}, ${longDay(day)}: ${parts.join(', ')}`;
   }
 
   protected slotLabel(s: Slot): string {
-    const status = s.status === 'open' ? 'not taken yet' : isPartial(s) ? 'partly taken' : s.status;
+    const open = s.day < this.store.today() ? 'not logged' : 'not taken yet';
+    const status = s.status === 'open' ? open : isPartial(s) ? 'partly taken' : s.status;
     return `${callName(s.med)}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
   }
 }

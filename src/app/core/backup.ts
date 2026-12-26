@@ -71,6 +71,7 @@ const plan = shape({
   keepLast: bool,
   // Plans from before 0.2.0 don't have it.
   optional: (v) => v === undefined || bool(v),
+  tracked: (v) => v === undefined || day(v),
 } satisfies Record<keyof Plan, Check>);
 
 const med = shape({

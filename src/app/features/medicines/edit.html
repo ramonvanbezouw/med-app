@@ -368,9 +368,24 @@
             appPicker
             required
             [value]="d.start"
-            (change)="patch({ start: $any($event.target).value || store.today() })"
+            (change)="setStart($any($event.target).value)"
           />
         </div>
+        @if (d.start < store.today()) {
+          <label class="between field toggle">
+            <span
+              >Also for days that passed<small class="soft"
+                >Check off doses since {{ startText() }}. What you logged stays.</small
+              ></span
+            >
+            <input
+              type="checkbox"
+              role="switch"
+              [checked]="d.past"
+              (change)="patch({ past: $any($event.target).checked })"
+            />
+          </label>
+        }
         <label class="between field toggle">
           <span
             >Schedule is optional<small class="soft"

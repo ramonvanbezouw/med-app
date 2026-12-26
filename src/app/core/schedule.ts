@@ -79,7 +79,8 @@ export function slotsOn(med: Med, day: Day, today: Day, logs: ReadonlyMap<string
     const log = logs.get(doseId(med.id, day, moment)) ?? null;
     const amount = log?.amount ?? doses[moment];
     if (amount === undefined) continue;
-    const unlogged = optional ? 'optional' : day < today ? 'missed' : 'open';
+    const known = day >= (plan?.tracked ?? '');
+    const unlogged = optional ? 'optional' : day < today && known ? 'missed' : 'open';
     const goal = doses[moment] ?? amount;
     slots.push({
       med,
@@ -95,8 +96,24 @@ export function slotsOn(med: Med, day: Day, today: Day, logs: ReadonlyMap<string
   return slots;
 }
 
-/** Puts a new plan in place without touching days that already passed. */
-export function withPlan(plans: readonly Plan[], next: Omit<Plan, 'from'>, today: Day): Plan[] {
+/**
+ * Puts a new plan in place. Days that already passed stay as they were, unless `past` asks to plan
+ * them too, from the start of the plan on.
+ */
+export function withPlan(
+  plans: readonly Plan[],
+  next: Omit<Plan, 'from' | 'tracked'>,
+  today: Day,
+  past = false,
+): Plan[] {
+  if (past && next.start < today) {
+    const first = plans.find((p) => p.kind !== 'needed');
+    const tracked = first?.tracked ?? first?.from ?? today;
+    return [
+      ...plans.filter((p) => p.from < next.start),
+      { ...next, from: next.start, ...(tracked > next.start ? { tracked } : {}) },
+    ];
+  }
   const from = next.start > today ? next.start : today;
   // A plan that only starts later leaves the current one running until then.
   const keep = plans.filter((p) => (from > today ? p.from <= today : p.from < today));
