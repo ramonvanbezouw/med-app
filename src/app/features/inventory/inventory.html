@@ -19,21 +19,14 @@
   @if (current().length) {
     <div class="rows first">
       @for (g of groups(); track g.med.id) {
-        <div class="group">
+        <a class="group" [routerLink]="['/inventory', g.med.id]">
           <app-med-icon [look]="g.med.look" [size]="42" />
-          <ul [attr.aria-label]="g.med | called">
-            @for (brand of g.brands; track brand[0].id; let firstBrand = $first) {
-              @for (p of brand; track p.id; let first = $first, last = $last) {
-                <li>
-                  <button
-                    type="button"
-                    class="item"
-                    [class.line]="first && !firstBrand"
-                    [class.same]="!first"
-                    [class.more]="!last"
-                    (click)="open.set({ pack: p, isNew: false })"
-                  >
-                    <b [class.visually-hidden]="!first || !firstBrand">{{ g.med | called }}</b>
+          <div class="grow">
+            <b>{{ g.med | called }}</b>
+            <ul>
+              @for (brand of g.brands; track brand[0].id; let firstBrand = $first) {
+                @for (p of brand; track p.id; let first = $first) {
+                  <li [class.line]="first && !firstBrand">
                     <span class="row">
                       <span>{{ place(p) || 'No place' }}</span>
                       <app-level [level]="p.level" />
@@ -43,12 +36,12 @@
                         ><small>Exp</small> {{ d }}</span
                       >
                     }
-                  </button>
-                </li>
+                  </li>
+                }
               }
-            }
-          </ul>
-        </div>
+            </ul>
+          </div>
+        </a>
       }
     </div>
   } @else {

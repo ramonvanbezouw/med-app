@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { relativeDay } from '../../core/days';
 import { Med, Pack } from '../../core/models';
 import {
@@ -21,10 +22,10 @@ import { PackSheet, packPlace } from '../medicines/pack-sheet';
 /** What the user has at hand: every package, where it is and until when it's good. */
 @Component({
   selector: 'app-inventory',
-  imports: [Icon, MedIcon, LevelGauge, Sheet, PackSheet, Called],
+  imports: [RouterLink, Icon, MedIcon, LevelGauge, Sheet, PackSheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.html',
-  styleUrls: ['../../shared/item-row.css', './inventory.css'],
+  styleUrls: ['../../shared/item-row.css', './date.css', './inventory.css'],
 })
 export class InventoryPage {
   protected readonly store = inject(Store);

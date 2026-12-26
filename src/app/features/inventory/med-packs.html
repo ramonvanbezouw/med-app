@@ -1,0 +1,66 @@
+<div class="page">
+  <header class="top">
+    <a class="icon-btn" routerLink="/inventory" aria-label="Back to inventory">
+      <app-icon name="back" />
+    </a>
+    <span class="grow"></span>
+    @if (med()) {
+      <a class="link-btn" [routerLink]="['/medicines', id()]">About this medicine</a>
+    }
+  </header>
+
+  @if (med(); as m) {
+    <div class="title">
+      <app-med-icon [look]="m.look" [size]="64" />
+      <div>
+        <h1 tabindex="-1">{{ m | called }}</h1>
+        <p>{{ subtitle() }}</p>
+      </div>
+    </div>
+
+    <ul>
+      @for (p of packs(); track p.id) {
+        <li>
+          <button type="button" class="card" (click)="open.set({ pack: p, isNew: false })">
+            <span class="row">
+              <b>{{ p.place || 'No place' }}</b>
+              <app-level [level]="p.level" />
+            </span>
+            @if (p.brand || dateText(p)) {
+              <span class="row">
+                <span class="soft">{{ p.brand }}</span>
+                @if (dateText(p); as d) {
+                  <span class="date" [class.urgent]="urgent(p)"><small>Exp</small> {{ d }}</span>
+                }
+              </span>
+            }
+            @if (p.opened; as o) {
+              <span class="soft">Opened {{ day(o) }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+    <button type="button" class="btn soft wide" (click)="add()">
+      <app-icon name="plus" [size]="20" [weight]="2.2" />Add a package
+    </button>
+
+    @if (open(); as o) {
+      <app-pack-sheet
+        [med]="m"
+        [pack]="o.pack"
+        [isNew]="o.isNew"
+        (saved)="save($event)"
+        (another)="open.set({ pack: $event, isNew: true })"
+        (changed)="store.savePack($event)"
+        (removed)="remove($event)"
+        (closed)="open.set(null)"
+      />
+    }
+  } @else {
+    <div class="empty">
+      <h1 tabindex="-1">This medicine is gone</h1>
+      <a class="btn" routerLink="/inventory">Inventory</a>
+    </div>
+  }
+</div>

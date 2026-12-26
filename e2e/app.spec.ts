@@ -42,9 +42,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('1 of 2 taken')).toBeVisible();
   await page.getByRole('link', { name: 'Inventory' }).click();
-  await expect(
-    page.getByRole('button', { name: /Vitamin D3 Work bag Full Exp Mar/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('link', { name: /Vitamin D3.*Work bag.*Exp Mar/ })).toBeVisible();
 });
 
 test('asks where an ointment was used, and an undo removes the use', async ({ page }) => {
@@ -98,11 +96,14 @@ test('marks an unlogged dose as missed when the day is over', async ({ page }) =
 test('marks a package as trashed and lists it apart', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Inventory' }).click();
-  await page.getByRole('button', { name: /^Cough syrup/ }).click();
+  await page.getByRole('link', { name: /^Cough syrup/ }).click();
+  await page.getByRole('button', { name: /^Home.*Generic/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Cough syrup package' });
   await expect(sheet.getByText('Use by 5 January 2027')).toBeVisible();
   await sheet.getByRole('button', { name: 'Mark as trashed' }).click();
   await page.keyboard.press('Escape');
+  await expect(page.getByText('No packages left')).toBeVisible();
+  await page.getByRole('link', { name: 'Back to inventory' }).click();
   await page.getByRole('button', { name: 'Show 2 trashed packages' }).click();
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
 });
@@ -110,9 +111,15 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
 test('lists all packages of a medicine in one item, soonest first', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/inventory');
-  const item = page.getByRole('list', { name: 'Prednisolone' });
-  await expect(item.getByRole('button')).toHaveText([/Work bag.*Mar 2027/, /Home.*Aug 2027/]);
-  await item.getByRole('button', { name: /Home, Generic/ }).click();
+  const item = page.getByRole('link', { name: /^Prednisolone/ });
+  await expect(item.getByRole('listitem')).toHaveText([/Work bag.*Mar 2027/, /Home.*Aug 2027/]);
+  await item.click();
+  await expect(page.getByRole('heading', { name: 'Prednisolone' })).toBeVisible();
+  const packs = page.getByRole('listitem').getByRole('button');
+  await expect(packs).toHaveText([/Work bag.*Mar 2027/, /Home.*Aug 2027/]);
+  for (const p of await packs.all())
+    expect((await p.boundingBox())!.height).toBeGreaterThanOrEqual(80);
+  await packs.nth(1).click();
   const sheet = page.getByRole('dialog', { name: 'Prednisolone package' });
   await expect(sheet.getByText('Use by August 2027')).toBeVisible();
 });
@@ -125,7 +132,7 @@ test('keeps a brand together in the inventory, and leaves out a missing date', a
   await page.getByRole('button', { name: 'Save package' }).click();
   await expect(page.getByRole('button', { name: /^Work bag House brand/ })).toHaveCount(2);
   await page.getByRole('link', { name: 'Inventory' }).click();
-  const rows = page.getByRole('list', { name: 'Prednisolone' }).getByRole('button');
+  const rows = page.getByRole('link', { name: /^Prednisolone/ }).getByRole('listitem');
   await expect(rows).toHaveText([
     /House brand.*Exp Mar 2027/,
     /House brand\s*Full/,
@@ -526,6 +533,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       'week',
       'medicines',
       'inventory',
+      'inventory/pr',
       'medicines/pr',
       'medicines/cr',
       'medicines/new',

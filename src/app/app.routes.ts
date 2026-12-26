@@ -13,6 +13,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/inventory/inventory').then((m) => m.InventoryPage),
   },
   {
+    path: 'inventory/:id',
+    loadComponent: () => import('./features/inventory/med-packs').then((m) => m.MedPacksPage),
+  },
+  {
     path: 'medicines/new',
     data: { fullscreen: true },
     loadComponent: () => import('./features/medicines/edit').then((m) => m.EditPage),

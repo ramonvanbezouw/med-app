@@ -1,23 +1,41 @@
 .pack {
   min-height: 60px;
 }
-/* A package of a medicine: the name once, then its place and level on one line. */
-.item {
-  width: 100%;
-  min-height: 60px;
+/* One medicine, to tap as a whole. Its packages are listed close together. */
+.group {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  gap: 12px;
   padding: 9px 0;
-  border: 0;
-  background: none;
   color: var(--ink);
-  text-align: left;
 }
-.item b {
+.group app-med-icon {
+  flex: none;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.group b {
+  display: block;
   font-size: 16px;
   font-weight: 500;
+}
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group li {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+.group .line {
+  margin-top: 6px;
+  padding-top: 8px;
+}
+.group .date {
+  align-self: flex-end;
 }
 .row {
   display: flex;
@@ -30,36 +48,6 @@
 .row app-level {
   flex: none;
 }
-.item .date {
-  align-self: flex-end;
-}
-/* One brand close together, with the whole row still there to tap. */
-.same,
-.more,
-.item.line {
-  min-height: 32px;
-}
-.same {
-  padding-top: 2px;
-}
-.more {
-  padding-bottom: 2px;
-}
-.group {
-  display: flex;
-  gap: 12px;
-}
-.group app-med-icon {
-  flex: none;
-  margin-top: 9px;
-}
-.group ul {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .right {
   flex: none;
   display: flex;
@@ -70,21 +58,6 @@
 }
 .right.soft {
   font-size: 14px;
-}
-.date {
-  font-size: 15px;
-  font-weight: 500;
-}
-/* Fainter than the date, but red along with it. */
-.date small {
-  font-size: 13px;
-  font-weight: 400;
-}
-.date:not(.urgent) small {
-  color: var(--soft);
-}
-.urgent {
-  color: var(--bad);
 }
 .choose {
   margin-bottom: 10px;
