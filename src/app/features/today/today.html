@@ -5,11 +5,6 @@
       <p aria-live="polite">{{ date() }}</p>
     </div>
     <div class="actions">
-      @if (!past()) {
-        <a class="icon-btn" routerLink="/settings" aria-label="Settings">
-          <app-icon name="gear" />
-        </a>
-      }
       @if (store.meds().length) {
         <button type="button" class="icon-btn" aria-label="Previous day" (click)="go(-1)">
           <app-icon name="back" />
@@ -24,6 +19,9 @@
           <app-icon name="next" />
         </button>
       }
+      <a class="icon-btn" routerLink="/settings" aria-label="Settings">
+        <app-icon name="gear" />
+      </a>
     </div>
   </header>
 
