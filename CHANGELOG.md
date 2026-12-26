@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Fixed
 
-- On the body figure, the head is in front of the neck, without the odd edge between them.
+- On the body figure, the neck runs straight up behind the head, without the odd edge between them.
 
 ## [0.8.0] - 2026-12-26
 
