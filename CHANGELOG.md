@@ -15,6 +15,10 @@ and publishes a GitHub release with these notes.
 
 - **History on a medicine's page:** the last four weeks with the same circles as in the week view, and earlier weeks if there are any. Tap a circle to see or correct it.
 
+### Removed
+
+- The line "What's Inname?" in Settings.
+
 ### Fixed
 
 - The hints below the week view say what you can tap: a circle, a number or an icon.
