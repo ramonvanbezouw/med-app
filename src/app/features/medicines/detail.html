@@ -96,16 +96,16 @@
       <div class="rows">
         @for (l of latest(); track l.id) {
           <div class="log">
-            <span>
-              <b>{{ what(l) }}</b>
-              <span class="soft">{{ when(l) }}</span>
-            </span>
-            @if (l.status === 'taken') {
-              <button type="button" class="link-btn time" (click)="logger.timeRequest.set(l)">
-                <span class="visually-hidden">Change {{ when(l) }},</span>
-                {{ timeOf(l) ?? 'Set time' }}
-              </button>
-            }
+            <button type="button" class="use" (click)="logger.editRequest.set(l)">
+              <span>
+                <span class="visually-hidden">Change </span>
+                <b>{{ what(l) }}</b>
+                <span class="soft">{{ when(l) }}</span>
+              </span>
+              <span class="time">{{
+                l.status === 'taken' ? (timeOf(l) ?? 'Set time') : 'Edit'
+              }}</span>
+            </button>
             <button
               type="button"
               class="icon-btn"

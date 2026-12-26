@@ -47,7 +47,7 @@
   @if (logger.spotRequest(); as r) {
     <app-spot-sheet [request]="r" />
   }
-  @if (logger.timeRequest(); as l) {
-    <app-time-sheet [log]="l" (closed)="logger.timeRequest.set(null)" />
+  @if (logger.editRequest(); as l) {
+    <app-use-sheet [log]="l" (closed)="logger.editRequest.set(null)" />
   }
 }

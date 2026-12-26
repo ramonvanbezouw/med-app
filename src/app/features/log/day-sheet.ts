@@ -43,7 +43,14 @@ import { spotsText } from './spot-sheet';
             }
           </div>
           @if (s.log?.spots?.length) {
-            <p class="soft note">{{ spots(s.log!.spots) }}</p>
+            <div class="where">
+              <span class="soft">{{ spots(s.log!.spots) }}</span>
+              <button type="button" class="link-btn" (click)="logger.editRequest.set(s.log)">
+                Change<span class="visually-hidden">
+                  where you used it, {{ moments[s.moment] }}</span
+                >
+              </button>
+            </div>
           }
           @if (s.status === 'missed') {
             <p class="soft note">Marked as missed because nothing was logged that day.</p>
@@ -84,12 +91,10 @@ import { spotsText } from './spot-sheet';
           <h3>Extra uses</h3>
           @for (l of extras(); track l.id) {
             <div class="extra">
-              <app-time-field
-                class="grow"
-                [label]="extraText(l)"
-                [time]="timeOf(l)"
-                (timeChange)="setTime(l, $event)"
-              />
+              <button type="button" class="use" (click)="logger.editRequest.set(l)">
+                <span><span class="visually-hidden">Change </span>{{ extraText(l) }}</span>
+                <span class="when">{{ timeOf(l) ?? 'Set time' }}</span>
+              </button>
               <button type="button" class="link-btn danger" (click)="store.removeLog(l.id)">
                 Remove
               </button>
@@ -134,13 +139,35 @@ import { spotsText } from './spot-sheet';
     .time {
       margin-top: 12px;
     }
-    .grow {
-      flex: 1;
-    }
     .chip {
       min-height: 52px;
       padding: 0 6px;
       border-radius: 26px;
+    }
+    .where {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .use {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      font-weight: 500;
+      text-align: left;
+    }
+    .when {
+      flex: none;
+      color: var(--acc);
     }
     .extra {
       display: flex;
