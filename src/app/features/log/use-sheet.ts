@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { longDay } from '../../core/days';
+import { Logger } from '../../core/logger';
 import { isCounted, usedText, whereOf } from '../../core/med-types';
 import { DoseStatus, Log, MOMENT_LABEL, timeOf } from '../../core/models';
 import { Store } from '../../core/store';
@@ -65,6 +66,7 @@ import { WhereField } from '../../shared/where-field';
         <button type="button" class="btn wide" [disabled]="incomplete()" (click)="save()">
           Save
         </button>
+        <button type="button" class="link-btn danger" (click)="remove()">Remove this log</button>
       }
     </app-sheet>
   `,
@@ -81,10 +83,16 @@ import { WhereField } from '../../shared/where-field';
     .btn {
       margin-top: 20px;
     }
+    .link-btn {
+      width: 100%;
+      justify-content: center;
+      margin-top: 6px;
+    }
   `,
 })
 export class UseSheet {
   private readonly store = inject(Store);
+  private readonly logger = inject(Logger);
   readonly log = input.required<Log>();
   readonly closed = output<void>();
 
@@ -104,6 +112,10 @@ export class UseSheet {
     const med = this.med();
     return this.status() === 'taken' && !!med && !!whereOf(med) && !this.spots().length;
   });
+
+  protected async remove(): Promise<void> {
+    if (await this.logger.remove(this.log())) this.closed.emit();
+  }
 
   protected async save(): Promise<void> {
     const taken = this.status() === 'taken';

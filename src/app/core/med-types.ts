@@ -76,9 +76,44 @@ export function sides(what: 'eye' | 'ear'): { label: string; spots: string[] }[]
   ];
 }
 
-/** "Left ankle, lower back", or "Both eyes" */
+/** Parts that together have a name of their own. The shoulder isn't needed for a whole arm. */
+const LIMBS: Record<string, string[]> = {
+  arm: ['upper arm', 'elbow', 'forearm', 'hand'],
+  leg: ['thigh', 'knee', 'lower leg', 'ankle', 'foot'],
+};
+const plural = (part: string) => (part === 'foot' ? 'feet' : `${part}s`);
+
+/** Body parts in as few names as possible: "Left leg" for all of its parts, "Knees" for both. */
+function shortened(spots: readonly string[]): string[] {
+  let names = [...new Set(spots)];
+  /** Puts one name in the place of the first of these parts, if all of them are there. */
+  const join = (parts: string[], name: string) => {
+    if (!parts.every((p) => names.includes(p))) return;
+    const at = names.findIndex((n) => parts.includes(n));
+    names[at] = name;
+    names = names.filter((n) => !parts.includes(n));
+  };
+  for (const [limb, parts] of Object.entries(LIMBS))
+    for (const side of ['Left', 'Right'])
+      join(
+        parts.map((p) => `${side} ${p}`),
+        `${side} ${limb}`,
+      );
+  join(['Upper back', 'Lower back'], 'Back');
+  for (const name of [...names]) {
+    const part = name.match(/^Left (.+)$/)?.[1];
+    if (!part) continue;
+    const both = plural(part);
+    join([name, `Right ${part}`], both[0].toUpperCase() + both.slice(1));
+  }
+  return names;
+}
+
+/** "Left ankle, lower back", "Knees", or "Both eyes" */
 export function spotsText(spots: readonly string[]): string {
   for (const what of ['eye', 'ear'])
     if (spots.length === 2 && spots.every((s) => s.endsWith(` ${what}`))) return `Both ${what}s`;
-  return spots.map((s, i) => (i ? s.toLowerCase() : s)).join(', ');
+  return shortened(spots)
+    .map((s, i) => (i ? s.toLowerCase() : s))
+    .join(', ');
 }

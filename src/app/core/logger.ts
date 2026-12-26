@@ -38,10 +38,20 @@ export class Logger {
     }
     const before = slot.log;
     if (!(await this.store.mark(slot, status, answer?.spots, answer?.time))) return;
-    // Clearing a log is the one step that loses something, such as the body parts.
-    if (before && (status === 'open' || status === 'missed'))
-      this.toast.show(`${callName(slot.med)} cleared`, () => void this.store.putLog(before));
+    // Whatever replaces a use loses its details, such as the body parts.
+    if (before && status !== 'taken')
+      this.toast.show(
+        `${callName(slot.med)} ${status === 'skipped' ? 'skipped' : 'cleared'}`,
+        () => void this.store.putLog(before),
+      );
     else this.toast.clear();
+  }
+
+  /** Removes a log, with an undo. Returns whether that worked. */
+  async remove(log: Log): Promise<boolean> {
+    if (!(await this.store.removeLog(log.id))) return false;
+    this.toast.show('Removed', () => void this.store.putLog(log));
+    return true;
   }
 
   async extra(med: Med, day: Day): Promise<void> {
