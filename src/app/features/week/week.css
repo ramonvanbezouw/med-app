@@ -106,7 +106,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #f69c9b 50%, #fbe08a 50%);
+  background: linear-gradient(90deg, #e9616b 50%, #ffdc6b 50%);
 }
 .sample.taken,
 .sample.skipped {
@@ -156,7 +156,7 @@
   font-weight: 600;
 }
 .dot.all {
-  /* The soft colors need an edge to stand out on the card. */
+  /* The lighter colors need an edge to stand out on the card. */
   border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
   background: var(--c);
   color: var(--on);
