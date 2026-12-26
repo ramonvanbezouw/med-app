@@ -27,6 +27,7 @@ import { INKS, PALETTE } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
+import { Picker } from '../../shared/picker';
 import { NumberField } from '../../shared/number-field';
 import { Stairs } from '../../shared/stairs';
 import {
@@ -46,7 +47,7 @@ import { PackSheet, newPack } from './pack-sheet';
 /** Adding or editing a medicine in three steps. The step is in the address, so back goes back one. */
 @Component({
   selector: 'app-edit',
-  imports: [Icon, MedIcon, LevelGauge, NumberField, Stairs, PackSheet],
+  imports: [Icon, MedIcon, LevelGauge, NumberField, Stairs, PackSheet, Picker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './edit.html',
   styleUrl: './edit.css',

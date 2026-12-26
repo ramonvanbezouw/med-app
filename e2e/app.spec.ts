@@ -107,6 +107,36 @@ test('marks a package as trashed and lists it apart', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Cough syrup.*Trashed Today/ })).toBeVisible();
 });
 
+test('opens the date picker for an opened package, and asks for a day only when needed', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { picked: number };
+    w.picked = 0;
+    HTMLInputElement.prototype.showPicker = () => void w.picked++;
+  });
+  const picked = () => page.evaluate(() => (window as unknown as { picked: number }).picked);
+  await openSeeded(page);
+  await page.goto('/#/medicines/om');
+  await page.getByRole('button', { name: 'Add a package' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Package details' });
+  await sheet.getByRole('button', { name: 'Earlier' }).click();
+  await expect.poll(picked).toBe(1);
+  await sheet.getByLabel('Opened on').click();
+  await expect.poll(picked).toBe(2);
+  await sheet.getByLabel('Opened on').fill('2026-12-20');
+
+  await sheet.getByLabel('Month').selectOption('March');
+  await sheet.getByLabel('Year').selectOption('2027');
+  await expect(sheet.getByLabel('Day, if printed')).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Add a day' }).click();
+  await sheet.getByLabel('Day, if printed').selectOption('15');
+  await sheet.getByRole('button', { name: 'Save package' }).click();
+  await page.getByRole('button', { name: /^Home.*15 Mar/ }).click();
+  const saved = page.getByRole('dialog', { name: 'Omega 3 package' });
+  await expect(saved.getByText('20 December 2026')).toBeVisible();
+});
+
 test('changing a schedule leaves the past alone', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/ir');

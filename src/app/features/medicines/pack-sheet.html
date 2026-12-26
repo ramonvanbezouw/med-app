@@ -117,17 +117,19 @@
 
     <div class="field" role="group" aria-labelledby="pk-exp">
       <h3 class="field-title" id="pk-exp">Expires</h3>
-      <div class="date-row">
-        <select
-          class="input"
-          aria-label="Day, if printed"
-          (change)="setExpiry('d', $any($event.target).value)"
-        >
-          <option value="" [selected]="!expiry().d">Day</option>
-          @for (d of daysInMonth(); track d) {
-            <option [value]="d" [selected]="expiry().d === d">{{ +d }}</option>
-          }
-        </select>
+      <div class="date-row" [class.with-day]="showDay()">
+        @if (showDay()) {
+          <select
+            class="input"
+            aria-label="Day, if printed"
+            (change)="setExpiry('d', $any($event.target).value)"
+          >
+            <option value="" [selected]="!expiry().d">Day</option>
+            @for (d of daysInMonth(); track d) {
+              <option [value]="d" [selected]="expiry().d === d">{{ +d }}</option>
+            }
+          </select>
+        }
         <select
           class="input"
           aria-label="Month"
@@ -150,7 +152,11 @@
           }
         </select>
       </div>
-      <p class="soft tip">Leave the day empty when only a month is printed.</p>
+      @if (!showDay()) {
+        <button type="button" class="link-btn" (click)="showDay.set(true)">
+          <app-icon name="plus" [size]="20" [weight]="2.2" />Add a day, if one is printed
+        </button>
+      }
     </div>
 
     <div class="field" role="group" aria-labelledby="pk-within">
@@ -207,6 +213,7 @@
         <input
           class="input below"
           type="date"
+          appPicker
           aria-label="Opened on"
           [max]="today()"
           [value]="p().opened"

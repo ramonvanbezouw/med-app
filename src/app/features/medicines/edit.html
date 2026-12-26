@@ -345,6 +345,7 @@
             id="start"
             class="input start"
             type="date"
+            appPicker
             required
             [value]="d.start"
             (change)="patch({ start: $any($event.target).value || store.today() })"

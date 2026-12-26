@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -14,9 +16,11 @@ import { LEVEL_LABEL, Level, Look, Pack, Period } from '../../core/models';
 import { dateText, pastUseBy, needsAttention, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { NumberField } from '../../shared/number-field';
+import { Picker } from '../../shared/picker';
 import { Sheet } from '../../shared/sheet';
 
 export function newPack(medId: string): Pack {
@@ -41,7 +45,7 @@ export function packPlace(p: Pack): string {
 /** One package: look at it and set its level, or fill in its details. */
 @Component({
   selector: 'app-pack-sheet',
-  imports: [Sheet, MedIcon, LevelGauge, NumberField, ConfirmDialog],
+  imports: [Sheet, MedIcon, LevelGauge, NumberField, ConfirmDialog, Icon, Picker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-sheet.html',
   styleUrl: './pack-sheet.css',
@@ -58,6 +62,8 @@ export class PackSheet {
   readonly removed = output<Pack>();
   readonly closed = output<void>();
   private readonly confirm = viewChild(ConfirmDialog);
+  private readonly picker = viewChild(Picker);
+  private readonly injector = inject(Injector);
 
   protected readonly p = linkedSignal(() => this.pack());
   protected readonly editing = linkedSignal(() => this.isNew());
@@ -96,6 +102,8 @@ export class PackSheet {
     const [y = '', m = '', d = ''] = (this.pack().expires ?? '').split('-');
     return { y, m, d };
   });
+  /** Most packages only show a month, so the day stays out of the way until it's needed. */
+  protected readonly showDay = linkedSignal(() => !!this.pack().expires?.split('-')[2]);
   protected readonly years = computed(() => {
     const now = Number(this.today().slice(0, 4));
     const set = new Set(Array.from({ length: 12 }, (_, i) => String(now - 1 + i)));
@@ -133,6 +141,9 @@ export class PackSheet {
             ? (this.p().opened ?? this.today())
             : this.today(),
     });
+    // Straight on to the picker, as soon as its field is on the screen.
+    if (choice === 'earlier')
+      afterNextRender(() => this.picker()?.open(), { injector: this.injector });
   }
 
   protected setUnit(unit: string): void {

@@ -14,6 +14,11 @@ and publishes a GitHub release with these notes.
 ### Changed
 
 - Correcting a dose in the week view no longer has a "Not yet" or "Missed" button. A logged dose has a "Clear" link instead.
+- The expiry date of a package asks for a month and a year. You can add a day if one is printed.
+
+### Fixed
+
+- Choosing "Earlier" for when a package was opened brings up the date picker, and so does a tap anywhere in a date or time field.
 
 ## [0.4.0] - 2026-12-26
 
