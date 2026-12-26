@@ -62,6 +62,10 @@
                       >
                         <span class="visually-hidden">{{ slotLabel(s) }}</span>
                         <app-med-icon [look]="s.med.look" [size]="34" />
+                        <ng-container
+                          [ngTemplateOutlet]="mark"
+                          [ngTemplateOutletContext]="{ $implicit: s.status }"
+                        />
                       </button>
                     }
                   } @else {
@@ -74,10 +78,25 @@
         }
       </div>
       <div class="legend">
-        <span><i class="sample taken"></i>Taken</span>
-        <span><i class="sample missed"></i>Missed</span>
+        <span
+          ><ng-container
+            [ngTemplateOutlet]="mark"
+            [ngTemplateOutletContext]="{ $implicit: 'taken' }"
+          />Taken</span
+        >
+        <span
+          ><ng-container
+            [ngTemplateOutlet]="mark"
+            [ngTemplateOutletContext]="{ $implicit: 'missed' }"
+          />Missed</span
+        >
         @if (anySkipped()) {
-          <span><i class="sample skipped"></i>Skipped</span>
+          <span
+            ><ng-container
+              [ngTemplateOutlet]="mark"
+              [ngTemplateOutletContext]="{ $implicit: 'skipped' }"
+            />Skipped</span
+          >
         }
         @if (anyOptional()) {
           <span><i class="sample optional"></i>Optional</span>
@@ -165,3 +184,15 @@
     <app-day-sheet [med]="m" [day]="o.day" [moment]="o.moment" (closed)="open.set(null)" />
   }
 }
+
+<ng-template #mark let-status>
+  @if (status === 'taken' || status === 'missed' || status === 'skipped') {
+    <span class="mark" [class]="status" aria-hidden="true">
+      @if (status === 'missed') {
+        !
+      } @else {
+        <app-icon [name]="status === 'taken' ? 'check' : 'minus'" [size]="12" [weight]="3.6" />
+      }
+    </span>
+  }
+</ng-template>

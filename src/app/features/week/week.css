@@ -63,25 +63,40 @@
   border: 0;
   background: none;
 }
-/* Faded, but the letters on it stay readable. */
+.cell button {
+  position: relative;
+}
+/* A bit faded, as it is out of the box. */
 .cell .taken app-med-icon,
 .cell .skipped app-med-icon {
-  opacity: 0.5;
+  opacity: 0.62;
 }
-.cell .missed app-med-icon,
-.cell .skipped app-med-icon,
-.sample.missed,
-.sample.skipped {
+/* What happened with a dose, on the corner of its icon and in the legend. */
+.mark {
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  box-shadow:
-    0 0 0 2px var(--cell),
-    0 0 0 4px var(--bad);
+  background: var(--acc);
+  color: var(--on-acc);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
-.cell .skipped app-med-icon,
-.sample.skipped {
-  box-shadow:
-    0 0 0 2px var(--cell),
-    0 0 0 4px var(--ink);
+.mark.missed {
+  background: var(--bad);
+  color: var(--cell);
+}
+.mark.skipped {
+  background: var(--soft);
+  color: var(--cell);
+}
+.cell .mark {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  box-shadow: 0 0 0 2px var(--cell);
 }
 .cell .optional app-med-icon,
 .sample.optional {
@@ -97,7 +112,7 @@
   color: var(--soft);
   font-size: 14px;
 }
-.legend span {
+.legend > span {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -107,10 +122,6 @@
   height: 18px;
   border-radius: 50%;
   background: linear-gradient(90deg, #e9616b 50%, #ffdc6b 50%);
-}
-.sample.taken,
-.sample.skipped {
-  opacity: 0.5;
 }
 .hint {
   margin: 12px 8px 0;

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Called } from '../../shared/called';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
 import { isCounted, onBody } from '../../core/med-types';
@@ -37,7 +38,7 @@ export function dotOf(all: readonly Slot[]): Dot {
 
 @Component({
   selector: 'app-week',
-  imports: [BodyFigure, Icon, MedIcon, DaySheet, Called],
+  imports: [NgTemplateOutlet, BodyFigure, Icon, MedIcon, DaySheet, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',

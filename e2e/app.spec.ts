@@ -138,6 +138,8 @@ test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
   await page.getByRole('button', { name: 'Box' }).click();
+  const missed = page.locator('.cell .mark.missed');
+  await expect(missed).toHaveCount(1);
   await page
     .getByRole('button', { name: 'Iron drops, Tuesday 22 December, dinner: missed' })
     .click();
@@ -148,6 +150,7 @@ test('corrects a missed dose in the week view', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Iron drops, Tuesday 22 December, dinner: taken' }),
   ).toBeVisible();
+  await expect(missed).toHaveCount(0);
 });
 
 test('marks an unlogged dose as missed when the day is over', async ({ page }) => {

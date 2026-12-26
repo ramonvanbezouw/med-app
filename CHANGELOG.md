@@ -9,7 +9,11 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
-## [0.13.1] - 2026-12-26
+## [0.14.0] - 2026-12-26
+
+### Added
+
+- **Marks in the box view:** a check for taken, an exclamation mark for missed and a minus for skipped, instead of only fading and rings.
 
 ### Changed
 
