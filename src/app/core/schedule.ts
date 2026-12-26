@@ -1,4 +1,5 @@
 import { Day, WEEKDAYS, addDays, daysBetween, shortDay, weekday } from './days';
+import { TYPES, isCounted, spotsText } from './med-types';
 import { DoseStatus, Log, MOMENTS, MOMENT_LABEL, Med, Moment, Plan, Step, doseId } from './models';
 
 /** `optional` is an optional dose without a log, on any day. */
@@ -181,18 +182,22 @@ export function num(n: number): string {
 
 /** The unit a dose is counted in. Topicals have none: applying it is the dose. */
 export function unitOf(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
+  const { units } = TYPES[med.type];
+  if (units) return units[n > 1 ? 1 : 0];
   if (med.type === 'topical') return '';
   if (med.type === 'liquid') return med.unit === 'ml' ? 'ml' : n === 1 ? 'drop' : 'drops';
   return (med.look.shape === 'capsule' ? 'capsule' : 'tablet') + (n > 1 ? 's' : '');
 }
 
 export function amountText(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
-  return med.type === 'topical' ? 'Routine' : `${num(n)} ${unitOf(med, n)}`;
+  if (med.type === 'topical') return 'Routine';
+  const count = isCounted(med) ? n : 1;
+  return `${num(count)} ${unitOf(med, count)}`;
 }
 
 /** Whether less was used than planned. */
 export function isPartial(s: Slot): boolean {
-  return s.status === 'taken' && s.med.type !== 'topical' && s.amount < s.planned;
+  return s.status === 'taken' && isCounted(s.med) && s.amount < s.planned;
 }
 
 /** "2 tablets", or "1 of 2 tablets" when less was used. */
@@ -200,6 +205,13 @@ export function doseText(s: Slot): string {
   return isPartial(s)
     ? `${num(s.amount)} of ${amountText(s.med, s.planned)}`
     : amountText(s.med, s.amount);
+}
+
+/** What a use was: how much, where, or both. */
+export function logText(med: Med, log: Log, amount = amountText(med, log.amount)): string {
+  if (!log.spots.length) return amount;
+  const where = spotsText(log.spots);
+  return isCounted(med) ? `${amount}, ${where.toLowerCase()}` : where;
 }
 
 /** Starts a stopped medicine again. The days it was stopped stay free of missed doses. */

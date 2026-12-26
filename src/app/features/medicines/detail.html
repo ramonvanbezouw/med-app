@@ -39,7 +39,7 @@
       </section>
     }
 
-    @if (m.type === 'topical') {
+    @if (onBody(m)) {
       <section class="card">
         <h2>Where, last 7 days</h2>
         @if (where().size) {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Called } from '../../shared/called';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
+import { isCounted } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Med, Moment, callName } from '../../core/models';
 import { Slot, amountText, describeUse, isPartial, num } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -106,7 +107,7 @@ export class WeekPage {
         const amounts = days.map((d) => Math.max(0, ...d.map((s) => s.amount)));
         const top = Math.max(...amounts);
         // Show the amount only when it changes during the week, as in a taper.
-        const varies = med.type !== 'topical' && amounts.some((a) => a > 0 && a !== top);
+        const varies = isCounted(med) && amounts.some((a) => a > 0 && a !== top);
         const color = mainColor(med.look);
         const cells = this.days().map((day, i) => {
           const uses = this.store.extras(med.id, day).length;

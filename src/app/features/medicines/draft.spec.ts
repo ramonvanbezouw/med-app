@@ -76,6 +76,13 @@ it('gives topicals extra uses and no taper', () => {
   expect(d).toMatchObject({ extra: true, kind: 'daily' });
 });
 
+it('gives a patch no taper, but keeps the amounts of an inhaler', () => {
+  const taper = withKind(base, 'taper', today);
+  expect(withType(taper, 'patch')).toMatchObject({ extra: false, kind: 'daily' });
+  expect(withType(taper, 'inhaler').kind).toBe('taper');
+  expect(scheduleProblem({ ...withType(base, 'injection'), doses: { morning: 1 } })).toBe('');
+});
+
 it('names what is missing', () => {
   expect(scheduleProblem(base)).toBe('');
   expect(scheduleProblem({ ...base, doses: {} })).toContain('moment');

@@ -8,20 +8,20 @@ import {
   output,
 } from '@angular/core';
 import { longDay } from '../../core/days';
+import { isCounted, usedText, whereOf } from '../../core/med-types';
 import { DoseStatus, Log, MOMENT_LABEL, timeOf } from '../../core/models';
 import { Store } from '../../core/store';
 import { AmountField } from '../../shared/amount-field';
-import { BodyFigure } from '../../shared/body-figure';
 import { Called } from '../../shared/called';
 import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { TimeField } from '../../shared/time-field';
-import { spotsText, toggled } from './spot-sheet';
+import { WhereField } from '../../shared/where-field';
 
 /** Everything about one logged use, from any day, to look at and to change. */
 @Component({
   selector: 'app-use-sheet',
-  imports: [Sheet, MedIcon, BodyFigure, TimeField, AmountField, Called],
+  imports: [Sheet, MedIcon, WhereField, TimeField, AmountField, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet label="Change this use" (closed)="closed.emit()">
@@ -41,7 +41,7 @@ import { spotsText, toggled } from './spot-sheet';
               [attr.aria-pressed]="status() === 'taken'"
               (click)="status.set('taken')"
             >
-              {{ topical() ? 'Used it' : 'Took it' }}
+              {{ usedText(m) }}
             </button>
             <button
               type="button"
@@ -54,18 +54,11 @@ import { spotsText, toggled } from './spot-sheet';
           </div>
         }
         @if (status() === 'taken') {
-          @if (topical()) {
-            <app-body-figure
-              [color]="m.look.b"
-              [picked]="spots()"
-              (toggled)="spots.set(flip(spots(), $event))"
-            />
-            <p class="picked" aria-live="polite">
-              {{ spotsText(spots()) || 'Nothing picked yet' }}
-            </p>
+          @if (whereOf(m)) {
+            <app-where-field [med]="m" [(spots)]="spots" />
           }
           <app-time-field label="When did you use it?" [(time)]="time" />
-          @if (!topical()) {
+          @if (isCounted(m)) {
             <app-amount-field class="amount" [med]="m" [(amount)]="amount" />
           }
         }
@@ -82,14 +75,6 @@ import { spotsText, toggled } from './spot-sheet';
       gap: 8px;
       margin-bottom: 16px;
     }
-    .picked {
-      min-height: 42px;
-      margin: 10px 0;
-      display: grid;
-      place-items: center;
-      font-weight: 500;
-      text-align: center;
-    }
     .amount {
       margin-top: 14px;
     }
@@ -103,10 +88,10 @@ export class UseSheet {
   readonly log = input.required<Log>();
   readonly closed = output<void>();
 
-  protected readonly spotsText = spotsText;
-  protected readonly flip = toggled;
+  protected readonly usedText = usedText;
+  protected readonly whereOf = whereOf;
+  protected readonly isCounted = isCounted;
   protected readonly med = computed(() => this.store.med(this.log().medId));
-  protected readonly topical = computed(() => this.med()?.type === 'topical');
   protected readonly status = linkedSignal<DoseStatus>(() => this.log().status);
   protected readonly time = linkedSignal(() => timeOf(this.log()));
   protected readonly amount = linkedSignal(() => this.log().amount);
@@ -115,9 +100,10 @@ export class UseSheet {
     const { day, moment } = this.log();
     return `${longDay(day)}, ${moment ? MOMENT_LABEL[moment].toLowerCase() : 'extra'}`;
   });
-  protected readonly incomplete = computed(
-    () => this.status() === 'taken' && this.topical() && !this.spots().length,
-  );
+  protected readonly incomplete = computed(() => {
+    const med = this.med();
+    return this.status() === 'taken' && !!med && !!whereOf(med) && !this.spots().length;
+  });
 
   protected async save(): Promise<void> {
     const taken = this.status() === 'taken';

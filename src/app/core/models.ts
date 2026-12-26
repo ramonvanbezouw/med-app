@@ -1,6 +1,17 @@
 import { Day, toDay, toTime } from './days';
 
-export type MedType = 'pill' | 'liquid' | 'topical';
+export const MED_TYPES = [
+  'pill',
+  'liquid',
+  'topical',
+  'spray',
+  'inhaler',
+  'eye',
+  'ear',
+  'patch',
+  'injection',
+] as const;
+export type MedType = (typeof MED_TYPES)[number];
 export type LiquidUnit = 'ml' | 'drops';
 
 /** Loose moments of a day instead of clock times, in the order Today shows them. */
@@ -24,6 +35,12 @@ export const SHAPES = [
   'bottle',
   'tube',
   'jar',
+  'spray',
+  'inhaler',
+  'eye',
+  'ear',
+  'patch',
+  'syringe',
 ] as const;
 export type Shape = (typeof SHAPES)[number];
 
@@ -129,7 +146,7 @@ export interface Log {
   moment: Moment | null;
   status: DoseStatus;
   amount: number;
-  /** Body parts, for topicals. */
+  /** Body parts, or the left or right eye or ear. */
   spots: string[];
   /**
    * When it was used, as HH:MM, or null when that isn't known. Missing in logs from before

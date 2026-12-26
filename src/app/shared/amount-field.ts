@@ -39,6 +39,6 @@ export class AmountField {
   /** Never zero: nothing used means skipped, or not logged. */
   protected readonly min = computed(() => {
     const { type, unit } = this.med();
-    return type === 'pill' ? 0.25 : unit === 'ml' ? 0.1 : 1;
+    return type === 'pill' ? 0.25 : type === 'liquid' && unit === 'ml' ? 0.1 : 1;
   });
 }

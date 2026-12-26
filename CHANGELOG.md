@@ -9,6 +9,15 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.12.0] - 2026-12-26
+
+### Added
+
+- **More types of medicine**, each with its own icon:
+  - Nasal spray, counted in sprays, and inhaler, counted in puffs.
+  - Eye drops and ear drops. Logging one asks for left, right or both, and starts with the side of last time.
+  - Patch and injection. Logging one asks for the spot on the body, and shows where the last one was.
+
 ## [0.11.0] - 2026-12-26
 
 ### Added

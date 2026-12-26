@@ -1,4 +1,5 @@
 import { Day } from '../../core/days';
+import { isCounted } from '../../core/med-types';
 import { Look, MOMENTS, Med, MedType, Moment, Plan, PlanKind, Shape } from '../../core/models';
 import { isOptional, isUnscheduled, latestPlan, samePlan, withPlan } from '../../core/schedule';
 import { PALETTE } from '../../shared/colors';
@@ -26,13 +27,35 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
     { shape: 'tube', label: 'Tube' },
     { shape: 'jar', label: 'Jar' },
   ],
+  spray: [{ shape: 'spray', label: 'Spray' }],
+  inhaler: [{ shape: 'inhaler', label: 'Inhaler' }],
+  eye: [
+    { shape: 'eye', label: 'Eye' },
+    { shape: 'drops', label: 'Drops' },
+    { shape: 'bottle', label: 'Bottle' },
+  ],
+  ear: [
+    { shape: 'ear', label: 'Ear' },
+    { shape: 'drops', label: 'Drops' },
+    { shape: 'bottle', label: 'Bottle' },
+  ],
+  patch: [{ shape: 'patch', label: 'Patch' }],
+  injection: [{ shape: 'syringe', label: 'Syringe' }],
 };
 
-const [, yellow, orange, , pink, purple, , , teal, mint] = PALETTE.map((c) => c.hex);
+const [white, yellow, orange, red, pink, purple, blue, lightBlue, teal, mint, , grey] = PALETTE.map(
+  (c) => c.hex,
+);
 export const LOOK_FOR: Record<MedType, Look> = {
   pill: { shape: 'round', a: yellow, b: orange, text: '' },
   liquid: { shape: 'drops', a: teal, b: mint, text: '' },
+  spray: { shape: 'spray', a: blue, b: lightBlue, text: '' },
   topical: { shape: 'tube', a: purple, b: pink, text: '' },
+  inhaler: { shape: 'inhaler', a: teal, b: grey, text: '' },
+  eye: { shape: 'eye', a: white, b: blue, text: '' },
+  ear: { shape: 'ear', a: orange, b: lightBlue, text: '' },
+  patch: { shape: 'patch', a: mint, b: teal, text: '' },
+  injection: { shape: 'syringe', a: pink, b: red, text: '' },
 };
 
 export function newDraft(today: Day): Draft {
@@ -75,8 +98,8 @@ export function withType(d: Draft, type: MedType): Draft {
     type,
     look: { ...d.look, ...LOOK_FOR[type], text: d.look.text },
     extra: type === 'topical' || (d.extra && d.type !== 'topical'),
-    // Tapering counts amounts, which a topical doesn't have.
-    kind: type === 'topical' && d.kind === 'taper' ? 'daily' : d.kind,
+    // Tapering counts amounts, which not every type has.
+    kind: !isCounted({ type }) && d.kind === 'taper' ? 'daily' : d.kind,
     steps: [],
   };
 }
@@ -106,7 +129,7 @@ export function toggleMoment(d: Draft, moment: Moment): Draft {
 export function scheduleProblem(d: Draft): string {
   if (d.kind === 'none') return '';
   if (d.kind === 'needed')
-    return d.type !== 'topical' && d.extraAmount <= 0 ? 'Fill in an amount above zero.' : '';
+    return isCounted(d) && d.extraAmount <= 0 ? 'Fill in an amount above zero.' : '';
   const moments = MOMENTS.filter((m) => d.doses[m] !== undefined);
   if (!moments.length) return 'Pick at least one moment.';
   if (d.kind === 'weekdays' && !d.weekdays.length) return 'Pick at least one day.';
@@ -115,7 +138,7 @@ export function scheduleProblem(d: Draft): string {
   } else if (!d.steps.some((s) => s.amount > 0)) {
     return 'At least one step needs an amount above zero.';
   }
-  if (d.extra && d.type !== 'topical' && d.extraAmount <= 0)
+  if (d.extra && isCounted(d) && d.extraAmount <= 0)
     return 'Fill in an amount above zero for extra uses.';
   return '';
 }
