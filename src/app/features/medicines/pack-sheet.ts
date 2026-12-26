@@ -13,7 +13,15 @@ import {
 import { Called } from '../../shared/called';
 import { MONTHS, lastDayOfMonth } from '../../core/days';
 import { LEVEL_LABEL, Level, Look, Pack, Period, callName } from '../../core/models';
-import { dateText, pastUseBy, needsAttention, newPack, useBy, useByText } from '../../core/packs';
+import {
+  dateText,
+  pastUseBy,
+  needsAttention,
+  newPack,
+  stacks,
+  useBy,
+  useByText,
+} from '../../core/packs';
 import { Store } from '../../core/store';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
@@ -77,6 +85,11 @@ export class PackSheet {
   protected readonly useBy = computed(() => {
     const u = useBy(this.p());
     return u && { ...u, text: useByText(this.p()) };
+  });
+  /** How many identical packages there are, this one included. */
+  protected readonly same = computed(() => {
+    const packs = this.store.packsOf(this.p().medId);
+    return stacks(packs).find((s) => s.some((p) => p.id === this.p().id))?.length ?? 1;
   });
   protected readonly urgent = computed(() => needsAttention(this.p(), this.today()));
   protected readonly past = computed(() => pastUseBy(this.p(), this.today()));

@@ -1,6 +1,16 @@
 import { addMonths, toDay, weekOf, weekRange } from './days';
 import { Pack } from './models';
-import { byBrand, byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from './packs';
+import {
+  byBrand,
+  byInUse,
+  byUseBy,
+  lastAdded,
+  needsAttention,
+  newPack,
+  stacks,
+  useBy,
+  useByText,
+} from './packs';
 
 const pack = (p: Partial<Pack>): Pack => ({
   id: 'p',
@@ -93,5 +103,41 @@ describe('byBrand', () => {
       pack({ id: 'c', brand: 'one ' }),
     ];
     expect(byBrand(list).map((b) => b.map((p) => p.id))).toEqual([['a', 'c'], ['b']]);
+  });
+});
+
+describe('byInUse', () => {
+  it('puts opened packages first, the emptiest on top', () => {
+    const opened = '2026-12-01';
+    const list = [
+      pack({ id: 'new', expires: '2027-01' }),
+      pack({ id: 'full', expires: '2027-02', opened }),
+      pack({ id: 'low', expires: '2028-01', opened, level: 0 }),
+      pack({ id: 'half', expires: '2027-06', opened, level: 1 }),
+      pack({ id: 'newer', expires: '2027-03', level: 1 }),
+    ];
+    expect(list.sort(byInUse).map((p) => p.id)).toEqual(['low', 'half', 'full', 'new', 'newer']);
+  });
+});
+
+describe('stacks', () => {
+  it('puts unopened packages with the same details together', () => {
+    const list = [
+      pack({ id: 'open', expires: '2027-01', opened: '2026-12-01' }),
+      pack({ id: 'a', expires: '2027-01' }),
+      pack({ id: 'later', expires: '2027-02' }),
+      pack({ id: 'b', expires: '2027-01' }),
+      pack({ id: 'bag', expires: '2027-01', place: 'Work bag' }),
+      pack({ id: 'half', expires: '2027-01', level: 1 }),
+      pack({ id: 'open2', expires: '2027-01', opened: '2026-12-01' }),
+    ];
+    expect(stacks(list).map((s) => s.map((p) => p.id))).toEqual([
+      ['open'],
+      ['a', 'b'],
+      ['later'],
+      ['bag'],
+      ['half'],
+      ['open2'],
+    ]);
   });
 });

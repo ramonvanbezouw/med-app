@@ -13,7 +13,15 @@ import { addDays, daysBetween, relativeDay, shortDay } from '../../core/days';
 import { Logger } from '../../core/logger';
 import { onBody } from '../../core/med-types';
 import { Log, MOMENT_LABEL, Pack, timeOf, callName } from '../../core/models';
-import { byUseBy, lastAdded, needsAttention, newPack, useBy, useByText } from '../../core/packs';
+import {
+  byInUse,
+  lastAdded,
+  needsAttention,
+  newPack,
+  stacks,
+  useBy,
+  useByText,
+} from '../../core/packs';
 import {
   amountText,
   describeUse,
@@ -33,6 +41,7 @@ import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Stairs } from '../../shared/stairs';
+import { Times } from '../../shared/times';
 import { PackSheet, packPlace } from './pack-sheet';
 
 @Component({
@@ -47,6 +56,7 @@ import { PackSheet, packPlace } from './pack-sheet';
     PackSheet,
     ConfirmDialog,
     Called,
+    Times,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detail.html',
@@ -127,8 +137,9 @@ export class DetailPage {
     this.store
       .packsOf(this.id())
       .filter((p) => !p.trashed)
-      .sort(byUseBy),
+      .sort(byInUse),
   );
+  protected readonly stacks = computed(() => stacks(this.packs()));
   protected readonly open = signal<{ pack: Pack; isNew: boolean } | null>(null);
 
   protected readonly logs = computed(() => this.store.logsOf(this.id()));
@@ -136,6 +147,8 @@ export class DetailPage {
   protected readonly latest = computed(() => this.logs().slice(0, this.shown()));
 
   protected readonly place = packPlace;
+  protected readonly openedText = (p: Pack) =>
+    p.opened ? `Opened ${shortDay(p.opened, this.store.today())}` : '';
   protected readonly expiry = (p: Pack) => (useBy(p) ? `Use by ${useByText(p, true)}` : 'No date');
   protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());
 

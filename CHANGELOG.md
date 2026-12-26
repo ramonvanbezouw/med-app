@@ -9,6 +9,20 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.15.0] - 2026-12-26
+
+### Added
+
+- Inventory shows which packages are opened, and since when.
+- The week view highlights the whole column of today.
+- **Mark as opened today:** a button on a package, so you don't have to edit it.
+
+### Changed
+
+- The week view by time of day has the same background as by medicine, with thin lines between the times of day instead of a block for each day.
+- Opened packages of a medicine come first, with the emptiest on top.
+- Unopened packages with the same details are one line with a number, such as ×3. Opening or changing one takes it out of the group.
+
 ## [0.14.0] - 2026-12-26
 
 ### Added

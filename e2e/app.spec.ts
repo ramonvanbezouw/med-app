@@ -219,6 +219,34 @@ test('keeps a brand together in the inventory, and leaves out a missing date', a
   }
 });
 
+test('shows identical packages as one, until one is opened', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/inventory/pr');
+  await page.getByRole('button', { name: /^Work bag/ }).click();
+  await page.getByRole('button', { name: 'Add another like this' }).click();
+  await page.getByLabel('Month').selectOption('March');
+  await page.getByLabel('Year').selectOption('2027');
+  await page.getByRole('button', { name: 'More, Number of packages' }).click();
+  await page.getByRole('button', { name: 'Save 2 packages' }).click();
+  const packs = page.getByRole('listitem').getByRole('button');
+  await expect(page.getByText('4 packages')).toBeVisible();
+  await expect(packs).toHaveText([/Work bag.*×3/, /Home/]);
+
+  await packs.first().click();
+  const sheet = page.getByRole('dialog', { name: 'Prednisolone package' });
+  await expect(sheet.getByText('You have 3 of these')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Mark as opened today' }).click();
+  await expect(sheet.getByText('You have 3 of these')).toHaveCount(0);
+  await expect(sheet.getByRole('button', { name: 'Mark as opened today' })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Half' }).click();
+  await page.keyboard.press('Escape');
+  await expect(packs).toHaveText([/Work bag.*Half.*Opened 25 Dec/, /Work bag.*×2/, /Home/]);
+
+  await page.getByRole('link', { name: 'Back to inventory' }).click();
+  const rows = page.getByRole('link', { name: /^Prednisolone/ }).getByRole('listitem');
+  await expect(rows).toHaveText([/Work bag.*Half.*Opened 25 Dec.*Mar 2027/, /×2/, /Home/]);
+});
+
 test('adds the next packages of the same brand with only a date to fill in', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/pr');
@@ -235,9 +263,9 @@ test('adds the next packages of the same brand with only a date to fill in', asy
   await sheet.getByLabel('Year').selectOption('2028');
   await sheet.getByRole('button', { name: 'More, Number of packages' }).click();
   await sheet.getByRole('button', { name: 'Save 2 packages' }).click();
-  await expect(page.getByRole('button', { name: /^Work bag House brand.*May 2028/ })).toHaveCount(
-    2,
-  );
+  await expect(
+    page.getByRole('button', { name: /^Work bag.*2 of these.*House brand.*May 2028/ }),
+  ).toHaveCount(1);
 
   // The plain button starts from the one added last.
   await page.getByRole('button', { name: 'Add a package' }).click();
@@ -412,6 +440,24 @@ test('shows what is planned on a later day, without a way to log it', async ({ p
   const iron = page.getByRole('dialog', { name: 'Iron drops' });
   await expect(iron.getByRole('heading', { name: 'Dinner, 20 drops' })).toBeVisible();
   await expect(iron.getByRole('button')).toHaveText(['']);
+});
+
+test('highlights the column of today, only in this week', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Week' }).click();
+  for (const view of ['By medicine', 'By time of day']) {
+    await page.getByRole('button', { name: view }).click();
+    await expect(
+      page.locator(view === 'By medicine' ? '.list .column i' : '.box .column i'),
+    ).toBeVisible();
+    const date = (await page.locator('.day.today').boundingBox())!;
+    const column = (await page.locator('.column i').boundingBox())!;
+    expect(Math.abs(column.x + column.width / 2 - date.x - date.width / 2)).toBeLessThan(1);
+    expect(column.height).toBeGreaterThan(200);
+    await page.getByRole('button', { name: 'Next week' }).click();
+    await expect(page.locator('.column')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Previous week' }).click();
+  }
 });
 
 test('lists uses outside a schedule in the week by time of day', async ({ page }) => {

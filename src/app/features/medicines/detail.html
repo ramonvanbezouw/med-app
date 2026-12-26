@@ -69,7 +69,8 @@
 
     <section class="card packs">
       <h2>Packages</h2>
-      @for (p of packs(); track p.id; let first = $first) {
+      @for (same of stacks(); track same[0].id; let first = $first) {
+        @let p = same[0];
         <button
           type="button"
           class="pack"
@@ -77,8 +78,11 @@
           (click)="open.set({ pack: p, isNew: false })"
         >
           <span>
-            <b>{{ p.place || 'No place' }}</b>
+            <b>{{ p.place || 'No place' }}<app-times [n]="same.length" /></b>
             <span class="soft">{{ p.brand }}</span>
+            @if (openedText(p); as t) {
+              <span class="soft">{{ t }}</span>
+            }
           </span>
           <span class="right">
             <span [class.error]="urgent(p)">{{ expiry(p) }}</span>

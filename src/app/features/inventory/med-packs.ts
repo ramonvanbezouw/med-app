@@ -4,10 +4,11 @@ import { Day, shortDay } from '../../core/days';
 import { Pack } from '../../core/models';
 import {
   byBrand,
-  byUseBy,
+  byInUse,
   lastAdded,
   needsAttention,
   newPack,
+  stacks,
   useBy,
   useByText,
 } from '../../core/packs';
@@ -16,12 +17,13 @@ import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
 import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
+import { Times } from '../../shared/times';
 import { PackSheet } from '../medicines/pack-sheet';
 
 /** The packages of one medicine, large enough to tap. In the same order as in the inventory. */
 @Component({
   selector: 'app-med-packs',
-  imports: [RouterLink, Icon, MedIcon, LevelGauge, PackSheet, Called],
+  imports: [RouterLink, Icon, MedIcon, LevelGauge, PackSheet, Called, Times],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './med-packs.html',
   styleUrls: ['./date.css', './med-packs.css'],
@@ -37,9 +39,10 @@ export class MedPacksPage {
       this.store
         .packsOf(this.id())
         .filter((p) => !p.trashed)
-        .sort(byUseBy),
+        .sort(byInUse),
     ).flat(),
   );
+  protected readonly stacks = computed(() => stacks(this.packs()));
   protected readonly subtitle = computed(() => {
     const n = this.packs().length;
     return n ? `${n} ${n === 1 ? 'package' : 'packages'}` : 'No packages left';

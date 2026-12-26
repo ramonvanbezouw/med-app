@@ -21,6 +21,10 @@
       </div>
     }
 
+    @if (same() > 1) {
+      <p class="same">You have {{ same() }} of these. A change here is for one of them.</p>
+    }
+
     <h3 class="field-title">How much is left?</h3>
     <div class="levels">
       @for (l of levels; track l) {
@@ -51,6 +55,11 @@
       }
     </dl>
 
+    @if (!p().opened && !p().trashed) {
+      <button type="button" class="btn soft wide another" (click)="change({ opened: today() })">
+        Mark as opened today
+      </button>
+    }
     <button type="button" class="btn soft wide another" (click)="addAnother()">
       Add another like this
     </button>

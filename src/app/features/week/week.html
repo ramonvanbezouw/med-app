@@ -36,6 +36,9 @@
   @if (view() === 'box') {
     @if (box().length || loose().length) {
       <div class="box">
+        @if (todayColumn(); as n) {
+          <div class="column seven" aria-hidden="true"><i [style.grid-column]="n"></i></div>
+        }
         <div class="seven" aria-hidden="true">
           @for (d of head(); track d.day) {
             <div class="day" [class.today]="d.day === store.today()">
@@ -47,7 +50,7 @@
           <h2>{{ r.label }}</h2>
           <div class="seven">
             @for (c of r.cells; track c.day) {
-              <div class="cell">
+              <div class="cell" [class.today]="c.day === store.today()">
                 @for (i of c.items; track i.id) {
                   @if (i.slot; as s) {
                     <button
@@ -74,7 +77,7 @@
           <h2>Whenever you like</h2>
           <div class="seven">
             @for (c of loose(); track c.day) {
-              <div class="cell">
+              <div class="cell" [class.today]="c.day === store.today()">
                 @for (i of c.items; track i.med.id) {
                   @if (i.uses) {
                     <button
@@ -135,6 +138,9 @@
     }
   } @else if (rows().length) {
     <div class="list">
+      @if (todayColumn(); as n) {
+        <div class="column eight" aria-hidden="true"><i [style.grid-column]="n + 1"></i></div>
+      }
       <div class="eight" aria-hidden="true">
         <span></span>
         @for (d of head(); track d.day) {
