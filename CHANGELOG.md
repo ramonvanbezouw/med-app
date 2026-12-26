@@ -14,6 +14,11 @@ and publishes a GitHub release with these notes.
 ### Changed
 
 - The Packages overview has one item per medicine, with all its packages below each other, the one to use first on top.
+- Where an ointment was used: the numbers are a little smaller, those for the shoulders are beside the figure, and the neck is taller so its number fits.
+
+### Fixed
+
+- On the body figure, filling an upper or lower part of an arm or leg no longer outlines the whole body.
 
 ## [0.8.1] - 2026-12-26
 

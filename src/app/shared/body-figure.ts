@@ -12,6 +12,9 @@ import {
 } from './body-shape';
 import { textOn } from './colors';
 
+/** Room for a number next to a narrow area, in pixels. */
+const BESIDE = 30;
+
 let nextId = 0;
 
 /**
@@ -49,12 +52,12 @@ let nextId = 0;
               <!-- On top, so that no neighbor covers their edge. -->
               @for (a of side.areas; track a.name) {
                 @if (filled(a.name)) {
-                  <clipPath [attr.id]="uid + a.name.replace(' ', '')">
+                  <clipPath [attr.id]="uid + a.name.replaceAll(' ', '')">
                     <path [attr.d]="a.path" />
                   </clipPath>
                   <path class="area on" [attr.d]="a.path" />
                   <!-- The part of the body's own outline along this area. -->
-                  <g [attr.clip-path]="'url(#' + uid + a.name.replace(' ', '') + ')'">
+                  <g [attr.clip-path]="'url(#' + uid + a.name.replaceAll(' ', '') + ')'">
                     <path class="edge" [attr.d]="side.outline" />
                     @if (a.name === 'Neck') {
                       <path class="edge" [attr.d]="head" />
@@ -98,7 +101,7 @@ let nextId = 0;
         <span
           class="side back"
           [style.left.px]="backX * scale()"
-          [style.top.px]="50 * scale() - 24"
+          [style.top.px]="57 * scale() - 24"
         >
           Back
         </span>
@@ -106,6 +109,7 @@ let nextId = 0;
           <span
             class="count"
             [class.beside]="c.thin"
+            [class.left]="c.left"
             [style.left.px]="c.x"
             [style.top.px]="c.y"
             [style.width.px]="c.w"
@@ -173,11 +177,15 @@ let nextId = 0;
       display: grid;
       place-items: center;
       color: var(--on);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
     }
     .count.beside {
+      justify-items: start;
       color: var(--ink);
+    }
+    .count.beside.left {
+      justify-items: end;
     }
   `,
 })
@@ -221,16 +229,19 @@ export class BodyFigure {
   protected readonly labels = computed(() => {
     const k = this.scale();
     return BODY_AREAS.filter((a) => this.counts().get(a.name)).map((a) => {
-      const thin = /(upper arm|elbow|forearm|hand|ankle)$/.test(a.name);
+      const thin = /(shoulder|upper arm|elbow|forearm|hand|ankle)$/.test(a.name);
       const [x, y, w, h] = a.box;
-      const shift = thin ? (a.name.startsWith('Left') ? -19 : 19) : 0;
+      const left = a.name.startsWith('Left');
+      const middle = (x + w / 2) * k;
       return {
         name: a.name,
         thin,
+        left,
         n: this.counts().get(a.name),
-        x: x * k + shift,
+        // Beside the body, longer numbers grow away from it.
+        x: !thin ? x * k : left ? middle - 12 - BESIDE : middle + 12,
         y: y * k,
-        w: w * k,
+        w: thin ? BESIDE : w * k,
         h: h * k,
       };
     });
