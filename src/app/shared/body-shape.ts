@@ -7,7 +7,7 @@ export interface BodyArea {
   name: string;
   /** Drawn on the separate back view. */
   back: boolean;
-  /** Clipped by the silhouette, so it may stick out. Relative to the view's center line. */
+  /** Clipped by the silhouette, so it may stick out. The head is drawn in front, as its outline. Relative to the view's center line. */
   path: string;
   /** Tap target [x, y, width, height] in the whole drawing, a bit wider than thin areas. */
   box: [number, number, number, number];
@@ -28,7 +28,7 @@ export const BACK_OUTLINE =
 
 export const BODY_AREAS: readonly BodyArea[] = [
   { name: 'Head', back: false, path: 'M-30 -5L30 -5L30 48L-30 48Z', box: [60, 0, 40, 48] },
-  { name: 'Neck', back: false, path: 'M-14 48L14 48L14 63L-14 63Z', box: [67, 48, 26, 17] },
+  { name: 'Neck', back: false, path: 'M-14 40L14 40L14 63L-14 63Z', box: [67, 48, 26, 17] },
   {
     name: 'Chest',
     back: false,
