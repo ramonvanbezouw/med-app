@@ -56,9 +56,44 @@
     }
     @for (g of groups(); track g.moment) {
       <section>
-        <h2 class="group-title">{{ g.label }}</h2>
+        @let open = !g.done || isOpen(g.moment);
+        @if (!g.done) {
+          <h2 class="group-title">{{ g.label }}</h2>
+        }
         <div class="rows">
-          @for (s of g.slots; track s.med.id) {
+          @if (g.done) {
+            <h2>
+              <button
+                type="button"
+                class="tap"
+                [attr.aria-expanded]="open"
+                (click)="toggle(g.moment)"
+              >
+                <span class="what">
+                  <b
+                    >{{ g.label
+                    }}<app-icon [name]="open ? 'up' : 'down'" [size]="18" [weight]="2.4"
+                  /></b>
+                  <span class="soft">{{ g.done.text }}</span>
+                </span>
+                @if (!open) {
+                  <span class="stack">
+                    @for (s of g.slots.slice(0, 4); track s.med.id) {
+                      <span><app-med-icon [look]="s.med.look" [size]="30" /></span>
+                    }
+                  </span>
+                }
+                <span class="check" [class.on]="g.done.taken">
+                  @if (g.done.taken) {
+                    <app-icon name="check" [weight]="3" />
+                  } @else {
+                    <app-icon name="minus" [size]="18" [weight]="2.4" />
+                  }
+                </span>
+              </button>
+            </h2>
+          }
+          @for (s of open ? g.slots : []; track s.med.id) {
             <div class="dose" [class.done]="s.log">
               <button type="button" class="tap" (click)="tap(s)">
                 <app-med-icon [look]="s.med.look" />

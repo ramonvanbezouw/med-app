@@ -10,6 +10,8 @@ export type IconName =
   | 'handle'
   | 'back'
   | 'next'
+  | 'up'
+  | 'down'
   | 'plus'
   | 'minus'
   | 'check'
@@ -68,6 +70,12 @@ export type IconName =
         }
         @case ('next') {
           <path d="M9.5 5.5L16 12L9.5 18.5" />
+        }
+        @case ('up') {
+          <path d="M5.5 15L12 8.5L18.5 15" />
+        }
+        @case ('down') {
+          <path d="M5.5 9L12 15.5L18.5 9" />
         }
         @case ('plus') {
           <path d="M12 5V19M5 12H19" />

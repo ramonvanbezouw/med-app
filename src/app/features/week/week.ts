@@ -109,9 +109,21 @@ export class WeekPage {
       })),
     }));
   });
-  protected readonly anySkipped = computed(() =>
-    this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'skipped'))),
+  protected readonly statuses = computed(
+    () => new Set(this.grid().flatMap((r) => r.days.flatMap((d) => d.map((s) => s.status)))),
   );
+  /** Explains the marks that are used in this week. */
+  protected readonly legend = computed(() => {
+    const status = this.statuses();
+    const uses = this.loose().flatMap((c) => c.items.map((i) => i.uses));
+    return [
+      { status: 'taken', label: 'Taken', shown: status.has('taken') || uses.includes(1) },
+      { status: 'taken', uses: 2, label: 'Used twice', shown: uses.some((n) => n > 1) },
+      { status: 'missed', label: 'Missed', shown: status.has('missed') },
+      { status: 'skipped', label: 'Skipped', shown: status.has('skipped') },
+      { status: 'optional', label: 'Optional', shown: status.has('optional') },
+    ].filter((l) => l.shown);
+  });
 
   protected readonly rows = computed(() =>
     this.store
@@ -141,10 +153,6 @@ export class WeekPage {
       })
       .filter((f) => f.counts.size);
   });
-
-  protected readonly anyOptional = computed(() =>
-    this.grid().some((r) => r.days.some((d) => d.some((s) => s.status === 'optional'))),
-  );
 
   protected slotLabel(s: Slot): string {
     const open = s.day < this.store.today() ? 'not logged' : 'not taken yet';

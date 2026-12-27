@@ -9,6 +9,16 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.21.0] - 2026-12-27
+
+### Added
+
+- When everything of a moment on Today is taken or skipped, it folds into one line with a check and small icons. Tap it to see the details again. Right after it folds, you can undo or change the last one.
+
+### Changed
+
+- The explanation below "By time of day" is shorter: only the marks used in that week, each with its own sample, and no two-color circle.
+
 ## [0.20.0] - 2026-12-27
 
 ### Added
