@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { Page, expect, test } from '@playwright/test';
 import { NOW, openSeeded } from './seed';
 
 test('adds a medicine step by step and logs it', async ({ page }) => {
@@ -502,6 +502,99 @@ test('shows the history of a medicine by week, to correct from its page', async 
   await expect(page.getByRole('button', { name: 'Show earlier weeks' })).toHaveCount(0);
 });
 
+/** Changes the category on the edit page, from the list of medicines and back to it. */
+async function categorize(page: Page, name: string, category: string): Promise<void> {
+  await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: category }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Back to medicines' }).click();
+  await expect(page.getByRole('heading', { name: 'Medicines', level: 1 })).toBeVisible();
+}
+
+test('groups medicines by category and keeps the order they are dragged into', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/medicines');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0);
+  for (const name of ['Iron drops', 'Magnesium', 'Omega 3', 'Vitamin D3'])
+    await categorize(page, name, 'Supplement');
+  await categorize(page, 'Ointment', 'Body care');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Medicines',
+    'Supplements',
+    'Body care',
+  ]);
+
+  await page.getByRole('button', { name: 'Change the order' }).click();
+  const handles = page.getByRole('button', { name: /^Move / });
+  const order = async () =>
+    (await handles.evaluateAll((l) => l.map((h) => h.getAttribute('aria-label')!.slice(5)))).join();
+  await expect
+    .poll(order)
+    .toBe('Cough syrup,Prednisolone,Iron drops,Magnesium,Omega 3,Vitamin D3,Ointment');
+  // With a finger: the last supplement to the top, far past the end of its own list.
+  const box = (await page.getByRole('button', { name: 'Move Vitamin D3' }).boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (const dy of [-20, -80, -160, -260])
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y: y + dy }],
+    });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect
+    .poll(order)
+    .toBe('Cough syrup,Prednisolone,Vitamin D3,Iron drops,Magnesium,Omega 3,Ointment');
+  // With the keyboard, which stays on the same medicine, also while storing it takes long.
+  await page.evaluate(
+    () =>
+      new Promise<void>((started) => {
+        const req = indexedDB.open('doosje');
+        req.onsuccess = () => {
+          const store = req.result.transaction('meds', 'readwrite').objectStore('meds');
+          const until = performance.now() + 1000;
+          const hold = () => {
+            if (performance.now() < until) store.count().onsuccess = hold;
+            else req.result.close();
+          };
+          store.count().onsuccess = () => {
+            started();
+            hold();
+          };
+        };
+      }),
+  );
+  await page.getByRole('button', { name: 'Move Prednisolone' }).press('ArrowUp');
+  // Before it's stored, so well within the second that takes.
+  await expect.poll(order, { timeout: 500 }).toMatch(/^Prednisolone,Cough syrup,/);
+  await expect(page.getByRole('button', { name: 'Move Prednisolone' })).toBeFocused();
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  const links = page.locator('main .rows a b');
+  const sorted = [
+    'Prednisolone',
+    'Cough syrup',
+    'Vitamin D3',
+    'Iron drops',
+    'Magnesium',
+    'Omega 3',
+    'Ointment',
+  ];
+  // The list shows what is stored, so it's safe to reload after this.
+  await expect(links).toHaveText(sorted);
+  await page.reload();
+  await expect(links).toHaveText(sorted);
+  await page.getByRole('link', { name: 'Inventory' }).click();
+  await expect(links).toHaveText(['Prednisolone', 'Cough syrup']);
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.locator('section', { hasText: 'Morning' }).locator('b')).toHaveText([
+    'Prednisolone',
+    'Vitamin D3',
+    'Ointment',
+  ]);
+});
+
 test('makes a schedule optional without allowing extra uses', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/om/edit');
@@ -529,7 +622,7 @@ test('keeps a medicine without a schedule, off Today', async ({ page }) => {
   // What was logged before stays.
   await expect(page.getByRole('button', { name: /^Change / }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Back to medicines' }).click();
-  await expect(page.getByRole('heading', { name: 'No schedule yet' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Ointment.*No schedule yet/ })).toBeVisible();
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.getByText('1 of 6 taken')).toBeVisible();
   await expect(page.getByRole('button', { name: /Ointment/ })).toHaveCount(0);
@@ -898,6 +991,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto(`/#/${path}`);
       await page.locator('h1').first().waitFor();
       await check(path);
+      if (path === 'medicines') {
+        await page.getByRole('button', { name: 'Change the order' }).click();
+        await check('order');
+      }
       if (path === 'week') {
         await page.getByRole('button', { name: /^Ointment, Thu/ }).click();
         await check('day sheet');

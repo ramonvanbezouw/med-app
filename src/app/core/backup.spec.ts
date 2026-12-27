@@ -53,6 +53,12 @@ const read = (data: object) =>
   );
 
 describe('parseBackup', () => {
+  it('keeps the category and order, and refuses ones that do not exist', () => {
+    const sorted: Med = { ...med, category: 'supplement', order: 2 };
+    expect(read({ meds: [sorted] })?.meds).toEqual([sorted]);
+    expect(read({ meds: [{ ...med, category: 'food' }] })).toBeNull();
+    expect(read({ meds: [{ ...med, order: 'first' }] })).toBeNull();
+  });
   it('reads back what was saved, also logs without a time from before 0.2.0', () => {
     expect(read({})).toMatchObject({ meds: [med], packs: [pack], logs: [log] });
     const { time: _, ...old } = log;

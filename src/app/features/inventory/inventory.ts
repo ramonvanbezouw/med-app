@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { relativeDay, shortDay } from '../../core/days';
-import { Med, Pack } from '../../core/models';
+import { Med, Pack, byCategory } from '../../core/models';
 import {
   byBrand,
   byInUse,
-  byUseBy,
   lastAdded,
   needsAttention,
   newPack,
@@ -47,27 +46,22 @@ export class InventoryPage {
       .map((pack) => ({ pack, med: this.store.med(pack.medId) }))
       .filter((r): r is { pack: Pack; med: Med } => !!r.med),
   );
-  protected readonly current = computed(() =>
-    this.packRows()
-      .filter((r) => !r.pack.trashed)
-      .sort((a, b) => byUseBy(a.pack, b.pack)),
+  protected readonly current = computed(() => this.packRows().filter((r) => !r.pack.trashed));
+  /** One item per medicine. Its packages are per brand, with identical ones together. */
+  private readonly groups = computed(() =>
+    this.store
+      .meds()
+      .map((med) => ({
+        med,
+        packs: this.store
+          .packsOf(med.id)
+          .filter((p) => !p.trashed)
+          .sort(byInUse),
+      }))
+      .filter((g) => g.packs.length)
+      .map(({ med, packs }) => ({ med, brands: byBrand(packs).map(stacks) })),
   );
-  /**
-   * One item per medicine, in the order of its soonest package. Its packages are per brand,
-   * with identical ones together.
-   */
-  protected readonly groups = computed(() => {
-    const groups = new Map<string, { med: Med; packs: Pack[] }>();
-    for (const { med, pack } of this.current()) {
-      const group = groups.get(med.id);
-      if (group) group.packs.push(pack);
-      else groups.set(med.id, { med, packs: [pack] });
-    }
-    return [...groups.values()].map((g) => ({
-      med: g.med,
-      brands: byBrand(g.packs.sort(byInUse)).map(stacks),
-    }));
-  });
+  protected readonly sections = computed(() => byCategory(this.groups()));
   protected readonly trashed = computed(() =>
     this.packRows()
       .filter((r) => r.pack.trashed)

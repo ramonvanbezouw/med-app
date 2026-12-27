@@ -12,6 +12,16 @@ export const MED_TYPES = [
   'injection',
 ] as const;
 export type MedType = (typeof MED_TYPES)[number];
+
+/** What something is for, in the order the lists show it. */
+export const CATEGORIES = ['medicine', 'supplement', 'care'] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const CATEGORY_LABEL: Record<Category, { one: string; more: string }> = {
+  medicine: { one: 'Medicine', more: 'Medicines' },
+  supplement: { one: 'Supplement', more: 'Supplements' },
+  care: { one: 'Body care', more: 'Body care' },
+};
+
 export type LiquidUnit = 'ml' | 'drops';
 
 /** Loose moments of a day instead of clock times, in the order Today shows them. */
@@ -97,6 +107,10 @@ export interface Plan {
 export interface Med {
   id: string;
   type: MedType;
+  /** Missing in medicines from before 0.19.0; read it with `categoryOf`. */
+  category?: Category;
+  /** The user's own order within the category. Without one it comes last, by name. */
+  order?: number;
   name: string;
   /** A shorter or friendlier name, shown instead of `name` when there is one. */
   nickname?: string;
@@ -117,6 +131,32 @@ export interface Med {
 /** The name to show for a medicine. */
 export function callName(med: Pick<Med, 'name' | 'nickname'>): string {
   return med.nickname || med.name;
+}
+
+export function categoryOf(med: Pick<Med, 'category'>): Category {
+  return med.category ?? 'medicine';
+}
+
+/** The order of every list: by category, then the user's own order, then by name. */
+export function byOrder(a: Med, b: Med): number {
+  return (
+    CATEGORIES.indexOf(categoryOf(a)) - CATEGORIES.indexOf(categoryOf(b)) ||
+    (a.order ?? Number.MAX_VALUE) - (b.order ?? Number.MAX_VALUE) ||
+    callName(a).localeCompare(callName(b))
+  );
+}
+
+/** Puts rows under the name of their category. Without other categories, no name is needed. */
+export function byCategory<T extends { med: Med }>(
+  rows: readonly T[],
+): { category: Category; title: string; rows: T[] }[] {
+  const groups = CATEGORIES.map((category) => ({
+    category,
+    title: CATEGORY_LABEL[category].more,
+    rows: rows.filter((r) => categoryOf(r.med) === category),
+  })).filter((g) => g.rows.length);
+  if (groups.length === 1 && groups[0].category === 'medicine') groups[0].title = '';
+  return groups;
 }
 
 export type Level = 0 | 1 | 2;

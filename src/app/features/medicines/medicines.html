@@ -2,41 +2,63 @@
   <header class="head">
     <div>
       <h1 tabindex="-1">Medicines</h1>
-      <p>{{ inUse().length }} in use</p>
+      <p>{{ sorting() ? 'Drag them into your own order' : inUse().length + ' in use' }}</p>
     </div>
-    <a class="btn small" routerLink="/medicines/new" aria-label="Add a medicine">
-      <app-icon name="plus" [size]="20" [weight]="2.2" />Add
-    </a>
-  </header>
-
-  @for (s of sections(); track s.title) {
-    <h2 class="group-title">{{ s.title }}</h2>
-    <div class="rows">
-      @for (r of s.rows; track r.med.id) {
-        <a class="med" [routerLink]="['/medicines', r.med.id]">
-          <app-med-icon [look]="r.med.look" [size]="50" />
-          <span class="what">
-            <span class="name">
-              <b>{{ r.med | called }}</b>
-              @if (r.warning) {
-                <span class="warn">{{ r.warning }}</span>
-              }
-            </span>
-            @if (r.strength) {
-              <span>{{ r.strength }}</span>
-            }
-            <span>{{ r.plan }}</span>
-          </span>
+    <div class="actions">
+      @if (sorting()) {
+        <button type="button" class="btn small" (click)="sorting.set(false)">Done</button>
+      } @else {
+        @if (inUse().length > 1) {
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Change the order"
+            (click)="sorting.set(true)"
+          >
+            <app-icon name="sort" />
+          </button>
+        }
+        <a class="btn small" routerLink="/medicines/new" aria-label="Add a medicine">
+          <app-icon name="plus" [size]="20" [weight]="2.2" />Add
         </a>
       }
     </div>
+  </header>
+
+  @for (s of sections(); track s.category) {
+    @if (s.title) {
+      <h2 class="group-title">{{ s.title }}</h2>
+    }
+    @if (sorting()) {
+      <app-sort [meds]="s.meds" (sorted)="store.sortMeds($event)" />
+    } @else {
+      <div class="rows">
+        @for (r of s.rows; track r.med.id) {
+          <a class="med" [routerLink]="['/medicines', r.med.id]">
+            <app-med-icon [look]="r.med.look" [size]="50" />
+            <span class="what">
+              <span class="name">
+                <b>{{ r.med | called }}</b>
+                @if (r.warning) {
+                  <span class="warn">{{ r.warning }}</span>
+                }
+              </span>
+              @if (r.strength) {
+                <span>{{ r.strength }}</span>
+              }
+              <span>{{ r.plan }}</span>
+            </span>
+          </a>
+        }
+      </div>
+    }
   } @empty {
     <div class="empty">
       <h2>No medicines yet</h2>
       <p>Pills, liquids, ointments and more, and supplements too.</p>
     </div>
   }
-  @if (stopped().length) {
+  @if (stopped().length && !sorting()) {
     <button
       type="button"
       class="link-btn"

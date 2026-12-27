@@ -12,6 +12,8 @@ import { Router } from '@angular/router';
 import { WEEKDAYS, shortDay } from '../../core/days';
 import { TYPES, sideOf } from '../../core/med-types';
 import {
+  CATEGORIES,
+  CATEGORY_LABEL,
   Look,
   MED_TYPES,
   MOMENTS,
@@ -20,6 +22,7 @@ import {
   Moment,
   Pack,
   Step,
+  categoryOf,
 } from '../../core/models';
 import { stepsLength, unitOf } from '../../core/schedule';
 import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
@@ -96,6 +99,11 @@ export class EditPage implements OnInit {
         ? { ...LOOK_FOR.liquid, shape: 'bottle' as const, a: PALETTE[10].hex, b: PALETTE[11].hex }
         : LOOK_FOR[value],
   }));
+  protected readonly categories = CATEGORIES.map((value) => ({
+    value,
+    label: CATEGORY_LABEL[value].one,
+  }));
+  protected readonly category = computed(() => categoryOf(this.draft()));
   protected readonly info = computed(() => TYPES[this.draft().type]);
   protected readonly side = computed(() => sideOf(this.draft()));
   protected readonly palette = PALETTE;
