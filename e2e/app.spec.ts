@@ -447,6 +447,12 @@ test('swipes between days on Today', async ({ page }) => {
   await swipe(page, dose, -120);
   await expect(title).toHaveText('Today');
   await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  const back = page.getByRole('button', { name: 'Today', exact: true });
+  await expect(back).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Previous day' }).click();
+  await back.click();
+  await expect(title).toHaveText('Today');
+  await expect(back).toHaveCount(0);
 });
 
 test('swipes between weeks', async ({ page }) => {
@@ -461,7 +467,10 @@ test('swipes between weeks', async ({ page }) => {
   await swipe(page, day, -120);
   await expect(title).toHaveText('Next week');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Previous week' }).click();
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByRole('button', { name: 'This week' }).click();
+  await expect(title).toHaveText('This week');
+  await expect(page.getByRole('button', { name: 'This week' })).toHaveCount(0);
   // Not from a sheet on top of it.
   await day.click();
   await swipe(page, page.getByRole('dialog').getByRole('heading'), 120);

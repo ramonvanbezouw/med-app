@@ -14,6 +14,7 @@ and publishes a GitHub release with these notes.
 ### Added
 
 - Swipe right in the week view for the week before, and left for the next one, like the days on Today.
+- On an earlier day or in another week, a button above the tabs takes you straight back to today or this week.
 
 ## [0.19.1] - 2026-12-27
 

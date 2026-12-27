@@ -1,4 +1,9 @@
-<div class="page" #page="appSwipe" (appSwipe)="go($event); page.slideIn($event)">
+<div
+  class="page"
+  [class.has-jump]="offset()"
+  #page="appSwipe"
+  (appSwipe)="go($event); page.slideIn($event)"
+>
   <header class="head">
     <div>
       <h1 tabindex="-1">{{ title() }}</h1>
@@ -172,6 +177,15 @@
     <div class="empty"><h2>Nothing in this week</h2></div>
   }
 </div>
+@if (offset(); as n) {
+  <button
+    type="button"
+    class="btn small jump"
+    (click)="offset.set(0); page.slideIn(n < 0 ? 1 : -1)"
+  >
+    This week
+  </button>
+}
 
 @if (open(); as o) {
   @if (openMed(); as m) {

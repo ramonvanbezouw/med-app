@@ -1,4 +1,4 @@
-<div class="page" (appSwipe)="swipe($event)">
+<div class="page" [class.has-jump]="past()" (appSwipe)="swipe($event)">
   <header class="head">
     <div>
       <h1 tabindex="-1">{{ title() }}</h1>
@@ -122,3 +122,6 @@
     </section>
   }
 </div>
+@if (past()) {
+  <button type="button" class="btn small jump" (click)="toToday()">Today</button>
+}

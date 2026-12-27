@@ -103,6 +103,11 @@ export class TodayPage {
     this.page().slideIn(days);
   }
 
+  protected toToday(): void {
+    this.picked.set(null);
+    this.page().slideIn(1);
+  }
+
   /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */
   protected tap(s: Slot): void {
     if (s.log) this.logger.editRequest.set(s.log);
