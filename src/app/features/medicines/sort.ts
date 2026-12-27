@@ -41,7 +41,6 @@ interface Drag {
             <b>{{ m | called }}</b>
           </span>
           <button
-            #handle
             type="button"
             class="icon-btn"
             [attr.aria-label]="'Move ' + (m | called)"
@@ -99,7 +98,6 @@ export class Sort {
   protected readonly said = signal('');
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
-  private readonly handles = viewChildren<ElementRef<HTMLElement>>('handle');
   private readonly injector = inject(Injector);
   /** Where each row was on the page when the drag began. */
   private places: { top: number; height: number }[] = [];
@@ -171,11 +169,12 @@ export class Sort {
 
   protected step(e: Event, i: number, by: number): void {
     e.preventDefault();
+    const handle = e.currentTarget as HTMLElement;
     const to = i + by;
     if (this.drag() || to < 0 || to >= this.order().length) return;
     this.put(i, to);
     // Moving the row can take the focus off its handle.
-    afterNextRender(() => this.handles()[to]?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => handle.focus(), { injector: this.injector });
   }
 
   private put(from: number, to: number): void {

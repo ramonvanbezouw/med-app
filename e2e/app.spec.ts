@@ -529,9 +529,9 @@ test('groups medicines by category and keeps the order they are dragged into', a
   const handles = page.getByRole('button', { name: /^Move / });
   const order = async () =>
     (await handles.evaluateAll((l) => l.map((h) => h.getAttribute('aria-label')!.slice(5)))).join();
-  expect(await order()).toBe(
-    'Cough syrup,Prednisolone,Iron drops,Magnesium,Omega 3,Vitamin D3,Ointment',
-  );
+  await expect
+    .poll(order)
+    .toBe('Cough syrup,Prednisolone,Iron drops,Magnesium,Omega 3,Vitamin D3,Ointment');
   // With a finger: the last supplement to the top, far past the end of its own list.
   const box = (await page.getByRole('button', { name: 'Move Vitamin D3' }).boundingBox())!;
   const touch = await page.context().newCDPSession(page);
@@ -546,14 +546,33 @@ test('groups medicines by category and keeps the order they are dragged into', a
   await expect
     .poll(order)
     .toBe('Cough syrup,Prednisolone,Vitamin D3,Iron drops,Magnesium,Omega 3,Ointment');
-  // With the keyboard, which stays on the same medicine.
+  // With the keyboard, which stays on the same medicine, also while storing it takes long.
+  await page.evaluate(
+    () =>
+      new Promise<void>((started) => {
+        const req = indexedDB.open('doosje');
+        req.onsuccess = () => {
+          const store = req.result.transaction('meds', 'readwrite').objectStore('meds');
+          const until = performance.now() + 1000;
+          const hold = () => {
+            if (performance.now() < until) store.count().onsuccess = hold;
+            else req.result.close();
+          };
+          store.count().onsuccess = () => {
+            started();
+            hold();
+          };
+        };
+      }),
+  );
   await page.getByRole('button', { name: 'Move Prednisolone' }).press('ArrowUp');
+  // Before it's stored, so well within the second that takes.
+  await expect.poll(order, { timeout: 500 }).toMatch(/^Prednisolone,Cough syrup,/);
   await expect(page.getByRole('button', { name: 'Move Prednisolone' })).toBeFocused();
   await page.getByRole('button', { name: 'Done' }).click();
 
-  await page.reload();
   const links = page.locator('main .rows a b');
-  await expect(links).toHaveText([
+  const sorted = [
     'Prednisolone',
     'Cough syrup',
     'Vitamin D3',
@@ -561,7 +580,11 @@ test('groups medicines by category and keeps the order they are dragged into', a
     'Magnesium',
     'Omega 3',
     'Ointment',
-  ]);
+  ];
+  // The list shows what is stored, so it's safe to reload after this.
+  await expect(links).toHaveText(sorted);
+  await page.reload();
+  await expect(links).toHaveText(sorted);
   await page.getByRole('link', { name: 'Inventory' }).click();
   await expect(links).toHaveText(['Prednisolone', 'Cough syrup']);
   await page.getByRole('link', { name: 'Today' }).click();

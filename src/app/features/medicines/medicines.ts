@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Med, Pack, byCategory } from '../../core/models';
+import { Pack, byCategory } from '../../core/models';
 import { byUseBy, needsAttention, pastUseBy, useByText, countText } from '../../core/packs';
 import { describe } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -36,11 +36,9 @@ export class MedicinesPage {
   );
   protected readonly inUse = computed(() => this.rows().filter((r) => !r.med.stopped));
   protected readonly stopped = computed(() => this.rows().filter((r) => r.med.stopped));
-  protected readonly sections = computed(() => byCategory(this.inUse()));
-
-  protected medsOf(rows: { med: Med }[]): Med[] {
-    return rows.map((r) => r.med);
-  }
+  protected readonly sections = computed(() =>
+    byCategory(this.inUse()).map((s) => ({ ...s, meds: s.rows.map((r) => r.med) })),
+  );
 
   private warning(pack: Pack): string {
     return pastUseBy(pack, this.store.today())

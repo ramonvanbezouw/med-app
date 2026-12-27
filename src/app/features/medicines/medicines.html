@@ -30,7 +30,7 @@
       <h2 class="group-title">{{ s.title }}</h2>
     }
     @if (sorting()) {
-      <app-sort [meds]="medsOf(s.rows)" (sorted)="store.sortMeds($event)" />
+      <app-sort [meds]="s.meds" (sorted)="store.sortMeds($event)" />
     } @else {
       <div class="rows">
         @for (r of s.rows; track r.med.id) {
