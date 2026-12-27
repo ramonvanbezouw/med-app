@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   inject,
   input,
@@ -34,7 +33,7 @@ export class TodayPage {
   protected readonly update = inject(UpdateService);
 
   protected readonly timeOf = timeOf;
-  private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
+  private readonly page = viewChild.required(Swipe);
   /** The day in the address, to open one from the week view. */
   readonly asked = input<string>(undefined, { alias: 'day' });
   /** An earlier day to look back at, or null for today, also when midnight passes. */
@@ -101,13 +100,12 @@ export class TodayPage {
   protected swipe(days: 1 | -1): void {
     if (!this.store.meds().length || (days > 0 && !this.past())) return;
     this.go(days);
-    // Back to the top, where the title says which day this is.
-    scrollTo(0, 0);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    this.page().nativeElement.animate(
-      [{ transform: `translateX(${days * 48}px)`, opacity: 0 }, {}],
-      { duration: 180, easing: 'ease-out' },
-    );
+    this.page().slideIn(days);
+  }
+
+  protected toToday(): void {
+    this.picked.set(null);
+    this.page().slideIn(1);
   }
 
   /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */

@@ -1,24 +1,19 @@
-<div class="page">
+<div
+  class="page"
+  [class.has-jump]="offset()"
+  #page="appSwipe"
+  (appSwipe)="go($event); page.slideIn($event)"
+>
   <header class="head">
     <div>
       <h1 tabindex="-1">{{ title() }}</h1>
       <p aria-live="polite">{{ range() }}</p>
     </div>
     <div class="arrows">
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Previous week"
-        (click)="offset.set(offset() - 1)"
-      >
+      <button type="button" class="icon-btn" aria-label="Previous week" (click)="go(-1)">
         <app-icon name="back" />
       </button>
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Next week"
-        (click)="offset.set(offset() + 1)"
-      >
+      <button type="button" class="icon-btn" aria-label="Next week" (click)="go(1)">
         <app-icon name="next" />
       </button>
     </div>
@@ -182,6 +177,15 @@
     <div class="empty"><h2>Nothing in this week</h2></div>
   }
 </div>
+@if (offset(); as n) {
+  <button
+    type="button"
+    class="btn small jump"
+    (click)="offset.set(0); page.slideIn(n < 0 ? 1 : -1)"
+  >
+    This week
+  </button>
+}
 
 @if (open(); as o) {
   @if (openMed(); as m) {

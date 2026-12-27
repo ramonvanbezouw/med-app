@@ -4,6 +4,8 @@
 }
 main {
   display: block;
+  /* What slides in from the side doesn't make the page wider. */
+  overflow-x: clip;
 }
 .with-tabs {
   padding-bottom: var(--tabs);
