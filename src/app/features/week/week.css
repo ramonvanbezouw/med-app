@@ -106,6 +106,7 @@
 }
 /* What happened with a dose, on the corner of its icon and in the legend. */
 .mark {
+  position: relative;
   width: 17px;
   height: 17px;
   display: grid;

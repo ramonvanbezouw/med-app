@@ -12,11 +12,22 @@ import { DayCells } from '../../shared/day-cells';
 import { Icon } from '../../shared/icon';
 import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
+import { Mid } from '../../shared/mid';
 import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-week',
-  imports: [RouterLink, NgTemplateOutlet, BodyFigure, Icon, MedIcon, DaySheet, DayCells, Called],
+  imports: [
+    Mid,
+    RouterLink,
+    NgTemplateOutlet,
+    BodyFigure,
+    Icon,
+    MedIcon,
+    DaySheet,
+    DayCells,
+    Called,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week.html',
   styleUrl: './week.css',

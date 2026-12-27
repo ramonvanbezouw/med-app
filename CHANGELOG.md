@@ -15,6 +15,10 @@ and publishes a GitHub release with these notes.
 
 - Uses of an as-needed medicine are a circle in its own color with the number in it, and a dash on days without any. This goes for the week view and the history on a medicine's page.
 
+### Fixed
+
+- Numbers and signs in the small circles of the week view are exactly in the middle.
+
 ## [0.19.0] - 2026-12-27
 
 ### Added

@@ -4,10 +4,12 @@ import { Day } from '../core/days';
 import { Look } from '../core/models';
 import { Store } from '../core/store';
 import { mainColor, textOn } from './colors';
+import { Mid } from './mid';
 
 /** The days of one medicine as circles to tap. They are laid out by the grid this is placed in. */
 @Component({
   selector: 'app-day-cells',
+  imports: [Mid],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[style.--c]': 'color()', '[style.--on]': 'on()' },
   template: `
@@ -25,8 +27,11 @@ import { mainColor, textOn } from './colors';
             [class]="'dot ' + c.dot"
             [style.width.px]="c.dot === 'none' ? null : c.size"
             [style.height.px]="c.dot === 'none' ? null : c.size"
-            >{{ c.text }}</span
           >
+            @if (c.text) {
+              <app-mid [text]="c.text" />
+            }
+          </span>
           @if (c.plus) {
             <span class="plus">+{{ c.plus }}</span>
           }
@@ -52,8 +57,7 @@ import { mainColor, textOn } from './colors';
       cursor: default;
     }
     .dot {
-      display: grid;
-      place-items: center;
+      position: relative;
       border: 2px solid var(--soft);
       border-radius: 50%;
       font-size: 13px;
