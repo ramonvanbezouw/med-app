@@ -143,20 +143,27 @@
       <h2 class="group-title">Whenever you like</h2>
       <div class="rows">
         @for (q of quick(); track q.med.id) {
-          <button type="button" class="tap" (click)="log(q.med)">
-            <span class="visually-hidden">Log </span>
-            <app-med-icon [look]="q.med.look" />
-            <span class="what">
-              <b>{{ q.med | called }}</b>
-              <span class="soft">{{ q.uses }}× {{ past() ? 'that day' : 'today' }}</span>
-            </span>
-            <span class="add"><app-icon name="plus" [size]="22" [weight]="2.2" /></span>
-          </button>
+          <div class="quick">
+            <button type="button" class="tap" (click)="view(q.med, q.uses)">
+              <app-med-icon [look]="q.med.look" />
+              <span class="what">
+                <b>{{ q.med | called }}</b>
+                <span class="soft">{{ q.uses.length }}× {{ past() ? 'that day' : 'today' }}</span>
+              </span>
+            </button>
+            <button type="button" class="add" (click)="log(q.med)">
+              <span class="visually-hidden">Log {{ q.med | called }}</span>
+              <app-icon name="plus" [size]="22" [weight]="2.2" />
+            </button>
+          </div>
         }
       </div>
     </section>
   }
 </div>
+@if (listed(); as m) {
+  <app-day-sheet [med]="m" [day]="day()" (closed)="listed.set(null)" />
+}
 @if (past()) {
   <button type="button" class="btn small jump" (click)="toToday()">Today</button>
 }

@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.21.1] - 2026-12-27
+
+### Fixed
+
+- Tapping a "Whenever you like" medicine on Today shows what you logged that day, where you can look at it, change it or remove it. The plus button logs a new use. While nothing is logged yet, tapping the medicine still logs the first one.
+
 ## [0.21.0] - 2026-12-27
 
 ### Added
