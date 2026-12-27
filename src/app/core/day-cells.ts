@@ -15,12 +15,13 @@ const DOT_TEXT: Record<Dot, string> = {
   none: 'nothing planned',
 };
 
-/** One day of one medicine, as a circle or as a number of uses. */
+/** One day of one medicine, as a circle or a dash. */
 export interface DayCell {
   day: Day;
-  dot: Dot;
-  /** Uses outside the schedule. */
-  uses: number;
+  /** Null leaves the day empty. */
+  dot: Dot | null;
+  /** Uses on top of the circle. */
+  plus: number;
   /** Width of the circle in pixels. */
   size: number;
   text: string;
@@ -40,12 +41,12 @@ export function dotOf(all: readonly Slot[]): Dot {
   return n('open') ? 'open' : 'skipped';
 }
 
-/** A medicine on a row of days, and whether anything was planned on any of them. */
+/** A medicine on a row of days. */
 export function dayCells(
   store: Pick<Store, 'today' | 'slots' | 'extras'>,
   med: Med,
   days: readonly Day[],
-): { planned: boolean; cells: DayCell[] } {
+): DayCell[] {
   const today = store.today();
   const slots = days.map((d) => store.slots(med, d));
   const planned = slots.some((d) => d.length);
@@ -53,23 +54,24 @@ export function dayCells(
   const top = Math.max(...amounts);
   // Show the amount only when it changes between these days, as in a taper.
   const varies = isCounted(med) && amounts.some((a) => a > 0 && a !== top);
-  const cells = days.map((day, i): DayCell => {
+  return days.map((day, i): DayCell => {
     const uses = store.extras(med.id, day).length;
     const dot = dotOf(slots[i]);
     const amount = varies ? amounts[i] : 0;
     const parts = planned ? [dot === 'open' && day < today ? 'not logged' : DOT_TEXT[dot]] : [];
     if (amount) parts.push(amountText(med, amount));
     if (uses || !planned) parts.push(`${uses} extra ${uses === 1 ? 'use' : 'uses'}`);
+    // Without a dose, the uses are the circle. Days to come of an unplanned medicine stay empty.
+    const used = dot === 'none' && uses > 0;
     return {
       day,
-      dot,
-      uses,
+      dot: used ? 'all' : !planned && day > today ? null : dot,
+      plus: used ? 0 : uses,
       size: amount ? 20 + 10 * (amount / top) : 26,
-      text: dot === 'skipped' ? '−' : amount ? num(amount) : '',
+      text: used ? num(uses) : dot === 'skipped' ? '−' : amount ? num(amount) : '',
       // An empty day has nothing to show, and days to come can't be logged.
       tappable: slots[i].length > 0 || (day <= today && (uses > 0 || med.extra)),
       label: `${callName(med)}, ${longDay(day)}: ${parts.join(', ')}`,
     };
   });
-  return { planned, cells };
 }

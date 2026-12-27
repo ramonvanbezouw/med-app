@@ -35,7 +35,6 @@ const WEEKS = 4;
           <span class="from soft" aria-hidden="true">{{ w.label }}</span>
           <app-day-cells
             [cells]="w.cells"
-            [planned]="days().planned"
             [look]="med().look"
             [markToday]="true"
             (opened)="open.set($event)"
@@ -102,7 +101,7 @@ export class History {
     return dayCells(this.store, this.med(), mondays.flatMap(weekOf));
   });
   protected readonly weeks = computed(() => {
-    const { cells } = this.days();
+    const cells = this.days();
     return Array.from({ length: cells.length / 7 }, (_, i) => {
       const monday = cells[i * 7].day;
       return {
