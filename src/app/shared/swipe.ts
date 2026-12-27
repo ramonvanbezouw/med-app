@@ -1,4 +1,4 @@
-import { Directive, output } from '@angular/core';
+import { Directive, ElementRef, inject, output } from '@angular/core';
 
 const MIN = 50;
 
@@ -8,7 +8,10 @@ const MIN = 50;
  */
 @Directive({
   selector: '[appSwipe]',
+  exportAs: 'appSwipe',
   host: {
+    // As tall as the screen, to swipe below a short page too.
+    class: 'swipes',
     style: 'touch-action: pan-y pinch-zoom',
     '(pointerdown)': 'start($event)',
     '(pointerup)': 'end($event)',
@@ -19,6 +22,7 @@ export class Swipe {
   /** 1 for a swipe to the left, to what comes next, and -1 for one to the right. */
   readonly appSwipe = output<1 | -1>();
 
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected from: { id: number; x: number; y: number } | null = null;
 
   protected start(e: PointerEvent): void {
@@ -36,5 +40,15 @@ export class Swipe {
     const dx = e.clientX - from.x;
     if (Math.abs(dx) < MIN || Math.abs(dx) < 2 * Math.abs(e.clientY - from.y)) return;
     this.appSwipe.emit(dx < 0 ? 1 : -1);
+  }
+
+  /** Shows what was swiped to: from its top, where the title is, and sliding in from its side. */
+  slideIn(from: 1 | -1): void {
+    scrollTo(0, 0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.el.animate([{ transform: `translateX(${from * 48}px)`, opacity: 0 }, {}], {
+      duration: 180,
+      easing: 'ease-out',
+    });
   }
 }

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { Page, expect, test } from '@playwright/test';
+import { Locator, Page, expect, test } from '@playwright/test';
 import { NOW, openSeeded } from './seed';
 
 test('adds a medicine step by step and logs it', async ({ page }) => {
@@ -417,37 +417,56 @@ test('opens the list of a day from its date in the week view', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
 });
 
+/** Swipes with a finger, starting in the middle of something that a tap would act on. */
+async function swipe(page: Page, start: Locator, dx: number, dy = 0): Promise<void> {
+  const box = (await start.first().boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const at = (n: number) => [{ x: x + (dx * n) / 5, y: y + (dy * n) / 5 }];
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+  for (let n = 1; n <= 5; n++)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(n) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 test('swipes between days on Today', async ({ page }) => {
   await openSeeded(page);
-  const touch = await page.context().newCDPSession(page);
-  const swipe = async (dx: number, dy = 0) => {
-    // Starts on a dose, which must not be logged by it.
-    const box = (await page
-      .getByRole('button', { name: /^Omega 3/ })
-      .first()
-      .boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    const at = (n: number) => [{ x: x + (dx * n) / 5, y: y + (dy * n) / 5 }];
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
-    for (let n = 1; n <= 5; n++)
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(n) });
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  };
+  const dose = page.getByRole('button', { name: /^Omega 3/ });
   const title = page.getByRole('heading', { level: 1 });
-  await swipe(-120);
+  await swipe(page, dose, -120);
   await expect(title).toHaveText('Today');
-  await swipe(120);
+  await swipe(page, dose, 120);
   await expect(title).toHaveText('Yesterday');
-  await swipe(120);
+  await swipe(page, dose, 120);
   await expect(title).toHaveText('Wednesday');
-  await swipe(60, -120);
+  await swipe(page, dose, 60, -120);
   await expect(title).toHaveText('Wednesday');
-  await swipe(-120);
+  await swipe(page, dose, -120);
   await expect(title).toHaveText('Yesterday');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await swipe(-120);
+  await swipe(page, dose, -120);
   await expect(title).toHaveText('Today');
   await expect(page.getByText('1 of 6 taken')).toBeVisible();
+});
+
+test('swipes between weeks', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/week');
+  const title = page.getByRole('heading', { level: 1 });
+  const day = page.getByRole('button', { name: /^Omega 3, Wed/ });
+  await swipe(page, day, 120);
+  await expect(title).toHaveText('Last week');
+  await swipe(page, day, -120);
+  await expect(title).toHaveText('This week');
+  await swipe(page, day, -120);
+  await expect(title).toHaveText('Next week');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  // Not from a sheet on top of it.
+  await day.click();
+  await swipe(page, page.getByRole('dialog').getByRole('heading'), 120);
+  await page.keyboard.press('Escape');
+  await expect(title).toHaveText('This week');
 });
 
 test('logs days from before a medicine was added, with an earlier start', async ({ page }) => {

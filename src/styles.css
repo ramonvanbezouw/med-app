@@ -117,6 +117,9 @@ h1:focus {
   margin: 0 auto;
   padding: env(safe-area-inset-top) 20px 24px;
 }
+.swipes {
+  min-height: calc(100dvh - var(--tabs));
+}
 /* A tab's own header: big title, a line below it, one action. */
 .head {
   display: flex;

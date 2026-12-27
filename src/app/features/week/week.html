@@ -1,24 +1,14 @@
-<div class="page">
+<div class="page" #page="appSwipe" (appSwipe)="go($event); page.slideIn($event)">
   <header class="head">
     <div>
       <h1 tabindex="-1">{{ title() }}</h1>
       <p aria-live="polite">{{ range() }}</p>
     </div>
     <div class="arrows">
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Previous week"
-        (click)="offset.set(offset() - 1)"
-      >
+      <button type="button" class="icon-btn" aria-label="Previous week" (click)="go(-1)">
         <app-icon name="back" />
       </button>
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Next week"
-        (click)="offset.set(offset() + 1)"
-      >
+      <button type="button" class="icon-btn" aria-label="Next week" (click)="go(1)">
         <app-icon name="next" />
       </button>
     </div>

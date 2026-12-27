@@ -13,11 +13,13 @@ import { Icon } from '../../shared/icon';
 import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
 import { Mid } from '../../shared/mid';
+import { Swipe } from '../../shared/swipe';
 import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-week',
   imports: [
+    Swipe,
     Mid,
     RouterLink,
     NgTemplateOutlet,
@@ -148,5 +150,9 @@ export class WeekPage {
     const open = s.day < this.store.today() ? 'not logged' : 'not taken yet';
     const status = s.status === 'open' ? open : isPartial(s) ? 'partly taken' : s.status;
     return `${callName(s.med)}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
+  }
+
+  protected go(weeks: 1 | -1): void {
+    this.offset.update((n) => n + weeks);
   }
 }
