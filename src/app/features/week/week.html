@@ -92,38 +92,24 @@
           </div>
         }
       </div>
-      <div class="legend">
-        <span
-          ><ng-container
-            [ngTemplateOutlet]="mark"
-            [ngTemplateOutletContext]="{ $implicit: 'taken' }"
-          />Taken</span
-        >
-        <span
-          ><ng-container
-            [ngTemplateOutlet]="mark"
-            [ngTemplateOutletContext]="{ $implicit: 'missed' }"
-          />Missed</span
-        >
-        @if (anySkipped()) {
-          <span
-            ><ng-container
-              [ngTemplateOutlet]="mark"
-              [ngTemplateOutletContext]="{ $implicit: 'skipped' }"
-            />Skipped</span
-          >
-        }
-        @if (anyOptional()) {
-          <span><i class="sample optional"></i>Optional</span>
-        }
-        <span><i class="sample"></i>Not taken yet</span>
-      </div>
-      <p class="hint soft">
-        @if (loose().length) {
-          A number is how often you used it that day.
-        }
-        Tap an icon to see or correct it, or a date for all of that day.
-      </p>
+      @if (legend().length) {
+        <div class="legend">
+          @for (l of legend(); track l.label) {
+            <span>
+              @if (l.status === 'optional') {
+                <i class="sample"></i>
+              } @else {
+                <ng-container
+                  [ngTemplateOutlet]="mark"
+                  [ngTemplateOutletContext]="{ $implicit: l.status, uses: l.uses }"
+                />
+              }
+              {{ l.label }}
+            </span>
+          }
+        </div>
+      }
+      <p class="hint soft">Tap an icon or a date for the details.</p>
     } @else {
       <div class="empty"><h2>Nothing planned in this week</h2></div>
     }
@@ -154,10 +140,10 @@
     </div>
     <p class="hint soft">
       Full dot: all taken. Half: partly. Red ring: missed. Outline: not logged yet.
-      @if (anyOptional()) {
+      @if (statuses().has('optional')) {
         Dashed: optional.
       }
-      @if (anySkipped()) {
+      @if (statuses().has('skipped')) {
         Minus: skipped.
       }
       Tap a circle to see or correct it, or a date for all of that day.

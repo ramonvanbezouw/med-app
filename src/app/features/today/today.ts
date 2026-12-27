@@ -11,7 +11,7 @@ import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { MOMENTS, MOMENT_LABEL, Med, timeOf } from '../../core/models';
+import { MOMENTS, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
@@ -56,8 +56,15 @@ export class TodayPage {
       moment: m,
       label: MOMENT_LABEL[m],
       slots: this.slots().filter((s) => s.moment === m),
-    })).filter((g) => g.slots.length),
+    }))
+      .filter((g) => g.slots.length)
+      .map((g) => ({ ...g, done: this.outcome(g.slots) })),
   );
+  /** Finished moments that are opened again. Another day starts with none. */
+  private readonly unfolded = linkedSignal<Day, ReadonlySet<Moment>>({
+    source: this.day,
+    computation: () => new Set(),
+  });
   /** Optional doses are on the list, but don't count. */
   private readonly counted = computed(() => this.slots().filter((s) => !s.optional));
   protected readonly total = computed(() => this.counted().length);
@@ -80,6 +87,27 @@ export class TodayPage {
       .filter((m) => m.extra && (!m.stopped || this.day() < m.stopped))
       .map((med) => ({ med, uses: this.store.extras(med.id, this.day()).length })),
   );
+
+  /** What happened in a moment once everything in it is logged, or null before that. */
+  private outcome(slots: readonly Slot[]): { text: string; taken: number } | null {
+    const skipped = slots.filter((s) => s.status === 'skipped').length;
+    const taken = slots.filter((s) => s.status === 'taken').length;
+    if (taken + skipped < slots.length) return null;
+    if (taken && skipped) return { text: `${taken} taken, ${skipped} skipped`, taken };
+    if (slots.length === 1) return { text: taken ? 'Taken' : 'Skipped', taken };
+    return { text: `All ${slots.length} ${taken ? 'taken' : 'skipped'}`, taken };
+  }
+
+  protected isOpen(moment: Moment): boolean {
+    return this.unfolded().has(moment);
+  }
+  protected toggle(moment: Moment): void {
+    this.unfolded.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(moment)) next.add(moment);
+      return next;
+    });
+  }
 
   private count(status: Slot['status']): number {
     return this.counted().filter((s) => s.status === status).length;
@@ -109,9 +137,13 @@ export class TodayPage {
   }
 
   /** Logs a dose, or shows what was logged. It never clears one: that would lose the body parts. */
-  protected tap(s: Slot): void {
-    if (s.log) this.logger.editRequest.set(s.log);
-    else void this.logger.mark(s, 'taken');
+  protected async tap(s: Slot): Promise<void> {
+    if (s.log) return this.logger.editRequest.set(s.log);
+    await this.logger.mark(s, 'taken');
+    // The last dose of a moment folds away with it, so this is the place to take it back.
+    const log = this.slots().find((x) => x.med.id === s.med.id && x.moment === s.moment)?.log;
+    const folded = this.groups().some((g) => g.moment === s.moment && g.done);
+    if (log && folded) this.logger.offerUndo(s.med, log);
   }
 
   protected log(med: Med): void {

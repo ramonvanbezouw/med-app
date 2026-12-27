@@ -61,13 +61,18 @@ export class Logger {
       if (!answer) return;
     }
     const log = await this.store.addExtra(med, day, answer?.spots, answer?.time);
-    if (!log) return;
-    const when = day === this.store.today() ? '' : ` for ${relativeDay(day, this.store.today())}`;
+    if (log) this.offerUndo(med, log);
+  }
+
+  /** Says that a use was logged, with an undo and a way to change it. */
+  offerUndo(med: Med, log: Log): void {
+    const today = this.store.today();
+    const when = log.day === today ? '' : ` for ${relativeDay(log.day, today)}`;
     this.toast.show(
       `${callName(med)} logged${when}`,
       () => void this.store.removeLog(log.id),
       // Without an amount, everything was part of the question.
-      answer && !isCounted(med)
+      whereOf(med) && !isCounted(med)
         ? undefined
         : { label: 'Change', run: () => this.editRequest.set(log) },
     );

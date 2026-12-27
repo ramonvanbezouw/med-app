@@ -132,8 +132,7 @@
   bottom: 1px;
   box-shadow: 0 0 0 2px var(--behind);
 }
-.cell .optional app-med-icon,
-.sample.optional {
+.cell .optional app-med-icon {
   border-radius: 50%;
   outline: 2px dashed var(--soft);
   outline-offset: 2px;
@@ -151,11 +150,12 @@
   align-items: center;
   gap: 9px;
 }
+/* The size of the marks next to it. */
 .sample {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
+  border: 2px dashed var(--soft);
   border-radius: 50%;
-  background: linear-gradient(90deg, #e9616b 50%, #ffdc6b 50%);
 }
 .hint {
   margin: 12px 8px 0;
