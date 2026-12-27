@@ -150,7 +150,6 @@
             <app-med-icon [look]="r.med.look" [size]="38" />
             <app-day-cells
               [cells]="r.cells"
-              [planned]="r.planned"
               [look]="r.med.look"
               (opened)="open.set({ medId: r.med.id, day: $event, moment: null })"
             />
@@ -166,7 +165,7 @@
       @if (anySkipped()) {
         Minus: skipped.
       }
-      Tap a circle or a number to see or correct it, or a date for all of that day.
+      Tap a circle to see or correct it, or a date for all of that day.
     </p>
     @for (f of figures(); track f.med.id) {
       <section class="card where">

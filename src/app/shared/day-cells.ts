@@ -20,17 +20,15 @@ import { mainColor, textOn } from './colors';
         [attr.aria-label]="c.label"
         (click)="opened.emit(c.day)"
       >
-        @if (!planned()) {
-          <span class="uses" [class.zero]="!c.uses">{{ c.day > store.today() ? '' : c.uses }}</span>
-        } @else {
+        @if (c.dot) {
           <span
             [class]="'dot ' + c.dot"
             [style.width.px]="c.dot === 'none' ? null : c.size"
             [style.height.px]="c.dot === 'none' ? null : c.size"
             >{{ c.text }}</span
           >
-          @if (c.uses) {
-            <span class="plus">+{{ c.uses }}</span>
+          @if (c.plus) {
+            <span class="plus">+{{ c.plus }}</span>
           }
         }
       </button>
@@ -94,13 +92,6 @@ import { mainColor, textOn } from './colors';
       font-size: 12px;
       font-weight: 600;
     }
-    .uses {
-      font-weight: 600;
-    }
-    .uses.zero {
-      color: var(--soft);
-      font-weight: 400;
-    }
     .spot.today {
       border-radius: 12px;
       background: var(--acc-soft);
@@ -110,8 +101,6 @@ import { mainColor, textOn } from './colors';
 export class DayCells {
   protected readonly store = inject(Store);
   readonly cells = input.required<readonly DayCell[]>();
-  /** Whether anything is planned. If not, days show the number of uses. */
-  readonly planned = input.required<boolean>();
   readonly look = input.required<Look>();
   readonly markToday = input(false);
   readonly opened = output<Day>();

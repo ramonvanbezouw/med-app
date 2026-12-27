@@ -105,10 +105,12 @@ export class WeekPage {
       .meds()
       .map((med) => ({
         med,
-        ...dayCells(this.store, med, this.days()),
+        cells: dayCells(this.store, med, this.days()),
         note: describeUse(med, this.store.today()),
       }))
-      .filter((r) => r.planned || r.cells.some((c) => c.uses) || (r.med.extra && !r.med.stopped)),
+      .filter(
+        (r) => r.cells.some((c) => c.dot && c.dot !== 'none') || (r.med.extra && !r.med.stopped),
+      ),
   );
 
   /** Where each medicine for on the body was used in this week. */
