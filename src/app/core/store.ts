@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Day, toDay, toTime } from './days';
 import { BackupData } from './backup';
 import { Change, readAll, replaceAll, write } from './db';
-import { Log, Med, Pack, doseId, timeOf, callName } from './models';
+import { Log, Med, Pack, byOrder, doseId, timeOf } from './models';
 import { currentColor } from '../shared/colors';
 import { Slot, SlotStatus, slotsOn } from './schedule';
 
@@ -26,9 +26,8 @@ export class Store {
   /** Set when the last change couldn't be stored. */
   readonly saveFailed = signal(false);
 
-  readonly meds = computed(() =>
-    [...this.medMap().values()].sort((a, b) => callName(a).localeCompare(callName(b))),
-  );
+  /** In the order of every list. */
+  readonly meds = computed(() => [...this.medMap().values()].sort(byOrder));
   readonly packs = computed(() => [...this.packMap().values()]);
   /** Newest first. */
   readonly logs = computed(() =>
@@ -159,6 +158,11 @@ export class Store {
       { table: 'meds', put: med },
       ...packs.map((put): Change => ({ table: 'packs', put })),
     ]);
+  }
+
+  /** Keeps these medicines, all of one category, in this order. */
+  sortMeds(meds: readonly Med[]): Promise<boolean> {
+    return this.commit(meds.map((m, order): Change => ({ table: 'meds', put: { ...m, order } })));
   }
 
   /** Removes a medicine with its packages and its whole history. */

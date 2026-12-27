@@ -1,5 +1,15 @@
 import { Day } from './days';
-import { LEVEL_LABEL, Log, MED_TYPES, MOMENTS, Med, Pack, Plan, SHAPES } from './models';
+import {
+  CATEGORIES,
+  LEVEL_LABEL,
+  Log,
+  MED_TYPES,
+  MOMENTS,
+  Med,
+  Pack,
+  Plan,
+  SHAPES,
+} from './models';
 
 /** Everything the user has entered. */
 export interface BackupData {
@@ -77,6 +87,9 @@ const plan = shape({
 const med = shape({
   id,
   type: oneOf(...MED_TYPES),
+  // Medicines from before 0.19.0 don't have these.
+  category: (v) => v === undefined || oneOf(...CATEGORIES)(v),
+  order: (v) => v === undefined || amount(v),
   name: text,
   // Medicines from before 0.5.0 don't have it.
   nickname: (v) => v === undefined || text(v),

@@ -1,3 +1,8 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .what .name {
   display: flex;
   align-items: center;

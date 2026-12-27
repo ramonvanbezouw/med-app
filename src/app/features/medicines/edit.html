@@ -24,6 +24,21 @@
           }
         </div>
       }
+      <div class="field" role="group" aria-labelledby="category">
+        <h2 class="field-title" id="category">Category</h2>
+        <div class="chips">
+          @for (c of categories; track c.value) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="category() === c.value"
+              (click)="patch({ category: c.value })"
+            >
+              {{ c.label }}
+            </button>
+          }
+        </div>
+      </div>
       <div class="field">
         <label class="field-title" for="name">Name</label>
         <input

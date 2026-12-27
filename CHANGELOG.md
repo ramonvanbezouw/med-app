@@ -9,6 +9,17 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.19.0] - 2026-12-27
+
+### Added
+
+- **Categories:** each item is a medicine, a supplement or body care (such as sunscreen or lip balm). Medicines and Inventory show them in groups. What you already had starts as a medicine; edit it to change that.
+- **Your own order:** the arrows at the top of Medicines let you drag items into the order you like, within each category. Today, Week and Inventory follow it.
+
+### Changed
+
+- Medicines is no longer grouped by schedule, and Inventory no longer starts with what expires first. Dates that need attention are still red.
+
 ## [0.18.0] - 2026-12-26
 
 ### Added

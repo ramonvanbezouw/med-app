@@ -99,3 +99,11 @@ it('only plans days that passed when asked, also for a start that was saved befo
   // Saving once more without a change keeps it.
   expect(toMed(draftOf(past), 'm', today, past).plans).toEqual(past.plans);
 });
+
+it('keeps its place in the list, unless it moves to another category', () => {
+  const med = { ...toMed(base, 'm', today), order: 3 };
+  expect(toMed({ ...draftOf(med), name: 'D3' }, 'm', today, med).order).toBe(3);
+  const moved = toMed({ ...draftOf(med), category: 'care' }, 'm', today, med);
+  expect(moved.category).toBe('care');
+  expect(moved.order).toBeUndefined();
+});

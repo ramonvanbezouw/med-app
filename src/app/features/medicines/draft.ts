@@ -1,6 +1,16 @@
 import { Day } from '../../core/days';
 import { isCounted } from '../../core/med-types';
-import { Look, MOMENTS, Med, MedType, Moment, Plan, PlanKind, Shape } from '../../core/models';
+import {
+  Look,
+  MOMENTS,
+  categoryOf,
+  Med,
+  MedType,
+  Moment,
+  Plan,
+  PlanKind,
+  Shape,
+} from '../../core/models';
 import { isOptional, isUnscheduled, latestPlan, samePlan, withPlan } from '../../core/schedule';
 import { PALETTE } from '../../shared/colors';
 
@@ -65,6 +75,7 @@ export const LOOK_FOR: Record<MedType, Look> = {
 export function newDraft(today: Day): Draft {
   return {
     type: 'pill',
+    category: 'medicine',
     name: '',
     nickname: '',
     strength: '',
@@ -153,6 +164,9 @@ export function scheduleProblem(d: Draft): string {
 export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
   const { type, name, nickname, strength, notes, unit, look, extraAmount } = d;
   const kind = d.kind === 'none' ? 'needed' : d.kind;
+  const category = categoryOf(d);
+  // In another category it starts at the end.
+  const order = existing && categoryOf(existing) === category ? existing.order : undefined;
   const needed = kind === 'needed';
   const started = existing && latestPlan(existing).start;
   const plan: Omit<Plan, 'from' | 'tracked'> = {
@@ -174,6 +188,8 @@ export function toMed(d: Draft, id: string, today: Day, existing?: Med): Med {
   return {
     id,
     type,
+    category,
+    ...(order !== undefined && { order }),
     name: name.trim(),
     nickname: nickname?.trim() ?? '',
     strength: strength.trim(),
