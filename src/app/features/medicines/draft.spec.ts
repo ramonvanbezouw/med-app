@@ -83,6 +83,13 @@ it('gives a patch no taper, but keeps the amounts of an inhaler', () => {
   expect(scheduleProblem({ ...withType(base, 'injection'), doses: { morning: 1 } })).toBe('');
 });
 
+it('puts something for teeth under body care, until another type is picked', () => {
+  const teeth = withType(base, 'teeth');
+  expect(teeth.category).toBe('care');
+  expect(withType(teeth, 'pill').category).toBe('medicine');
+  expect(withType({ ...base, category: 'supplement' }, 'liquid').category).toBe('supplement');
+});
+
 it('names what is missing', () => {
   expect(scheduleProblem(base)).toBe('');
   expect(scheduleProblem({ ...base, doses: {} })).toContain('moment');

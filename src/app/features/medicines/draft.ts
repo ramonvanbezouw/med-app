@@ -55,6 +55,11 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   ],
   patch: [{ shape: 'patch', label: 'Patch' }],
   injection: [{ shape: 'syringe', label: 'Syringe' }],
+  teeth: [
+    { shape: 'brush', label: 'Brush' },
+    { shape: 'pick', label: 'Soft pick' },
+    { shape: 'floss', label: 'Floss' },
+  ],
 };
 
 const [white, yellow, orange, red, pink, purple, blue, lightBlue, teal, mint, , grey] = PALETTE.map(
@@ -70,6 +75,7 @@ export const LOOK_FOR: Record<MedType, Look> = {
   ear: { shape: 'ear', a: orange, b: lightBlue, text: '' },
   patch: { shape: 'patch', a: mint, b: teal, text: '' },
   injection: { shape: 'syringe', a: pink, b: red, text: '' },
+  teeth: { shape: 'brush', a: blue, b: mint, text: '' },
 };
 
 export function newDraft(today: Day): Draft {
@@ -107,12 +113,13 @@ export function draftOf(med: Med): Draft {
   };
 }
 
-/** Another type starts with its own shape, colors and usual extra uses. */
+/** Another type starts with its own shape, colors, usual category and usual extra uses. */
 export function withType(d: Draft, type: MedType): Draft {
   if (type === d.type) return d;
   return {
     ...d,
     type,
+    category: type === 'teeth' ? 'care' : d.type === 'teeth' ? 'medicine' : d.category,
     look: { ...d.look, ...LOOK_FOR[type], text: d.look.text },
     extra: type === 'topical' || (d.extra && d.type !== 'topical'),
     // Tapering counts amounts, which not every type has.

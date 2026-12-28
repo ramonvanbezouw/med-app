@@ -91,6 +91,24 @@ test('asks which eye drops were for, and starts with the same side next time', a
   await expect(page.getByRole('button', { name: 'Tears 1 drop, left eye' })).toBeVisible();
 });
 
+test('adds an interdental brush under body care', async ({ page }) => {
+  await page.goto('/#/medicines/new');
+  await page.getByRole('button', { name: 'Teeth' }).click();
+  await expect(page.getByRole('button', { name: 'Body care' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByLabel('Name', { exact: true }).fill('Pink brush');
+  await page.getByLabel('Size (optional)').fill('0.4 mm');
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Soft pick' }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('button', { name: 'Pink brush 1 use' }).click();
+  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+});
+
 test('keeps a patch in one place, and shows where the last one was', async ({ page }) => {
   await page.goto('/#/medicines/new');
   await page.getByRole('button', { name: 'Patch', exact: true }).click();

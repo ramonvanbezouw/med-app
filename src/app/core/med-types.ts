@@ -12,7 +12,9 @@ interface TypeInfo {
   where?: Where;
   /** Whether it is swallowed, so taken instead of used. */
   taken?: boolean;
-  /** An example of a strength. */
+  /** Whether it comes in sizes instead of strengths. */
+  size?: boolean;
+  /** An example of a strength or size. */
   strength: string;
 }
 
@@ -50,6 +52,13 @@ export const TYPES: Record<MedType, TypeInfo> = {
     counted: false,
     where: 'spot',
     strength: '40 mg',
+  },
+  teeth: {
+    label: 'Teeth',
+    units: ['use', 'uses'],
+    counted: false,
+    size: true,
+    strength: '0.5 mm',
   },
 };
 

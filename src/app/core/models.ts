@@ -10,6 +10,7 @@ export const MED_TYPES = [
   'ear',
   'patch',
   'injection',
+  'teeth',
 ] as const;
 export type MedType = (typeof MED_TYPES)[number];
 
@@ -51,6 +52,9 @@ export const SHAPES = [
   'ear',
   'patch',
   'syringe',
+  'brush',
+  'floss',
+  'pick',
 ] as const;
 export type Shape = (typeof SHAPES)[number];
 

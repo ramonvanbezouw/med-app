@@ -64,7 +64,9 @@
         <p class="soft tip" id="nickname-tip">Shown in the app instead of a long name.</p>
       </div>
       <div class="field">
-        <label class="field-title" for="strength">Strength (optional)</label>
+        <label class="field-title" for="strength"
+          >{{ info().size ? 'Size' : 'Strength' }} (optional)</label
+        >
         <input
           id="strength"
           class="input"
