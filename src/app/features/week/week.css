@@ -157,6 +157,19 @@
   border: 2px dashed var(--soft);
   border-radius: 50%;
 }
+/* No medicine in particular, so in the app's own color. */
+.dots {
+  --c: var(--acc);
+  --on: var(--on-acc);
+}
+.dots app-dot {
+  font-size: 12px;
+}
+.dots b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
 .hint {
   margin: 12px 8px 0;
   font-size: 14px;

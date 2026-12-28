@@ -4,12 +4,12 @@ import { Day } from '../core/days';
 import { Look } from '../core/models';
 import { Store } from '../core/store';
 import { mainColor, textOn } from './colors';
-import { Mid } from './mid';
+import { DotMark } from './dot';
 
 /** The days of one medicine as circles to tap. They are laid out by the grid this is placed in. */
 @Component({
   selector: 'app-day-cells',
-  imports: [Mid],
+  imports: [DotMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[style.--c]': 'color()', '[style.--on]': 'on()' },
   template: `
@@ -23,15 +23,7 @@ import { Mid } from './mid';
         (click)="opened.emit(c.day)"
       >
         @if (c.dot) {
-          <span
-            [class]="'dot ' + c.dot"
-            [style.width.px]="c.dot === 'none' ? null : c.size"
-            [style.height.px]="c.dot === 'none' ? null : c.size"
-          >
-            @if (c.text) {
-              <app-mid [text]="c.text" />
-            }
-          </span>
+          <app-dot [dot]="c.dot" [size]="c.size" [text]="c.text" />
           @if (c.plus) {
             <span class="plus">+{{ c.plus }}</span>
           }
@@ -55,36 +47,6 @@ import { Mid } from './mid';
     .spot:disabled {
       color: inherit;
       cursor: default;
-    }
-    .dot {
-      position: relative;
-      border: 2px solid var(--soft);
-      border-radius: 50%;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .dot.all {
-      /* The lighter colors need an edge to stand out on the card. */
-      border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
-      background: var(--c);
-      color: var(--on);
-    }
-    .dot.part {
-      border-color: color-mix(in srgb, var(--c) 55%, var(--ink));
-      background: linear-gradient(90deg, var(--c) 50%, transparent 50%);
-    }
-    .dot.missed {
-      border-color: var(--bad);
-    }
-    .dot.optional {
-      border-style: dashed;
-    }
-    .dot.none {
-      width: 8px;
-      height: 2px;
-      border: 0;
-      border-radius: 0;
-      background: var(--soft);
     }
     .plus {
       position: absolute;

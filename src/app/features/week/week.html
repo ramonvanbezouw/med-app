@@ -138,16 +138,21 @@
         </section>
       }
     </div>
-    <p class="hint soft">
-      Full dot: all taken. Half: partly. Red ring: missed. Outline: not logged yet.
-      @if (statuses().has('optional')) {
-        Dashed: optional.
-      }
-      @if (statuses().has('skipped')) {
-        Minus: skipped.
-      }
-      Tap a circle to see or correct it, or a date for all of that day.
-    </p>
+    @if (dots().length) {
+      <div class="legend dots">
+        @for (l of dots(); track l.label) {
+          <span>
+            @if (l.plus) {
+              <b aria-hidden="true">+1</b>
+            } @else {
+              <app-dot [dot]="l.dot" [size]="19" [text]="l.text ?? ''" aria-hidden="true" />
+            }
+            {{ l.label }}
+          </span>
+        }
+      </div>
+    }
+    <p class="hint soft">Tap a circle or a date for the details.</p>
     @for (f of figures(); track f.med.id) {
       <section class="card where">
         <div class="where-head">

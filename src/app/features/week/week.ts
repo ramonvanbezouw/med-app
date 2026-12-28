@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Called } from '../../shared/called';
-import { dayCells } from '../../core/day-cells';
+import { Dot, dayCells } from '../../core/day-cells';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
 import { onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Med, Moment, callName } from '../../core/models';
 import { Slot, describeUse, isPartial } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { DayCells } from '../../shared/day-cells';
+import { DotMark } from '../../shared/dot';
 import { Icon } from '../../shared/icon';
 import { BodyFigure } from '../../shared/body-figure';
 import { MedIcon } from '../../shared/med-icon';
@@ -28,6 +29,7 @@ import { DaySheet } from '../log/day-sheet';
     MedIcon,
     DaySheet,
     DayCells,
+    DotMark,
     Called,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,6 +139,23 @@ export class WeekPage {
         (r) => r.cells.some((c) => c.dot && c.dot !== 'none') || (r.med.extra && !r.med.stopped),
       ),
   );
+
+  /** Explains the circles that are used in this week. */
+  protected readonly dots = computed(() => {
+    const cells = this.rows().flatMap((r) => r.cells);
+    const has = (dot: Dot) => cells.some((c) => c.dot === dot && !c.used);
+    const all: { dot: Dot; label: string; shown: boolean; text?: string; plus?: boolean }[] = [
+      { dot: 'all', label: 'Taken', shown: has('all') },
+      { dot: 'part', label: 'Partly taken', shown: has('part') },
+      { dot: 'open', label: 'Not logged yet', shown: has('open') },
+      { dot: 'missed', label: 'Missed', shown: has('missed') },
+      { dot: 'skipped', label: 'Skipped', shown: has('skipped'), text: '−' },
+      { dot: 'optional', label: 'Optional', shown: has('optional') },
+      { dot: 'all', label: 'Used twice', shown: cells.some((c) => c.used), text: '2' },
+      { dot: 'none', label: 'Extra use', shown: cells.some((c) => c.plus), plus: true },
+    ];
+    return all.filter((l) => l.shown);
+  });
 
   /** Where each medicine for on the body was used in this week. */
   protected readonly figures = computed(() => {

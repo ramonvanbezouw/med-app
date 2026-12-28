@@ -178,6 +178,17 @@ test('shows the uses of a "whenever you like" medicine on Today', async ({ page 
   await expect(row('1')).toBeVisible();
 });
 
+test('explains only the circles that are used in the week by medicine', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Week' }).click();
+  const legend = page.locator('.legend');
+  await expect(legend).toContainText('Partly taken');
+  await expect(legend).toContainText('Optional');
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await expect(legend).toContainText('Not logged yet');
+  await expect(legend).not.toContainText('Partly taken');
+});
+
 test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
