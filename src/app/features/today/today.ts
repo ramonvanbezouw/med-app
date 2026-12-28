@@ -12,7 +12,7 @@ import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { doneText } from '../../core/med-types';
+import { doneText, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -20,12 +20,13 @@ import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
+import { TogetherFigure } from '../../shared/together-figure';
 import { Swipe } from '../../shared/swipe';
 import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe, DaySheet],
+  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe, DaySheet, TogetherFigure],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.css',
@@ -90,6 +91,18 @@ export class TodayPage {
       .meds()
       .filter((m) => m.extra && (!m.stopped || this.day() < m.stopped))
       .map((med) => ({ med, uses: this.store.extras(med.id, this.day()) })),
+  );
+
+  /** Everything used on the body that day, with all its parts. */
+  protected readonly onBodies = computed(() =>
+    this.store
+      .meds()
+      .filter(onBody)
+      .map((med) => {
+        const logs = this.store.logsOf(med.id).filter((l) => l.day === this.day());
+        return { med, spots: [...new Set(logs.flatMap((l) => l.spots))] };
+      })
+      .filter((i) => i.spots.length),
   );
 
   /** The medicine whose uses of the day are listed. */
