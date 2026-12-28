@@ -218,5 +218,6 @@ it('writes amounts in the unit of the medicine', () => {
   expect(amountText(med({ type: 'spray' }), 2)).toBe('2 sprays');
   expect(amountText(med({ type: 'inhaler' }), 2)).toBe('2 puffs');
   expect(amountText(med({ type: 'patch' }), 3)).toBe('1 patch');
+  expect(amountText(med({ type: 'teeth' }), 1)).toBe('1 use');
   expect(amountText(med({ type: 'topical' }), 1)).toBe('Routine');
 });

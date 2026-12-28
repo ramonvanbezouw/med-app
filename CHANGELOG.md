@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.22.0] - 2026-12-28
+
+### Added
+
+- **Teeth** as a type, for soft picks, floss and toothbrushes. Each has its own icon, and there is a size instead of a strength. It starts under Body care.
+
 ## [0.21.1] - 2026-12-27
 
 ### Fixed

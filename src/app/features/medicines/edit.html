@@ -64,7 +64,9 @@
         <p class="soft tip" id="nickname-tip">Shown in the app instead of a long name.</p>
       </div>
       <div class="field">
-        <label class="field-title" for="strength">Strength (optional)</label>
+        <label class="field-title" for="strength"
+          >{{ info().size ? 'Size' : 'Strength' }} (optional)</label
+        >
         <input
           id="strength"
           class="input"
@@ -138,7 +140,7 @@
       <div class="preview"><app-med-icon [look]="d.look" [size]="132" label="Preview" /></div>
       @if (shapes().length > 1) {
         <h2 class="field-title">Shape</h2>
-        <div class="shapes">
+        <div class="shapes" [class.few]="shapes().length < 5">
           @for (s of shapes(); track s.shape) {
             <button
               type="button"
