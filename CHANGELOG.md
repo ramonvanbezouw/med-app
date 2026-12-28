@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
-- "Taken" is only said about pills and liquids. For everything else, such as an ointment or floss, it's "used", and for a mix of both it's "done".
+- "Taken" is only said about pills and liquids. For everything else, such as an ointment or floss, it's "used", and for a mix of both it's "done". The count at the top of Today always says "done".
 - The handle of the "Interdental" icon is straighter.
 
 ## [0.22.2] - 2026-12-28

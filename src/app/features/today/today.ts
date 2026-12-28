@@ -73,10 +73,9 @@ export class TodayPage {
   protected readonly total = computed(() => this.counted().length);
   protected readonly taken = computed(() => this.count('taken'));
   protected readonly doneText = doneText;
-  protected readonly doneWord = computed(() => doneText(this.counted().map((s) => s.med)));
   protected readonly left = computed(() => this.count('open') + this.count('missed'));
   protected readonly leftText = computed(() => {
-    if (!this.left()) return 'All done';
+    if (!this.left()) return 'Nothing left';
     return `${this.left()} ${this.past() ? 'not logged' : 'to go'}`;
   });
   /** One block per dose: first what's taken, then skipped, then what's left. */
