@@ -77,13 +77,6 @@
 .dose:has(.time) .what {
   padding-right: 58px;
 }
-/* The time comes after the figure instead. */
-.dose:has(.time):has(app-mini-figure) .what {
-  padding-right: 0;
-}
-.dose:has(.time) app-mini-figure {
-  margin-right: 56px;
-}
 .what {
   flex: 1;
   min-width: 0;

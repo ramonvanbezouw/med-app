@@ -101,9 +101,6 @@
                   <b>{{ s.med | called }}</b>
                   <span class="soft">{{ detail(s) }}</span>
                 </span>
-                @if (onBody(s.med) && s.log?.spots?.length) {
-                  <app-mini-figure [spots]="s.log!.spots" [color]="s.med.look.b" />
-                }
                 <span
                   class="check"
                   [class.on]="s.status === 'taken'"
@@ -153,9 +150,6 @@
                 <b>{{ q.med | called }}</b>
                 <span class="soft">{{ q.uses.length }}× {{ past() ? 'that day' : 'today' }}</span>
               </span>
-              @if (q.spots.length) {
-                <app-mini-figure [spots]="q.spots" [color]="q.med.look.b" />
-              }
             </button>
             <button type="button" class="add" (click)="log(q.med)">
               <span class="visually-hidden">Log {{ q.med | called }}</span>

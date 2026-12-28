@@ -178,19 +178,6 @@ test('shows the uses of a "whenever you like" medicine on Today', async ({ page 
   await expect(row('1')).toBeVisible();
 });
 
-test('shows on Today where a topical was used, as a tiny figure', async ({ page }) => {
-  await openSeeded(page);
-  // Used on a hand and an ankle, too far apart to zoom in.
-  const figures = page.locator('app-mini-figure svg');
-  await expect(figures).toHaveCount(1);
-  const whole = await figures.getAttribute('viewBox');
-  await page.getByRole('button', { name: 'Previous day' }).click();
-  await expect(figures).toHaveCount(0);
-  await page.getByRole('button', { name: /^Morning All/ }).click();
-  await expect(figures).toHaveCount(1);
-  expect(await figures.getAttribute('viewBox')).not.toBe(whole);
-});
-
 test('explains only the circles that are used in the week by medicine', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
