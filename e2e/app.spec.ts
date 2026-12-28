@@ -35,12 +35,12 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
 
   // Back where it started, with both doses on the list.
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
-  await expect(page.getByText('0 of 2 taken')).toBeVisible();
+  await expect(page.getByText('0 of 2 done')).toBeVisible();
   await page.getByRole('button', { name: 'Vitamin D3 1.5 capsules' }).click();
-  await expect(page.getByText('1 of 2 taken')).toBeVisible();
+  await expect(page.getByText('1 of 2 done')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('1 of 2 taken')).toBeVisible();
+  await expect(page.getByText('1 of 2 done')).toBeVisible();
   await page.getByRole('link', { name: 'Inventory' }).click();
   await expect(page.getByRole('link', { name: /Vitamin D3.*Work bag.*Exp Mar/ })).toBeVisible();
 });
@@ -59,9 +59,9 @@ test('adds a nasal spray, counted in sprays', async ({ page }) => {
   await expect(page.getByText('Morning, every day')).toBeVisible();
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Xylometazoline 2 sprays' }).click();
-  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+  await expect(page.getByText('1 of 1 done')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+  await expect(page.getByText('1 of 1 done')).toBeVisible();
 });
 
 test('asks which eye drops were for, and starts with the same side next time', async ({ page }) => {
@@ -80,14 +80,14 @@ test('asks which eye drops were for, and starts with the same side next time', a
   await expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled();
   await sheet.getByRole('button', { name: 'Both' }).click();
   await sheet.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('button', { name: 'Morning Taken' }).click();
+  await page.getByRole('button', { name: 'Morning Used' }).click();
   await expect(page.getByRole('button', { name: 'Tears 1 drop, both eyes' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Tears 1 drop', exact: true }).click();
   await expect(sheet.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
   await sheet.getByRole('button', { name: 'Left' }).click();
   await sheet.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('button', { name: 'Bedtime Taken' }).click();
+  await page.getByRole('button', { name: 'Bedtime Used' }).click();
   await expect(page.getByRole('button', { name: 'Tears 1 drop, left eye' })).toBeVisible();
 });
 
@@ -106,7 +106,7 @@ test('adds an interdental pick under body care', async ({ page }) => {
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Soft picks 1 use' }).click();
-  await expect(page.getByText('1 of 1 taken')).toBeVisible();
+  await expect(page.getByText('1 of 1 done')).toBeVisible();
 });
 
 test('keeps a patch in one place, and shows where the last one was', async ({ page }) => {
@@ -129,7 +129,7 @@ test('keeps a patch in one place, and shows where the last one was', async ({ pa
     'false',
   );
   await sheet.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('button', { name: 'Morning Taken' }).click();
+  await page.getByRole('button', { name: 'Morning Used' }).click();
   await expect(page.getByRole('button', { name: 'Plaster Left thigh' })).toBeVisible();
   await page.getByRole('button', { name: 'Log Plaster' }).click();
   await expect(sheet.getByText('Last time: left thigh.')).toBeVisible();
@@ -182,11 +182,11 @@ test('explains only the circles that are used in the week by medicine', async ({
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
   const legend = page.locator('.legend');
-  await expect(legend).toContainText('Partly taken');
+  await expect(legend).toContainText('Partly done');
   await expect(legend).toContainText('Optional');
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(legend).toContainText('Not logged yet');
-  await expect(legend).not.toContainText('Partly taken');
+  await expect(legend).not.toContainText('Partly done');
 });
 
 test('corrects a missed dose in the week view', async ({ page }) => {
@@ -407,7 +407,7 @@ test('changing a schedule leaves the past alone', async ({ page }) => {
 test('keeps scheduled doses optional until the schedule is made required', async ({ page }) => {
   await openSeeded(page);
   // The ointment's schedule is optional, so its two doses are listed but not counted.
-  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByText('1 of 6 done')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ointment Routine, optional' })).toHaveCount(2);
   await page.goto('/#/week');
   await page.getByRole('button', { name: 'By time of day' }).click();
@@ -422,7 +422,7 @@ test('keeps scheduled doses optional until the schedule is made required', async
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.getByText('Morning and bedtime, every day, plus extra')).toBeVisible();
   await page.goto('/#/today');
-  await expect(page.getByText('1 of 8 taken')).toBeVisible();
+  await expect(page.getByText('1 of 8 done')).toBeVisible();
   // Yesterday keeps the schedule it had.
   await page.goto('/#/week');
   await page.getByRole('button', { name: 'By time of day' }).click();
@@ -444,7 +444,7 @@ test('goes back a day on Today to log what was missed', async ({ page }) => {
   await expect(page.getByText('1× that day')).toBeVisible();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
-  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByText('1 of 6 done')).toBeVisible();
 
   await page.getByRole('link', { name: 'Week' }).click();
   await page.getByRole('button', { name: 'By time of day' }).click();
@@ -487,7 +487,7 @@ async function swipe(page: Page, start: Locator, dx: number, dy = 0): Promise<vo
 test('folds a moment once everything in it is logged', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('button', { name: 'Previous day' }).click();
-  const morning = page.getByRole('button', { name: 'Morning All 3 taken' });
+  const morning = page.getByRole('button', { name: 'Morning All 3 done' });
   await expect(morning).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('button', { name: /^Prednisolone/ })).toHaveCount(0);
   // An optional dose that is still open keeps its moment as it was.
@@ -525,7 +525,7 @@ test('swipes between days on Today', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await swipe(page, dose, -120);
   await expect(title).toHaveText('Today');
-  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByText('1 of 6 done')).toBeVisible();
   const back = page.getByRole('button', { name: 'Today', exact: true });
   await expect(back).toHaveCount(0);
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Previous day' }).click();
@@ -574,7 +574,7 @@ test('logs days from before a medicine was added, with an earlier start', async 
   await expect(page.getByRole('heading', { name: 'Yesterday' })).toBeVisible();
   // Not called missed: the app didn't know about it yet.
   await page.getByRole('button', { name: 'Zinc 1 tablet', exact: true }).click();
-  await page.getByRole('button', { name: 'Morning All 4 taken' }).click();
+  await page.getByRole('button', { name: 'Morning All 4 done' }).click();
   await expect(page.getByRole('button', { name: /^Zinc 1 tablet.*taken/ })).toBeVisible();
   await page.getByRole('link', { name: 'Week' }).click();
   await expect(page.getByRole('button', { name: /^Zinc, Thursday.*: taken/ })).toBeVisible();
@@ -711,7 +711,7 @@ test('makes a schedule optional without allowing extra uses', async ({ page }) =
   await page.getByRole('switch', { name: /^Schedule is optional/ }).check();
   await expect(page.getByRole('switch', { name: /^Also use whenever/ })).not.toBeChecked();
   await page.getByRole('button', { name: 'Save medicine' }).click();
-  await expect(page.getByText('1 of 5 taken')).toBeVisible();
+  await expect(page.getByText('1 of 5 done')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Omega 3 1 capsule, optional' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Log Omega 3' })).toHaveCount(0);
 });
@@ -732,7 +732,7 @@ test('keeps a medicine without a schedule, off Today', async ({ page }) => {
   await page.getByRole('link', { name: 'Back to medicines' }).click();
   await expect(page.getByRole('link', { name: /^Ointment.*No schedule yet/ })).toBeVisible();
   await page.getByRole('link', { name: 'Today' }).click();
-  await expect(page.getByText('1 of 6 taken')).toBeVisible();
+  await expect(page.getByText('1 of 6 done')).toBeVisible();
   await expect(page.getByRole('button', { name: /Ointment/ })).toHaveCount(0);
   // Days before today keep the doses they had.
   await page.getByRole('link', { name: 'Week' }).click();
@@ -878,7 +878,7 @@ test('shows the details of a logged dose on Today, without clearing it', async (
   await where.getByRole('button', { name: 'Left knee' }).click();
   await where.getByRole('button', { name: 'Right knee' }).click();
   await where.getByRole('button', { name: 'Save' }).click();
-  await expect(dose).toHaveText(/Knees.*taken/);
+  await expect(dose).toHaveText(/Knees.*used/);
 
   await dose.click();
   const sheet = page.getByRole('dialog', { name: 'Change this use' });
@@ -888,14 +888,14 @@ test('shows the details of a logged dose on Today, without clearing it', async (
   );
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
-  await expect(dose).toHaveText(/Knees.*taken/);
+  await expect(dose).toHaveText(/Knees.*used/);
 
   await dose.click();
   await sheet.getByRole('button', { name: 'Remove this log' }).click();
   await expect(sheet).toBeHidden();
-  await expect(dose).not.toHaveText(/taken/);
+  await expect(dose).not.toHaveText(/used/);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(dose).toHaveText(/Knees.*taken/);
+  await expect(dose).toHaveText(/Knees.*used/);
 });
 
 test('clears a logged dose in the week view, with an undo', async ({ page }) => {

@@ -73,6 +73,11 @@ export function sideOf(med: OfType): 'eye' | 'ear' | null {
 }
 /** Whether its uses are places on the body figure. */
 export const onBody = (med: OfType) => !!whereOf(med) && !sideOf(med);
+/** The word for having had them: "done" when it isn't the same for all. */
+export function doneText(meds: readonly OfType[]): 'taken' | 'used' | 'done' {
+  const taken = meds.filter((m) => TYPES[m.type].taken).length;
+  return taken === meds.length ? 'taken' : taken ? 'done' : 'used';
+}
 export const usedText = (med: OfType) => (TYPES[med.type].taken ? 'Took it' : 'Used it');
 
 /** The names stored in a log for a side, or for both. */
