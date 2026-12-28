@@ -12,7 +12,7 @@ import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { doneText } from '../../core/med-types';
+import { doneText, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -20,12 +20,13 @@ import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
+import { MiniFigure } from '../../shared/mini-figure';
 import { Swipe } from '../../shared/swipe';
 import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe, DaySheet],
+  imports: [RouterLink, Icon, MedIcon, AppMark, Called, MiniFigure, Swipe, DaySheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.css',
@@ -73,6 +74,7 @@ export class TodayPage {
   protected readonly total = computed(() => this.counted().length);
   protected readonly taken = computed(() => this.count('taken'));
   protected readonly doneText = doneText;
+  protected readonly onBody = onBody;
   protected readonly left = computed(() => this.count('open') + this.count('missed'));
   protected readonly leftText = computed(() => {
     if (!this.left()) return 'Nothing left';
@@ -89,7 +91,10 @@ export class TodayPage {
     this.store
       .meds()
       .filter((m) => m.extra && (!m.stopped || this.day() < m.stopped))
-      .map((med) => ({ med, uses: this.store.extras(med.id, this.day()) })),
+      .map((med) => {
+        const uses = this.store.extras(med.id, this.day());
+        return { med, uses, spots: onBody(med) ? uses.flatMap((l) => l.spots) : [] };
+      }),
   );
 
   /** The medicine whose uses of the day are listed. */

@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.23.0] - 2026-12-28
+
+### Added
+
+- On Today, a topical, patch or injection you logged shows a miniature body with the parts where you used it. It zooms in when they are close together, and shows the back when you used it there.
+
 ## [0.22.3] - 2026-12-28
 
 ### Changed
