@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Added
 
-- **Teeth** as a type, for interdental brushes, soft picks and floss. Each has its own icon, and there is a size instead of a strength. It starts under Body care.
+- **Teeth** as a type, for interdental brushes, soft picks, floss and toothbrushes. Each has its own icon, and there is a size instead of a strength. It starts under Body care.
 
 ## [0.21.1] - 2026-12-27
 

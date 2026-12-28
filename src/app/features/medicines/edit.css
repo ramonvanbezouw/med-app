@@ -25,6 +25,10 @@
   gap: 6px;
   margin-bottom: 16px;
 }
+/* Room for longer names. */
+.shapes.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .types button,
 .shapes button {
   display: flex;

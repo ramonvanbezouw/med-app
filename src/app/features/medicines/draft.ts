@@ -56,9 +56,10 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   patch: [{ shape: 'patch', label: 'Patch' }],
   injection: [{ shape: 'syringe', label: 'Syringe' }],
   teeth: [
-    { shape: 'brush', label: 'Brush' },
+    { shape: 'brush', label: 'Interdental' },
     { shape: 'pick', label: 'Soft pick' },
     { shape: 'floss', label: 'Floss' },
+    { shape: 'toothbrush', label: 'Toothbrush' },
   ],
 };
 

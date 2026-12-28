@@ -140,7 +140,7 @@
       <div class="preview"><app-med-icon [look]="d.look" [size]="132" label="Preview" /></div>
       @if (shapes().length > 1) {
         <h2 class="field-title">Shape</h2>
-        <div class="shapes">
+        <div class="shapes" [class.four]="shapes().length === 4">
           @for (s of shapes(); track s.shape) {
             <button
               type="button"

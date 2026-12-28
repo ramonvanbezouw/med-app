@@ -68,7 +68,12 @@ const PARTS: Record<Shape, { a: string; b: string; turn?: string }> = {
   },
   pick: {
     a: 'M-15.5-6.5Q-5-6 2-2V2Q-5 6-15.5 6.5A4.5 4.5 0 0 1-20 2V-2A4.5 4.5 0 0 1-15.5-6.5Z',
-    b: 'M1.5-2L21-.9A.9 .9 0 0 1 21 .9L1.5 2Z',
+    b: 'M1.5 -2L3.5 -1.5L4 -2.9L6.2 -1.4L6.7 -1.4L7.2 -2.6L9.4 -1.2L9.9 -1.2L10.4 -2.4L12.6 -1.1L13.1 -1.1L13.6 -2.2L15.8 -1L16.3 -.9L16.8 -1.9L19 -.8L21 -.7A.7 .7 0 0 1 21 .7L19 .8L16.8 1.9L16.3 .9L15.8 1L13.6 2.2L13.1 1.1L12.6 1.1L10.4 2.4L9.9 1.2L9.4 1.2L7.2 2.6L6.7 1.4L6.2 1.4L4 2.9L3.5 1.5L1.5 2Z',
+    turn: 'rotate(-45)',
+  },
+  toothbrush: {
+    a: 'M-17-1.5H-7Q-3-1.5 0 .7H18.5A2.1 2.1 0 0 1 18.5 4.9H0Q-3 7.1-7 7.1H-17A4.3 4.3 0 0 1-17-1.5Z',
+    b: 'M6.5 1.2V-7.5L8.7-6 10.9-7.5 13.1-6 15.3-7.5 17.5-6 19.5-7.5V1.2Z',
     turn: 'rotate(-45)',
   },
   floss: {
@@ -204,6 +209,8 @@ export class MedIcon {
       case 'brush':
       case 'pick':
         return whole(3.6, t.length > 1 ? 9 : 10.5, on(a)).map((c) => ({ ...c, x: -8.5 }));
+      case 'toothbrush':
+        return whole(6, t.length > 1 ? 8 : 9, on(a)).map((c) => ({ ...c, x: -11.5 }));
       case 'floss':
         return whole(t.length > 1 ? 10.5 : 11.5, t.length > 1 ? 11.5 : 14, on(a)).map((c) => ({
           ...c,

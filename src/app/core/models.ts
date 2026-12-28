@@ -53,6 +53,7 @@ export const SHAPES = [
   'patch',
   'syringe',
   'brush',
+  'toothbrush',
   'floss',
   'pick',
 ] as const;
