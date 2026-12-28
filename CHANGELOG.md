@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.22.2] - 2026-12-28
+
+### Changed
+
+- The explanation below "By medicine" in the week view shows the circles themselves with a short name, only for what occurs in that week.
+
 ## [0.22.1] - 2026-12-28
 
 ### Changed

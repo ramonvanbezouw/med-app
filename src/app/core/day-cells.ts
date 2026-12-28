@@ -20,6 +20,8 @@ export interface DayCell {
   day: Day;
   /** Null leaves the day empty. */
   dot: Dot | null;
+  /** Whether the circle stands for uses outside a schedule. */
+  used: boolean;
   /** Uses on top of the circle. */
   plus: number;
   /** Width of the circle in pixels. */
@@ -66,6 +68,7 @@ export function dayCells(
     return {
       day,
       dot: used ? 'all' : !planned && day > today ? null : dot,
+      used,
       plus: used ? 0 : uses,
       size: amount ? 20 + 10 * (amount / top) : 26,
       text: used ? num(uses) : dot === 'skipped' ? '−' : amount ? num(amount) : '',
