@@ -44,7 +44,7 @@
     @if (total()) {
       <div class="progress">
         <div class="numbers">
-          <span>{{ taken() }} of {{ total() }} taken</span>
+          <span>{{ taken() }} of {{ total() }} {{ doneWord() }}</span>
           <span class="soft">{{ leftText() }}</span>
         </div>
         <div class="bar" aria-hidden="true">
@@ -108,7 +108,7 @@
                   [class.missed]="s.status === 'missed'"
                 >
                   @if (s.status === 'taken') {
-                    <span class="visually-hidden">, taken</span>
+                    <span class="visually-hidden">, {{ doneText([s.med]) }}</span>
                     <app-icon name="check" [weight]="3" />
                   } @else if (s.status === 'skipped') {
                     <app-icon name="minus" [size]="18" [weight]="2.4" />

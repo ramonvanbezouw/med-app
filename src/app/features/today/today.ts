@@ -12,6 +12,7 @@ import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
+import { doneText } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -71,6 +72,8 @@ export class TodayPage {
   private readonly counted = computed(() => this.slots().filter((s) => !s.optional));
   protected readonly total = computed(() => this.counted().length);
   protected readonly taken = computed(() => this.count('taken'));
+  protected readonly doneText = doneText;
+  protected readonly doneWord = computed(() => doneText(this.counted().map((s) => s.med)));
   protected readonly left = computed(() => this.count('open') + this.count('missed'));
   protected readonly leftText = computed(() => {
     if (!this.left()) return 'All done';
@@ -96,11 +99,13 @@ export class TodayPage {
   /** What happened in a moment once everything in it is logged, or null before that. */
   private outcome(slots: readonly Slot[]): { text: string; taken: number } | null {
     const skipped = slots.filter((s) => s.status === 'skipped').length;
-    const taken = slots.filter((s) => s.status === 'taken').length;
+    const had = slots.filter((s) => s.status === 'taken');
+    const taken = had.length;
+    const word = taken ? doneText(had.map((s) => s.med)) : 'skipped';
     if (taken + skipped < slots.length) return null;
-    if (taken && skipped) return { text: `${taken} taken, ${skipped} skipped`, taken };
-    if (slots.length === 1) return { text: taken ? 'Taken' : 'Skipped', taken };
-    return { text: `All ${slots.length} ${taken ? 'taken' : 'skipped'}`, taken };
+    if (taken && skipped) return { text: `${taken} ${word}, ${skipped} skipped`, taken };
+    if (slots.length === 1) return { text: word[0].toUpperCase() + word.slice(1), taken };
+    return { text: `All ${slots.length} ${word}`, taken };
   }
 
   protected isOpen(moment: Moment): boolean {

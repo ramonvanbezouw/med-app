@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Called } from '../../shared/called';
 import { Dot, dayCells } from '../../core/day-cells';
 import { Day, WEEKDAYS, addDays, daysBetween, longDay, weekOf, weekRange } from '../../core/days';
-import { onBody } from '../../core/med-types';
+import { doneText, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Med, Moment, callName } from '../../core/models';
 import { Slot, describeUse, isPartial } from '../../core/schedule';
 import { Store } from '../../core/store';
@@ -114,12 +114,18 @@ export class WeekPage {
   protected readonly statuses = computed(
     () => new Set(this.grid().flatMap((r) => r.days.flatMap((d) => d.map((s) => s.status)))),
   );
+  /** The word for taken that fits everything in this week. */
+  private readonly doneWord = computed(() => doneText(this.rows().map((r) => r.med)));
+  private readonly doneLabel = computed(() => {
+    const word = this.doneWord();
+    return word[0].toUpperCase() + word.slice(1);
+  });
   /** Explains the marks that are used in this week. */
   protected readonly legend = computed(() => {
     const status = this.statuses();
     const uses = this.loose().flatMap((c) => c.items.map((i) => i.uses));
     return [
-      { status: 'taken', label: 'Taken', shown: status.has('taken') || uses.includes(1) },
+      { status: 'taken', label: this.doneLabel(), shown: status.has('taken') || uses.includes(1) },
       { status: 'taken', uses: 2, label: 'Used twice', shown: uses.some((n) => n > 1) },
       { status: 'missed', label: 'Missed', shown: status.has('missed') },
       { status: 'skipped', label: 'Skipped', shown: status.has('skipped') },
@@ -145,8 +151,8 @@ export class WeekPage {
     const cells = this.rows().flatMap((r) => r.cells);
     const has = (dot: Dot) => cells.some((c) => c.dot === dot && !c.used);
     const all: { dot: Dot; label: string; shown: boolean; text?: string; plus?: boolean }[] = [
-      { dot: 'all', label: 'Taken', shown: has('all') },
-      { dot: 'part', label: 'Partly taken', shown: has('part') },
+      { dot: 'all', label: this.doneLabel(), shown: has('all') },
+      { dot: 'part', label: `Partly ${this.doneWord()}`, shown: has('part') },
       { dot: 'open', label: 'Not logged yet', shown: has('open') },
       { dot: 'missed', label: 'Missed', shown: has('missed') },
       { dot: 'skipped', label: 'Skipped', shown: has('skipped'), text: '−' },
@@ -174,8 +180,10 @@ export class WeekPage {
   });
 
   protected slotLabel(s: Slot): string {
-    const open = s.day < this.store.today() ? 'not logged' : 'not taken yet';
-    const status = s.status === 'open' ? open : isPartial(s) ? 'partly taken' : s.status;
+    const done = doneText([s.med]);
+    const open = s.day < this.store.today() ? 'not logged' : `not ${done} yet`;
+    const had = isPartial(s) ? `partly ${done}` : done;
+    const status = s.status === 'open' ? open : s.status === 'taken' ? had : s.status;
     return `${callName(s.med)}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
   }
 

@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.22.3] - 2026-12-28
+
+### Changed
+
+- "Taken" is only said about pills and liquids. For everything else, such as an ointment or floss, it's "used", and for a mix of both it's "done".
+- The handle of the "Interdental" icon is straighter.
+
 ## [0.22.2] - 2026-12-28
 
 ### Changed

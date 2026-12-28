@@ -1,10 +1,16 @@
 import { BODY_AREAS } from '../shared/body-shape';
-import { spotsText } from './med-types';
+import { doneText, spotsText } from './med-types';
 
 const names = BODY_AREAS.map((a) => a.name);
 const leg = (side: string) =>
   ['thigh', 'knee', 'lower leg', 'ankle', 'foot'].map((p) => `${side} ${p}`);
 const arm = (side: string) => ['upper arm', 'elbow', 'forearm', 'hand'].map((p) => `${side} ${p}`);
+
+it('finds a word that fits all types', () => {
+  expect(doneText([{ type: 'pill' }, { type: 'liquid' }])).toBe('taken');
+  expect(doneText([{ type: 'topical' }, { type: 'teeth' }])).toBe('used');
+  expect(doneText([{ type: 'pill' }, { type: 'topical' }])).toBe('done');
+});
 
 describe('spotsText', () => {
   it('lists separate places', () => {
