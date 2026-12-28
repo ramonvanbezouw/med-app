@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.23.0] - 2026-12-28
+
+### Added
+
+- Today ends with one body that shows where you used your topicals, patches and injections that day, each in its own color. A part with more than one gets stripes in all their colors.
+
 ## [0.22.3] - 2026-12-28
 
 ### Changed

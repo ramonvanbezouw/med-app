@@ -34,7 +34,7 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await page.getByRole('button', { name: 'Save medicine' }).click();
 
   // Back where it started, with both doses on the list.
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByText('0 of 2 done')).toBeVisible();
   await page.getByRole('button', { name: 'Vitamin D3 1.5 capsules' }).click();
   await expect(page.getByText('1 of 2 done')).toBeVisible();
@@ -176,6 +176,50 @@ test('shows the uses of a "whenever you like" medicine on Today', async ({ page 
   await list.getByRole('button', { name: 'Remove' }).first().click();
   await list.getByRole('button', { name: 'Close' }).click();
   await expect(row('1')).toBeVisible();
+});
+
+test('shows on one body where everything was used that day', async ({ page }) => {
+  await openSeeded(page);
+  const figure = page.locator('app-together-figure');
+  await expect(figure.getByRole('listitem')).toHaveText(/Ointment\s*Right hand, left ankle/);
+  await expect(figure.locator('.area.on')).toHaveCount(2);
+  await expect(figure.locator('pattern')).toHaveCount(0);
+  // Another topical on both hands shares the right one with the ointment.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('doosje');
+        req.onsuccess = () => {
+          const tx = req.result.transaction(['meds', 'logs'], 'readwrite');
+          const [meds, logs] = [tx.objectStore('meds'), tx.objectStore('logs')];
+          const med = meds.get('cr');
+          med.onsuccess = () => {
+            const look = { ...med.result.look, b: '#4C8FE0' };
+            meds.put({ ...med.result, id: 'hc', name: 'Hand cream', look });
+            logs.put({
+              id: 'hc1',
+              medId: 'hc',
+              day: '2026-12-25',
+              moment: null,
+              status: 'taken',
+              amount: 1,
+              spots: ['Left hand', 'Right hand'],
+              at: '2026-12-25T09:00:00.000Z',
+            });
+          };
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(figure.getByRole('listitem')).toHaveCount(2);
+  await expect(figure.locator('.area.on')).toHaveCount(3);
+  await expect(figure.locator('pattern')).toHaveCount(1);
+  await expect(figure.locator('pattern rect')).toHaveCount(2);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('explains only the circles that are used in the week by medicine', async ({ page }) => {
@@ -435,7 +479,7 @@ test('goes back a day on Today to log what was missed', async ({ page }) => {
   await openSeeded(page);
   await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Previous day' }).click();
-  await expect(page.getByRole('heading', { name: 'Tuesday' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tuesday', exact: true })).toBeVisible();
   await expect(page.getByText('Tuesday 22 December')).toBeVisible();
   const missed = page.getByRole('button', { name: 'Iron drops 20 drops, missed' });
   await missed.click();
@@ -443,7 +487,7 @@ test('goes back a day on Today to log what was missed', async ({ page }) => {
   await page.getByRole('button', { name: 'Log Cough syrup' }).click();
   await expect(page.getByText('1× that day')).toBeVisible();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next day' }).click();
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByText('1 of 6 done')).toBeVisible();
 
   await page.getByRole('link', { name: 'Week' }).click();
@@ -460,16 +504,16 @@ test('opens the list of a day from its date in the week view', async ({ page }) 
     await page.getByRole('button', { name: view }).click();
     await expect(page.getByRole('link', { name: /^All of/ })).toHaveCount(5);
     await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
-    await expect(page.getByRole('heading', { name: 'Tuesday' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tuesday', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Iron drops 20 drops, missed' })).toBeVisible();
     await page.getByRole('button', { name: 'Previous day' }).click();
-    await expect(page.getByRole('heading', { name: 'Monday' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Monday', exact: true })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole('heading', { name: 'This week', exact: true })).toBeVisible();
   }
   await page.getByRole('link', { name: 'All of Tuesday 22 December' }).click();
   await page.getByRole('link', { name: 'Today' }).click();
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
 });
 
 /** Swipes with a finger, starting in the middle of something that a tap would act on. */
@@ -571,7 +615,7 @@ test('logs days from before a medicine was added, with an earlier start', async 
 
   await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Previous day' }).click();
-  await expect(page.getByRole('heading', { name: 'Yesterday' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Yesterday', exact: true })).toBeVisible();
   // Not called missed: the app didn't know about it yet.
   await page.getByRole('button', { name: 'Zinc 1 tablet', exact: true }).click();
   await page.getByRole('button', { name: 'Morning All 4 done' }).click();
@@ -1027,7 +1071,7 @@ test('chooses the color of the letters, and goes back to automatic', async ({ pa
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: 'Save medicine' }).click();
   // Saving goes back to Today by itself; reload only after that.
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await page.reload();
   const today = page
     .getByRole('button', { name: /^Vitamin D3/ })

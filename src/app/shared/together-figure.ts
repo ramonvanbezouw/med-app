@@ -20,7 +20,7 @@ let nextId = 0;
 
 /**
  * One body with everything that was used on it, each in its own color. A part with more than one
- * medicine is striped in their colors.
+ * medicine is striped in their colors, mirrored on the left and the right.
  */
 @Component({
   selector: 'app-together-figure',
@@ -43,7 +43,7 @@ let nextId = 0;
             [attr.width]="s.width"
             height="10"
             patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
+            [attr.patternTransform]="s.turn"
           >
             @for (c of s.bands; track $index) {
               <rect [attr.x]="c.x" [attr.width]="stripe + 0.3" height="10" [style.fill]="c.color" />
@@ -169,6 +169,8 @@ export class TogetherFigure {
       .map(([name, colors]) => ({
         id: this.idOf(name) + 'S',
         width: colors.length * STRIPE,
+        // The left side mirrors the right one.
+        turn: `${name.startsWith('Left') ? 'scale(-1 1) ' : ''}rotate(45)`,
         bands: colors.map((color, i) => ({ color, x: i * STRIPE })),
       })),
   );
