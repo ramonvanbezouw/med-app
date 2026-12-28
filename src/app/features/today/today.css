@@ -113,12 +113,18 @@
   background: var(--acc);
   color: var(--on-acc);
 }
-/* As wide as the circles above it. */
+.quick {
+  display: flex;
+}
+/* A wide target, with the plus right below the circles above it. */
 .add {
   flex: none;
-  width: 28px;
+  width: 56px;
+  margin-right: -14px;
   display: grid;
   place-items: center;
+  border: 0;
+  background: none;
   color: var(--acc);
 }
 /* A finished moment, folded into one line. */

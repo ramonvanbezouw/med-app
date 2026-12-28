@@ -137,6 +137,29 @@ test('asks where an ointment was used, and an undo removes the use', async ({ pa
   await expect(page.getByText('1× today')).toBeVisible();
 });
 
+test('shows the uses of a "whenever you like" medicine on Today', async ({ page }) => {
+  await openSeeded(page);
+  const row = (uses: string) => page.getByRole('button', { name: `Cough syrup ${uses}× today` });
+  // Nothing to look at yet, so this logs the first one.
+  await row('0').click();
+  await expect(row('1')).toBeVisible();
+  // One use opens right away, and nothing is added.
+  await row('1').click();
+  const use = page.getByRole('dialog', { name: 'Change this use' });
+  await expect(use.getByLabel('When did you use it?')).toHaveValue('15:00');
+  await page.keyboard.press('Escape');
+  await expect(use).toBeHidden();
+  await expect(row('1')).toBeVisible();
+  // More of them are listed first.
+  await page.getByRole('button', { name: 'Log Cough syrup' }).click();
+  await row('2').click();
+  const list = page.getByRole('dialog', { name: 'Cough syrup' });
+  await expect(list.getByRole('button', { name: /^Change .*15:00/ })).toHaveCount(2);
+  await list.getByRole('button', { name: 'Remove' }).first().click();
+  await list.getByRole('button', { name: 'Close' }).click();
+  await expect(row('1')).toBeVisible();
+});
+
 test('corrects a missed dose in the week view', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Week' }).click();
@@ -745,7 +768,7 @@ test('lists uses outside a schedule in the week by time of day', async ({ page }
   await openSeeded(page);
   for (const uses of ['1× today', '2× today']) {
     await page.getByRole('button', { name: 'Log Cough syrup' }).click();
-    await expect(page.getByRole('button', { name: `Log Cough syrup ${uses}` })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Cough syrup ${uses}` })).toBeVisible();
   }
   await page.getByRole('link', { name: 'Week' }).click();
   await page.getByRole('button', { name: 'By time of day' }).click();

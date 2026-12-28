@@ -5,13 +5,14 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
 import { Logger } from '../../core/logger';
-import { MOMENTS, MOMENT_LABEL, Med, Moment, timeOf } from '../../core/models';
+import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
 import { Slot, doseText, logText } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
@@ -19,10 +20,11 @@ import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { Swipe } from '../../shared/swipe';
+import { DaySheet } from '../log/day-sheet';
 
 @Component({
   selector: 'app-today',
-  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe],
+  imports: [RouterLink, Icon, MedIcon, AppMark, Called, Swipe, DaySheet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.css',
@@ -85,8 +87,11 @@ export class TodayPage {
     this.store
       .meds()
       .filter((m) => m.extra && (!m.stopped || this.day() < m.stopped))
-      .map((med) => ({ med, uses: this.store.extras(med.id, this.day()).length })),
+      .map((med) => ({ med, uses: this.store.extras(med.id, this.day()) })),
   );
+
+  /** The medicine whose uses of the day are listed. */
+  protected readonly listed = signal<Med | null>(null);
 
   /** What happened in a moment once everything in it is logged, or null before that. */
   private outcome(slots: readonly Slot[]): { text: string; taken: number } | null {
@@ -144,6 +149,13 @@ export class TodayPage {
     const log = this.slots().find((x) => x.med.id === s.med.id && x.moment === s.moment)?.log;
     const folded = this.groups().some((g) => g.moment === s.moment && g.done);
     if (log && folded) this.logger.offerUndo(s.med, log);
+  }
+
+  /** Shows what was logged: the use itself, or all of them. Without any, there is only logging. */
+  protected view(med: Med, uses: readonly Log[]): void {
+    if (!uses.length) this.log(med);
+    else if (uses.length === 1) this.logger.editRequest.set(uses[0]);
+    else this.listed.set(med);
   }
 
   protected log(med: Med): void {
