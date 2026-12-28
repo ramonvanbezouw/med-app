@@ -52,7 +52,6 @@ export const SHAPES = [
   'ear',
   'patch',
   'syringe',
-  'brush',
   'toothbrush',
   'floss',
   'pick',

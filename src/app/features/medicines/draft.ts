@@ -56,7 +56,6 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   patch: [{ shape: 'patch', label: 'Patch' }],
   injection: [{ shape: 'syringe', label: 'Syringe' }],
   teeth: [
-    { shape: 'brush', label: 'Interdental' },
     { shape: 'pick', label: 'Soft pick' },
     { shape: 'floss', label: 'Floss' },
     { shape: 'toothbrush', label: 'Toothbrush' },
@@ -76,7 +75,7 @@ export const LOOK_FOR: Record<MedType, Look> = {
   ear: { shape: 'ear', a: orange, b: lightBlue, text: '' },
   patch: { shape: 'patch', a: mint, b: teal, text: '' },
   injection: { shape: 'syringe', a: pink, b: red, text: '' },
-  teeth: { shape: 'brush', a: blue, b: mint, text: '' },
+  teeth: { shape: 'pick', a: blue, b: mint, text: '' },
 };
 
 export function newDraft(today: Day): Draft {

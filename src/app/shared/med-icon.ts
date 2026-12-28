@@ -61,11 +61,6 @@ const PARTS: Record<Shape, { a: string; b: string; turn?: string }> = {
     b: 'M10-1.3H20.5V1.3H10ZM-12-10H-8.5V10H-12V2.4H-16.5V6.5H-20V-6.5H-16.5V-2.4H-12Z',
     turn: 'rotate(-45)',
   },
-  brush: {
-    a: 'M-15-6H-3Q0-6 1.5-3.5L3 0 1.5 3.5Q0 6-3 6H-15A6 6 0 0 1-15-6Z',
-    b: 'M2-1.3H5V-8.5H7.8V-1.3H9.4V-7.5H12.2V-1.3H13.8V-6.5H16.6V-1.3H18.2V-5.5H21V5.5H18.2V1.3H16.6V6.5H13.8V1.3H12.2V7.5H9.4V1.3H7.8V8.5H5V1.3H2Z',
-    turn: 'rotate(-45)',
-  },
   pick: {
     a: 'M-15.5-6.5Q-5-6 2-2V2Q-5 6-15.5 6.5A4.5 4.5 0 0 1-20 2V-2A4.5 4.5 0 0 1-15.5-6.5Z',
     b: 'M1.5 -2L3.5 -1.5L4 -2.9L6.2 -1.4L6.7 -1.4L7.2 -2.6L9.4 -1.2L9.9 -1.2L10.4 -2.4L12.6 -1.1L13.1 -1.1L13.6 -2.2L15.8 -1L16.3 -.9L16.8 -1.9L19 -.8L21 -.7A.7 .7 0 0 1 21 .7L19 .8L16.8 1.9L16.3 .9L15.8 1L13.6 2.2L13.1 1.1L12.6 1.1L10.4 2.4L9.9 1.2L9.4 1.2L7.2 2.6L6.7 1.4L6.2 1.4L4 2.9L3.5 1.5L1.5 2Z',
@@ -206,7 +201,6 @@ export class MedIcon {
         return whole(4.6, 13, on(b));
       case 'syringe':
         return whole(4, 11.5, on(a));
-      case 'brush':
       case 'pick':
         return whole(3.6, t.length > 1 ? 9 : 10.5, on(a)).map((c) => ({ ...c, x: -8.5 }));
       case 'toothbrush':
