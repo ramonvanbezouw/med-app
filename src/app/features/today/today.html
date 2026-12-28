@@ -160,6 +160,13 @@
       </div>
     </section>
   }
+
+  @if (onBodies().length) {
+    <section>
+      <h2 class="group-title">Where, {{ title().toLowerCase() }}</h2>
+      <div class="card"><app-together-figure [items]="onBodies()" /></div>
+    </section>
+  }
 </div>
 @if (listed(); as m) {
   <app-day-sheet [med]="m" [day]="day()" (closed)="listed.set(null)" />
