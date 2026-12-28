@@ -91,7 +91,7 @@ test('asks which eye drops were for, and starts with the same side next time', a
   await expect(page.getByRole('button', { name: 'Tears 1 drop, left eye' })).toBeVisible();
 });
 
-test('adds a soft pick under body care', async ({ page }) => {
+test('adds an interdental pick under body care', async ({ page }) => {
   await page.goto('/#/medicines/new');
   await page.getByRole('button', { name: 'Teeth' }).click();
   await expect(page.getByRole('button', { name: 'Body care' })).toHaveAttribute(
@@ -101,7 +101,7 @@ test('adds a soft pick under body care', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Soft picks');
   await page.getByLabel('Size (optional)').fill('0.4 mm');
   await page.getByRole('button', { name: /^Next/ }).click();
-  await page.getByRole('button', { name: 'Soft pick' }).click();
+  await page.getByRole('button', { name: 'Interdental' }).click();
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await page.getByRole('link', { name: 'Today' }).click();
