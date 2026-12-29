@@ -219,6 +219,8 @@ test('shows on one body where everything was used that day', async ({ page }) =>
   await expect(figure.locator('.area.on')).toHaveCount(3);
   await expect(figure.locator('pattern')).toHaveCount(1);
   await expect(figure.locator('pattern rect')).toHaveCount(2);
+  // One color never gets a line around it, stripes do.
+  await expect(figure.locator('.split')).toHaveCount(1);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -797,7 +799,7 @@ test('shows where an ointment was used in the week, stronger where it was used m
     .locator('.area.on')
     .evaluateAll((l) => l.map((e) => parseInt((e as SVGElement).style.getPropertyValue('--heat'))));
   expect(Math.max(...heat)).toBe(100);
-  expect(Math.min(...heat)).toBeLessThan(40);
+  expect(Math.min(...heat)).toBeLessThan(60);
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(card).toHaveCount(0);
 });

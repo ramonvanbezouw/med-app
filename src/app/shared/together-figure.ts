@@ -12,6 +12,7 @@ import {
   HEAD_OUTLINE,
 } from './body-shape';
 import { Called } from './called';
+import { isLight } from './colors';
 
 /** Width of one stripe, in the units of the drawing. */
 const STRIPE = 5;
@@ -54,13 +55,30 @@ let nextId = 0;
       @for (side of sides(); track side.id) {
         <g [attr.transform]="'translate(' + side.x + ' 0)'">
           <g [attr.clip-path]="'url(#' + uid + side.clip + ')'">
-            @for (a of side.areas; track a.name) {
-              <path class="area" [attr.d]="a.path" />
+            <!-- Under a colored head it would shine through along the neck. -->
+            @if (side.id !== 'head' || !side.areas[0].fill) {
+              <path class="body" [attr.d]="side.outline" />
             }
+            <clipPath [attr.id]="uid + side.id + 'S'"><path [attr.d]="side.striped" /></clipPath>
             @for (a of side.areas; track a.name) {
+              @if (a.split) {
+                <path
+                  class="split"
+                  [attr.d]="a.split"
+                  [attr.clip-path]="'url(#' + uid + side.id + 'S)'"
+                />
+              }
               @if (a.fill) {
+                <path
+                  class="area on"
+                  [class.pale]="a.pale"
+                  [style.fill]="a.fill"
+                  [style.stroke]="a.pale ? null : a.fill"
+                  [attr.d]="a.path"
+                />
+              }
+              @if (a.pale) {
                 <clipPath [attr.id]="uid + a.id"><path [attr.d]="a.path" /></clipPath>
-                <path class="area on" [style.fill]="a.fill" [attr.d]="a.path" />
                 <path
                   class="edge"
                   [attr.d]="side.outline"
@@ -75,7 +93,7 @@ let nextId = 0;
     <ul>
       @for (i of items(); track i.med.id) {
         <li>
-          <i [style.background]="i.med.look.b"></i>
+          <i [class.pale]="isLight(i.med.look.b)" [style.background]="i.med.look.b"></i>
           <span>
             <b>{{ i.med | called }}</b>
             <span class="soft">{{ text(i.spots) }}</span>
@@ -92,12 +110,21 @@ let nextId = 0;
     ul {
       grid-area: 1 / 1;
     }
-    .area {
+    .body {
       fill: var(--shell-faint);
-      stroke: var(--card);
-      stroke-width: 1.3;
     }
-    .area.on,
+    /* A bit over the neighbors, or a hairline would show between two of the same color. */
+    .area {
+      stroke-width: 1;
+    }
+    /* A thin line where stripes meet other stripes: each would run on into the next. */
+    .split {
+      fill: none;
+      stroke: var(--card);
+      stroke-width: 3.4;
+    }
+    /* White would look like a hole in the body. */
+    .area.pale,
     .edge {
       stroke: color-mix(in srgb, var(--ink) 65%, var(--card));
       stroke-width: 2;
@@ -123,8 +150,10 @@ let nextId = 0;
       width: 18px;
       height: 18px;
       margin-top: 1px;
-      border: 1.5px solid color-mix(in srgb, var(--ink) 65%, var(--card));
       border-radius: 50%;
+    }
+    i.pale {
+      border: 1.5px solid color-mix(in srgb, var(--ink) 65%, var(--card));
     }
     li > span {
       min-width: 0;
@@ -147,6 +176,7 @@ export class TogetherFigure {
 
   protected readonly uid = `together${nextId++}`;
   protected readonly text = spotsText;
+  protected readonly isLight = isLight;
   protected readonly stripe = STRIPE;
   protected readonly scale = 0.86;
   protected readonly width = BODY_WIDTH;
@@ -175,7 +205,26 @@ export class TogetherFigure {
       })),
   );
   protected readonly sides = computed(() => {
-    const areas = BODY_AREAS.map((a) => ({ ...a, id: this.idOf(a.name), fill: this.fill(a.name) }));
+    const areas = BODY_AREAS.map((a) => ({
+      ...a,
+      id: this.idOf(a.name),
+      fill: this.fill(a.name),
+      pale: this.colors().get(a.name)?.some(isLight) ?? false,
+      stripes: this.stripesOf(a.name),
+    }))
+      // The same stripes together, and outlined ones last: no neighbor may cover their edge.
+      .sort((a, b) => Number(a.pale) - Number(b.pale) || a.stripes.localeCompare(b.stripes));
+    /** Adds what is needed for the lines around parts with the same stripes. */
+    const withLines = (all: typeof areas) => ({
+      striped: this.join(all.filter((a) => a.stripes)),
+      areas: all.map((a, i) => ({
+        ...a,
+        split:
+          a.stripes && !a.pale && a.stripes !== all[i - 1]?.stripes
+            ? this.join(all.filter((b) => b.stripes === a.stripes))
+            : null,
+      })),
+    });
     const isHead = (a: { name: string }) => a.name === 'Head';
     return [
       {
@@ -183,14 +232,14 @@ export class TogetherFigure {
         clip: 'f',
         x: FRONT_X,
         outline: BODY_OUTLINE,
-        areas: areas.filter((a) => !a.back && !isHead(a)),
+        ...withLines(areas.filter((a) => !a.back && !isHead(a))),
       },
       {
         id: 'back',
         clip: 'b',
         x: BACK_X,
         outline: BACK_OUTLINE,
-        areas: areas.filter((a) => a.back),
+        ...withLines(areas.filter((a) => a.back)),
       },
       // Last, in front of the neck.
       {
@@ -198,11 +247,19 @@ export class TogetherFigure {
         clip: 'h',
         x: FRONT_X,
         outline: HEAD_OUTLINE,
-        areas: areas.filter(isHead).map((a) => ({ ...a, path: HEAD_OUTLINE })),
+        ...withLines(areas.filter(isHead).map((a) => ({ ...a, path: HEAD_OUTLINE }))),
       },
     ];
   });
 
+  private join(areas: readonly { path: string }[]): string {
+    return areas.map((a) => a.path).join('');
+  }
+  /** What tells the stripes on one part from those on another, or '' without stripes. */
+  private stripesOf(name: string): string {
+    const colors = this.colors().get(name) ?? [];
+    return colors.length > 1 ? colors.join() : '';
+  }
   private idOf(name: string): string {
     return name.replaceAll(' ', '');
   }
