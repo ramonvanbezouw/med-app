@@ -121,3 +121,41 @@ b {
   gap: 6px;
   margin-top: 18px;
 }
+.tsteps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.tsteps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.tsteps .grow {
+  display: grid;
+}
+.tsteps b {
+  font-weight: 500;
+}
+.tsteps .now b {
+  font-weight: 600;
+}
+.nr {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--shell);
+  font-size: 14px;
+  font-weight: 600;
+}
+.past .nr {
+  background: var(--acc-soft);
+}
+.now .nr {
+  background: var(--acc);
+  color: var(--on-acc);
+}

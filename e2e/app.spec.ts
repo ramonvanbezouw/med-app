@@ -115,7 +115,6 @@ test('keeps a patch in one place, and shows where the last one was', async ({ pa
   await page.getByLabel('Name', { exact: true }).fill('Plaster');
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: /^Next/ }).click();
-  await expect(page.getByRole('button', { name: 'Tapering off' })).toHaveCount(0);
   await page.getByRole('switch', { name: /^Also use whenever/ }).check();
   await page.getByRole('button', { name: 'Save medicine' }).click();
   await expect(page.getByText('Morning, every day')).toBeVisible();
@@ -459,6 +458,50 @@ test('shows the friendly name everywhere, and the full name on its own page', as
   await page.getByLabel('Friendly name').fill('');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Prednisolone' })).toBeVisible();
+});
+
+test('tapers off an ointment in steps with their own days', async ({ page }) => {
+  await openSeeded(page);
+  await page.getByRole('link', { name: 'Medicines' }).click();
+  await page.getByRole('link', { name: /^Ointment/ }).click();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Tapering off' }).click();
+  const [one, two, three] = [1, 2, 3].map((n) =>
+    page.getByRole('group', { name: `Step ${n}`, exact: true }),
+  );
+  await one.getByRole('button', { name: 'Morning', exact: true }).click();
+  await two.getByRole('button', { name: /^2 Every day/ }).click();
+  await two.getByRole('button', { name: 'Morning', exact: true }).click();
+  await two.getByRole('button', { name: 'Every other day', exact: true }).click();
+  // Counting on by the day doesn't turn into weeks at 7.
+  await two.getByRole('button', { name: 'Days', exact: true }).click();
+  await two.getByLabel('Length', { exact: true }).fill('7');
+  await two.getByRole('button', { name: 'More, Length' }).click();
+  await expect(two.getByRole('button', { name: /Bedtime 8 days/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Add a step' }).click();
+  await three.getByRole('button', { name: 'Certain days' }).click();
+  await three.getByRole('button', { name: 'Weeks', exact: true }).click();
+  await expect(three.getByRole('button', { name: /^3 Mon and Thu Bedtime 8 weeks/ })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await page.getByRole('switch', { name: /^Schedule is optional/ }).uncheck();
+  await page.getByRole('button', { name: 'Save medicine' }).click();
+
+  await expect(page.getByText('Step 1 of 3, every day')).toBeVisible();
+  await expect(page.getByText('1 Jan to 8 Jan')).toBeVisible();
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByRole('button', { name: /^Ointment Routine, step 1 of 3/ })).toBeVisible();
+  // The step changes on Friday: every other day from then on.
+  await page.getByRole('link', { name: 'Week' }).click();
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await expect(
+    page.getByRole('button', { name: /^Ointment, Friday 1.*still to come/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Ointment, Saturday 2.*nothing planned/ }),
+  ).toBeVisible();
 });
 
 test('changing a schedule leaves the past alone', async ({ page }) => {

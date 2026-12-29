@@ -73,6 +73,12 @@ export interface Look {
 export interface Step {
   amount: number;
   days: number;
+  /** Taper only, with its own schedule per step. Without it, `amount` goes for all moments. */
+  doses?: Partial<Record<Moment, number>>;
+  /** Taper only: once every so many days, counted from the start of the step. */
+  every?: number;
+  /** Taper only: on these days of the week, instead of `every`. */
+  weekdays?: number[];
 }
 
 /** `needed` plans nothing: used whenever you like, or not at all when `extra` is off. */

@@ -71,15 +71,17 @@ it('keeps an optional schedule and extra uses apart, and changes them from today
   expect(draftOf(required).optional).toBe(false);
 });
 
-it('gives topicals extra uses and no taper', () => {
+it('gives topicals extra uses, and keeps a taper', () => {
   const d = withType(withKind(base, 'taper', today), 'topical');
-  expect(d).toMatchObject({ extra: true, kind: 'daily' });
+  expect(d).toMatchObject({ extra: true, kind: 'taper' });
 });
 
-it('gives a patch no taper, but keeps the amounts of an inhaler', () => {
-  const taper = withKind(base, 'taper', today);
-  expect(withType(taper, 'patch')).toMatchObject({ extra: false, kind: 'daily' });
-  expect(withType(taper, 'inhaler').kind).toBe('taper');
+it('keeps the steps of a taper for another type, with amounts only where they count', () => {
+  const taper = withKind({ ...base, doses: { morning: 2 } }, 'taper', today);
+  expect(withType(taper, 'inhaler').steps[0].doses).toEqual({ morning: 2 });
+  const patch = withType(taper, 'patch');
+  expect(patch).toMatchObject({ extra: false, kind: 'taper' });
+  expect(patch.steps[0].doses).toEqual({ morning: 1 });
   expect(scheduleProblem({ ...withType(base, 'injection'), doses: { morning: 1 } })).toBe('');
 });
 
@@ -113,4 +115,35 @@ it('keeps its place in the list, unless it moves to another category', () => {
   const moved = toMed({ ...draftOf(med), category: 'care' }, 'm', today, med);
   expect(moved.category).toBe('care');
   expect(moved.order).toBeUndefined();
+});
+
+it('leaves a taper from an earlier version as it was when nothing in it changes', () => {
+  const med = toMed(base, 'm', today);
+  med.plans = [
+    {
+      ...med.plans[0],
+      kind: 'taper',
+      doses: { morning: 1, dinner: 1 },
+      steps: [2, 1].map((amount) => ({ amount, days: 3 })),
+    },
+  ];
+  const d = draftOf(med);
+  expect(d.steps.map((s) => s.doses)).toEqual([
+    { morning: 2, dinner: 2 },
+    { morning: 1, dinner: 1 },
+  ]);
+  expect(toMed({ ...d, notes: 'x' }, 'm', '2026-12-29', med).plans).toEqual(med.plans);
+  d.steps[1] = { ...d.steps[1], every: 2 };
+  expect(toMed(d, 'm', '2026-12-29', med).plans).toHaveLength(2);
+});
+
+it('asks for what is missing in a step of a taper', () => {
+  const d = withKind(base, 'taper', today);
+  expect(scheduleProblem(d)).toBe('');
+  const [a, b] = d.steps;
+  expect(scheduleProblem({ ...d, steps: [a, { ...b, doses: {} }] })).toContain('moment for step 2');
+  expect(scheduleProblem({ ...d, steps: [{ ...a, weekdays: [] }, b] })).toContain('day for step 1');
+  expect(scheduleProblem({ ...d, steps: [{ ...a, doses: { morning: 0 } }] })).toContain(
+    'above zero',
+  );
 });

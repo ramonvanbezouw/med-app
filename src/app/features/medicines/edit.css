@@ -257,3 +257,55 @@ small {
   margin-top: 6px;
   font-size: 14px;
 }
+.tstep:first-of-type {
+  margin-top: 14px;
+}
+.thead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.thead .grow {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+.thead b {
+  font-weight: 600;
+}
+.nr {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--shell);
+  font-size: 14px;
+  font-weight: 600;
+}
+[aria-expanded='true'] .nr {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.tbody {
+  padding-bottom: 8px;
+}
+.tbody h3 {
+  margin: 12px 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.tbody .days {
+  margin-top: 8px;
+}
+.flat {
+  margin-top: 0;
+  justify-content: flex-start;
+  gap: 14px;
+}

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Step } from '../core/models';
-import { num, stepsLength } from '../core/schedule';
+import { Plan } from '../core/models';
+import { daysText, perWeek, stepRhythm } from '../core/schedule';
 
-/** The steps of a taper as a staircase: one bar per day, or per step when it takes long. */
+/** The steps of a taper as a staircase: one numbered bar per step, as wide as it takes. */
 @Component({
   selector: 'app-stairs',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,36 +56,27 @@ import { num, stepsLength } from '../core/schedule';
   `,
 })
 export class Stairs {
-  readonly steps = input.required<readonly Step[]>();
+  readonly plan = input.required<Pick<Plan, 'doses' | 'steps'>>();
   /** Days since the start; leave out while editing. */
   readonly day = input<number | null>(null);
   readonly height = input(78);
 
   protected readonly bars = computed(() => {
-    const steps = this.steps();
+    const plan = this.plan();
     const now = this.day();
-    const max = Math.max(...steps.map((s) => s.amount), 0.001);
-    const perDay = stepsLength(steps) <= 12;
+    const max = Math.max(...plan.steps.map((s) => perWeek(plan, s)), 0.001);
     let at = 0;
-    return steps.flatMap((s) =>
-      Array.from({ length: perDay ? s.days : 1 }, () => {
-        const days = perDay ? 1 : s.days;
-        const state = now === null || now < at ? '' : now >= at + days ? 'past' : 'now';
-        at += days;
-        return {
-          amount: s.amount,
-          days,
-          state,
-          share: (s.amount / max) * 100,
-          text: num(s.amount),
-        };
-      }),
-    );
+    return plan.steps.map((s, i) => {
+      const last = i === plan.steps.length - 1;
+      const state = now === null || now < at ? '' : now >= at + s.days && !last ? 'past' : 'now';
+      at += s.days;
+      const amount = perWeek(plan, s);
+      return { amount, days: s.days, state, share: (amount / max) * 100, text: String(i + 1) };
+    });
   });
-
   protected readonly label = computed(() =>
-    this.steps()
-      .map((s) => `${num(s.amount)} for ${s.days} ${s.days === 1 ? 'day' : 'days'}`)
-      .join(', then '),
+    this.plan()
+      .steps.map((s, i) => `Step ${i + 1}: ${stepRhythm(s)} for ${daysText(s.days)}`)
+      .join(', '),
   );
 }
