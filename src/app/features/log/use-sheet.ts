@@ -18,6 +18,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { TimeField } from '../../shared/time-field';
 import { WhereField } from '../../shared/where-field';
+import { tr } from '../../core/i18n';
 
 /** Everything about one logged use, from any day, to look at and to change. */
 @Component({
@@ -25,7 +26,7 @@ import { WhereField } from '../../shared/where-field';
   imports: [Sheet, MedIcon, WhereField, TimeField, AmountField, Called],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-sheet label="Change this use" (closed)="closed.emit()">
+    <app-sheet [label]="tr('Change this use')" (closed)="closed.emit()">
       @if (med(); as m) {
         <div class="sheet-head">
           <app-med-icon [look]="m.look" [size]="48" />
@@ -50,7 +51,7 @@ import { WhereField } from '../../shared/where-field';
               [attr.aria-pressed]="status() === 'skipped'"
               (click)="status.set('skipped')"
             >
-              Skipped it
+              {{ tr('Skipped it') }}
             </button>
           </div>
         }
@@ -58,15 +59,17 @@ import { WhereField } from '../../shared/where-field';
           @if (whereOf(m)) {
             <app-where-field [med]="m" [(spots)]="spots" />
           }
-          <app-time-field label="When did you use it?" [(time)]="time" />
+          <app-time-field [label]="tr('When did you use it?')" [(time)]="time" />
           @if (isCounted(m)) {
             <app-amount-field class="amount" [med]="m" [(amount)]="amount" />
           }
         }
         <button type="button" class="btn wide" [disabled]="incomplete()" (click)="save()">
-          Save
+          {{ tr('Save') }}
         </button>
-        <button type="button" class="link-btn danger" (click)="remove()">Remove this log</button>
+        <button type="button" class="link-btn danger" (click)="remove()">
+          {{ tr('Remove this log') }}
+        </button>
       }
     </app-sheet>
   `,
@@ -91,6 +94,7 @@ import { WhereField } from '../../shared/where-field';
   `,
 })
 export class UseSheet {
+  protected readonly tr = tr;
   private readonly store = inject(Store);
   private readonly logger = inject(Logger);
   readonly log = input.required<Log>();
@@ -106,7 +110,7 @@ export class UseSheet {
   protected readonly spots = linkedSignal(() => this.log().spots);
   protected readonly when = computed(() => {
     const { day, moment } = this.log();
-    return `${longDay(day)}, ${moment ? MOMENT_LABEL[moment].toLowerCase() : 'extra'}`;
+    return `${longDay(day)}, ${moment ? tr(MOMENT_LABEL[moment]).toLowerCase() : tr('extra')}`;
   });
   protected readonly incomplete = computed(() => {
     const med = this.med();

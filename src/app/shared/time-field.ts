@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { Picker } from './picker';
+import { tr } from '../core/i18n';
 
 let nextId = 0;
 
@@ -9,7 +10,7 @@ let nextId = 0;
   imports: [Picker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label [attr.for]="uid">{{ label() }}</label>
+    <label [attr.for]="uid">{{ label() || tr('Time') }}</label>
     <input
       type="time"
       appPicker
@@ -35,7 +36,9 @@ let nextId = 0;
   `,
 })
 export class TimeField {
+  protected readonly tr = tr;
   readonly time = model.required<string | null>();
-  readonly label = input('Time');
+  /** "Time" when left out. */
+  readonly label = input('');
   protected readonly uid = `time${nextId++}`;
 }

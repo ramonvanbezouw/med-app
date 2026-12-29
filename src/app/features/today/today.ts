@@ -23,6 +23,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { TogetherFigure } from '../../shared/together-figure';
 import { Swipe } from '../../shared/swipe';
 import { DaySheet } from '../log/day-sheet';
+import { tr } from '../../core/i18n';
 
 @Component({
   selector: 'app-today',
@@ -32,6 +33,7 @@ import { DaySheet } from '../log/day-sheet';
   styleUrl: './today.css',
 })
 export class TodayPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly logger = inject(Logger);
   protected readonly update = inject(UpdateService);
@@ -49,7 +51,7 @@ export class TodayPage {
   protected readonly past = computed(() => this.day() < this.store.today());
   protected readonly title = computed(() => {
     const [day, today] = [this.day(), this.store.today()];
-    return day < addDays(today, -1) ? WEEKDAYS[weekday(day)] : relativeDay(day, today);
+    return day < addDays(today, -1) ? tr(WEEKDAYS[weekday(day)]) : relativeDay(day, today);
   });
   protected readonly date = computed(() => longDay(this.day()));
   private readonly slots = computed(() =>
@@ -58,7 +60,7 @@ export class TodayPage {
   protected readonly groups = computed(() =>
     MOMENTS.map((m) => ({
       moment: m,
-      label: MOMENT_LABEL[m],
+      label: tr(MOMENT_LABEL[m]),
       slots: this.slots().filter((s) => s.moment === m),
     }))
       .filter((g) => g.slots.length)
@@ -76,8 +78,8 @@ export class TodayPage {
   protected readonly doneText = doneText;
   protected readonly left = computed(() => this.count('open') + this.count('missed'));
   protected readonly leftText = computed(() => {
-    if (!this.left()) return 'Nothing left';
-    return `${this.left()} ${this.past() ? 'not logged' : 'to go'}`;
+    if (!this.left()) return tr('Nothing left');
+    return tr(this.past() ? '{0} not logged' : '{0} to go', this.left());
   });
   /** One block per dose: first what's taken, then skipped, then what's left. */
   protected readonly blocks = computed(() => [
@@ -115,11 +117,11 @@ export class TodayPage {
     const skipped = slots.filter((s) => s.status === 'skipped').length;
     const had = slots.filter((s) => s.status === 'taken');
     const taken = had.length;
-    const word = taken ? doneText(had.map((s) => s.med)) : 'skipped';
+    const word = taken ? doneText(had.map((s) => s.med)) : tr('skipped');
     if (taken + skipped < slots.length) return null;
-    if (taken && skipped) return { text: `${taken} ${word}, ${skipped} skipped`, taken };
+    if (taken && skipped) return { text: `${taken} ${word}, ${tr('{0} skipped', skipped)}`, taken };
     if (slots.length === 1) return { text: word[0].toUpperCase() + word.slice(1), taken };
-    return { text: `All ${slots.length} ${word}`, taken };
+    return { text: tr('All {0} {1}', slots.length, word), taken };
   }
 
   protected isOpen(moment: Moment): boolean {
@@ -138,17 +140,16 @@ export class TodayPage {
   }
 
   protected detail(s: Slot): string {
-    if (s.status === 'skipped') return 'Skipped';
+    if (s.status === 'skipped') return tr('Skipped');
     if (s.log?.spots.length) return logText(s.med, s.log, doseText(s));
     const t = taperStep(s.med, s.day);
     const step = !t
       ? ''
       : t.isNew && !this.past()
-        ? `, step ${t.n} of ${t.of} starts today`
-        : `, step ${t.n} of ${t.of}`;
-    return (
-      doseText(s) + (s.optional ? ', optional' : s.status === 'missed' ? ', missed' : '') + step
-    );
+        ? `, ${tr('step {0} of {1} starts today', t.n, t.of)}`
+        : `, ${tr('step {0} of {1}', t.n, t.of)}`;
+    const note = s.optional ? tr('optional') : s.status === 'missed' ? tr('missed') : '';
+    return doseText(s) + (note && `, ${note}`) + step;
   }
 
   protected go(days: number): void {

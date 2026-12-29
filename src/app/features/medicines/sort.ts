@@ -16,6 +16,7 @@ import { Med, callName } from '../../core/models';
 import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
+import { tr } from '../../core/i18n';
 
 /** Near the top or bottom of the screen, a drag scrolls the page along. */
 const EDGE = 110;
@@ -43,7 +44,7 @@ interface Drag {
           <button
             type="button"
             class="icon-btn"
-            [attr.aria-label]="'Move ' + (m | called)"
+            [attr.aria-label]="tr('Move {0}', m | called)"
             (pointerdown)="start($event, i)"
             (pointermove)="move($event)"
             (pointerup)="drop()"
@@ -89,6 +90,7 @@ interface Drag {
   `,
 })
 export class Sort {
+  protected readonly tr = tr;
   readonly meds = input.required<readonly Med[]>();
   readonly sorted = output<Med[]>();
 
@@ -182,7 +184,7 @@ export class Sort {
     const [med] = order.splice(from, 1);
     order.splice(to, 0, med);
     this.order.set(order);
-    this.said.set(`${callName(med)} is now ${to + 1} of ${order.length}`);
+    this.said.set(tr('{0} is now {1} of {2}', callName(med), to + 1, order.length));
     this.sorted.emit(order);
   }
 

@@ -1,11 +1,11 @@
 <div class="page">
   <header class="top">
-    <a class="icon-btn" routerLink="/inventory" aria-label="Back to inventory">
+    <a class="icon-btn" routerLink="/inventory" [attr.aria-label]="tr('Back to inventory')">
       <app-icon name="back" />
     </a>
     <span class="grow"></span>
     @if (med()) {
-      <a class="link-btn" [routerLink]="['/medicines', id()]">About this medicine</a>
+      <a class="link-btn" [routerLink]="['/medicines', id()]">{{ tr('About this medicine') }}</a>
     }
   </header>
 
@@ -24,26 +24,28 @@
         <li>
           <button type="button" class="card" (click)="open.set({ pack: p, isNew: false })">
             <span class="row">
-              <b>{{ p.place || 'No place' }}<app-times [n]="same.length" /></b>
+              <b>{{ placeText(p.place) || tr('No place') }}<app-times [n]="same.length" /></b>
               <app-level [level]="p.level" />
             </span>
             @if (p.brand || dateText(p)) {
               <span class="row">
                 <span class="soft">{{ p.brand }}</span>
                 @if (dateText(p); as d) {
-                  <span class="date" [class.urgent]="urgent(p)"><small>Exp</small> {{ d }}</span>
+                  <span class="date" [class.urgent]="urgent(p)"
+                    ><small>{{ tr('Exp') }}</small> {{ d }}</span
+                  >
                 }
               </span>
             }
             @if (p.opened; as o) {
-              <span class="soft">Opened {{ day(o) }}</span>
+              <span class="soft">{{ tr('Opened {0}', day(o)) }}</span>
             }
           </button>
         </li>
       }
     </ul>
     <button type="button" class="btn soft wide" (click)="add()">
-      <app-icon name="plus" [size]="20" [weight]="2.2" />Add a package
+      <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add a package') }}
     </button>
 
     @if (open(); as o) {
@@ -60,8 +62,8 @@
     }
   } @else {
     <div class="empty">
-      <h1 tabindex="-1">This medicine is gone</h1>
-      <a class="btn" routerLink="/inventory">Inventory</a>
+      <h1 tabindex="-1">{{ tr('This medicine is gone') }}</h1>
+      <a class="btn" routerLink="/inventory">{{ tr('Inventory') }}</a>
     </div>
   }
 </div>

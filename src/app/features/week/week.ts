@@ -16,6 +16,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { Mid } from '../../shared/mid';
 import { Swipe } from '../../shared/swipe';
 import { DaySheet } from '../log/day-sheet';
+import { count, tr } from '../../core/i18n';
 
 @Component({
   selector: 'app-week',
@@ -37,6 +38,7 @@ import { DaySheet } from '../log/day-sheet';
   styleUrl: './week.css',
 })
 export class WeekPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly view = signal<'meds' | 'box'>('meds');
   /** Weeks back (negative) or ahead of this one. */
@@ -51,15 +53,15 @@ export class WeekPage {
   protected readonly range = computed(() => weekRange(this.days()));
   protected readonly title = computed(() => {
     const n = this.offset();
-    if (n === 0) return 'This week';
-    if (n === -1) return 'Last week';
-    if (n === 1) return 'Next week';
-    return n < 0 ? `${-n} weeks ago` : `In ${n} weeks`;
+    if (n === 0) return tr('This week');
+    if (n === -1) return tr('Last week');
+    if (n === 1) return tr('Next week');
+    return n < 0 ? tr('{0} weeks ago', -n) : tr('In {0} weeks', n);
   });
   protected readonly head = computed(() =>
     this.days().map((day) => ({
       day,
-      letter: WEEKDAYS[daysBetween(this.days()[0], day)][0],
+      letter: tr(WEEKDAYS[daysBetween(this.days()[0], day)])[0],
       date: Number(day.slice(8)),
       label: longDay(day),
     })),
@@ -84,7 +86,7 @@ export class WeekPage {
       );
       return {
         moment,
-        label: MOMENT_LABEL[moment],
+        label: tr(MOMENT_LABEL[moment]),
         cells: this.days().map((day, i) => ({
           day,
           items: meds.map((r) => ({
@@ -107,7 +109,7 @@ export class WeekPage {
       items: meds.map(({ med, uses }) => ({
         med,
         uses: uses[i],
-        label: `${callName(med)}, ${longDay(day)}, whenever you like: ${uses[i]} ${uses[i] === 1 ? 'use' : 'uses'}`,
+        label: `${callName(med)}, ${longDay(day)}, ${tr('whenever you like')}: ${count(uses[i], 'use', 'uses')}`,
       })),
     }));
   });
@@ -126,10 +128,10 @@ export class WeekPage {
     const uses = this.loose().flatMap((c) => c.items.map((i) => i.uses));
     return [
       { status: 'taken', label: this.doneLabel(), shown: status.has('taken') || uses.includes(1) },
-      { status: 'taken', uses: 2, label: 'Used twice', shown: uses.some((n) => n > 1) },
-      { status: 'missed', label: 'Missed', shown: status.has('missed') },
-      { status: 'skipped', label: 'Skipped', shown: status.has('skipped') },
-      { status: 'optional', label: 'Optional', shown: status.has('optional') },
+      { status: 'taken', uses: 2, label: tr('Used twice'), shown: uses.some((n) => n > 1) },
+      { status: 'missed', label: tr('Missed'), shown: status.has('missed') },
+      { status: 'skipped', label: tr('Skipped'), shown: status.has('skipped') },
+      { status: 'optional', label: tr('Optional'), shown: status.has('optional') },
     ].filter((l) => l.shown);
   });
 
@@ -152,13 +154,13 @@ export class WeekPage {
     const has = (dot: Dot) => cells.some((c) => c.dot === dot && !c.used);
     const all: { dot: Dot; label: string; shown: boolean; text?: string; plus?: boolean }[] = [
       { dot: 'all', label: this.doneLabel(), shown: has('all') },
-      { dot: 'part', label: `Partly ${this.doneWord()}`, shown: has('part') },
-      { dot: 'open', label: 'Not logged yet', shown: has('open') },
-      { dot: 'missed', label: 'Missed', shown: has('missed') },
-      { dot: 'skipped', label: 'Skipped', shown: has('skipped'), text: '−' },
-      { dot: 'optional', label: 'Optional', shown: has('optional') },
-      { dot: 'all', label: 'Used twice', shown: cells.some((c) => c.used), text: '2' },
-      { dot: 'none', label: 'Extra use', shown: cells.some((c) => c.plus), plus: true },
+      { dot: 'part', label: tr('Partly {0}', this.doneWord()), shown: has('part') },
+      { dot: 'open', label: tr('Not logged yet'), shown: has('open') },
+      { dot: 'missed', label: tr('Missed'), shown: has('missed') },
+      { dot: 'skipped', label: tr('Skipped'), shown: has('skipped'), text: '−' },
+      { dot: 'optional', label: tr('Optional'), shown: has('optional') },
+      { dot: 'all', label: tr('Used twice'), shown: cells.some((c) => c.used), text: '2' },
+      { dot: 'none', label: tr('Extra use'), shown: cells.some((c) => c.plus), plus: true },
     ];
     return all.filter((l) => l.shown);
   });
@@ -181,10 +183,10 @@ export class WeekPage {
 
   protected slotLabel(s: Slot): string {
     const done = doneText([s.med]);
-    const open = s.day < this.store.today() ? 'not logged' : `not ${done} yet`;
-    const had = isPartial(s) ? `partly ${done}` : done;
-    const status = s.status === 'open' ? open : s.status === 'taken' ? had : s.status;
-    return `${callName(s.med)}, ${longDay(s.day)}, ${MOMENT_LABEL[s.moment].toLowerCase()}: ${status}`;
+    const open = s.day < this.store.today() ? tr('not logged') : tr('not {0} yet', done);
+    const had = isPartial(s) ? tr('partly {0}', done) : done;
+    const status = s.status === 'open' ? open : s.status === 'taken' ? had : tr(s.status);
+    return `${callName(s.med)}, ${longDay(s.day)}, ${tr(MOMENT_LABEL[s.moment]).toLowerCase()}: ${status}`;
   }
 
   protected go(weeks: 1 | -1): void {

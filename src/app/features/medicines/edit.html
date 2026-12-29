@@ -1,17 +1,17 @@
 @let d = draft();
 <div class="page">
   <header class="top">
-    <button type="button" class="icon-btn" aria-label="Back" (click)="back()">
+    <button type="button" class="icon-btn" [attr.aria-label]="tr('Back')" (click)="back()">
       <app-icon name="back" />
     </button>
     <h1 tabindex="-1">{{ title() }}</h1>
-    <span class="soft count">Step {{ at() }} of 3</span>
+    <span class="soft count">{{ tr('Step {0} of {1}', at(), 3) }}</span>
   </header>
 
   @switch (at()) {
     @case (1) {
       @if (!existing()) {
-        <h2 class="field-title">What is it?</h2>
+        <h2 class="field-title">{{ tr('What is it?') }}</h2>
         <div class="types">
           @for (t of types; track t.value) {
             <button
@@ -19,13 +19,13 @@
               [attr.aria-pressed]="d.type === t.value"
               (click)="setType(t.value)"
             >
-              <app-med-icon [look]="t.look" [size]="48" />{{ t.label }}
+              <app-med-icon [look]="t.look" [size]="48" />{{ tr(t.label) }}
             </button>
           }
         </div>
       }
       <div class="field" role="group" aria-labelledby="category">
-        <h2 class="field-title" id="category">Category</h2>
+        <h2 class="field-title" id="category">{{ tr('Category') }}</h2>
         <div class="chips">
           @for (c of categories; track c.value) {
             <button
@@ -34,13 +34,13 @@
               [attr.aria-pressed]="category() === c.value"
               (click)="patch({ category: c.value })"
             >
-              {{ c.label }}
+              {{ tr(c.label) }}
             </button>
           }
         </div>
       </div>
       <div class="field">
-        <label class="field-title" for="name">Name</label>
+        <label class="field-title" for="name">{{ tr('Name') }}</label>
         <input
           id="name"
           class="input"
@@ -51,7 +51,7 @@
         />
       </div>
       <div class="field">
-        <label class="field-title" for="nickname">Friendly name (optional)</label>
+        <label class="field-title" for="nickname">{{ tr('Friendly name (optional)') }}</label>
         <input
           id="nickname"
           class="input"
@@ -61,25 +61,27 @@
           [value]="d.nickname ?? ''"
           (input)="patch({ nickname: $any($event.target).value })"
         />
-        <p class="soft tip" id="nickname-tip">Shown in the app instead of a long name.</p>
+        <p class="soft tip" id="nickname-tip">
+          {{ tr('Shown in the app instead of a long name.') }}
+        </p>
       </div>
       <div class="field">
-        <label class="field-title" for="strength"
-          >{{ info().size ? 'Size' : 'Strength' }} (optional)</label
-        >
+        <label class="field-title" for="strength">{{
+          tr(info().size ? 'Size (optional)' : 'Strength (optional)')
+        }}</label>
         <input
           id="strength"
           class="input"
           maxlength="40"
           autocomplete="off"
-          [placeholder]="info().strength"
+          [placeholder]="strengthTip()"
           [value]="d.strength"
           (input)="patch({ strength: $any($event.target).value })"
         />
       </div>
       @if (d.type === 'liquid') {
         <div class="field" role="group" aria-labelledby="unit">
-          <h2 class="field-title" id="unit">Measured in</h2>
+          <h2 class="field-title" id="unit">{{ tr('Measured in') }}</h2>
           <div class="chips">
             <button
               type="button"
@@ -87,7 +89,7 @@
               [attr.aria-pressed]="d.unit === 'drops'"
               (click)="patch({ unit: 'drops' })"
             >
-              Drops
+              {{ tr('Drops') }}
             </button>
             <button
               type="button"
@@ -101,7 +103,7 @@
         </div>
       }
       <div class="field">
-        <label class="field-title" for="notes">Notes (optional)</label>
+        <label class="field-title" for="notes">{{ tr('Notes (optional)') }}</label>
         <textarea
           id="notes"
           class="input"
@@ -113,7 +115,7 @@
       </div>
       @if (!existing()) {
         <section class="card packs">
-          <h2>Packages (optional)</h2>
+          <h2>{{ tr('Packages (optional)') }}</h2>
           @for (p of packs(); track p.id; let first = $first) {
             <button
               type="button"
@@ -122,7 +124,7 @@
               (click)="openPack.set({ pack: p, isNew: false })"
             >
               <span>
-                <b>{{ p.place || 'No place' }}</b>
+                <b>{{ placeText(p.place) || tr('No place') }}</b>
                 <span class="soft">{{ p.brand }}</span>
               </span>
               <span class="right">{{ packDate(p) }}<app-level [level]="p.level" /></span>
@@ -130,16 +132,18 @@
           }
           <button type="button" class="link-btn" [class.line]="packs().length" (click)="addPack()">
             <app-icon name="plus" [size]="20" [weight]="2.2" />
-            {{ packs().length ? 'Add another package' : 'Add a package' }}
+            {{ tr(packs().length ? 'Add another package' : 'Add a package') }}
           </button>
         </section>
       }
     }
 
     @case (2) {
-      <div class="preview"><app-med-icon [look]="d.look" [size]="132" label="Preview" /></div>
+      <div class="preview">
+        <app-med-icon [look]="d.look" [size]="132" [label]="tr('Preview')" />
+      </div>
       @if (shapes().length > 1) {
-        <h2 class="field-title">Shape</h2>
+        <h2 class="field-title">{{ tr('Shape') }}</h2>
         <div class="shapes" [class.few]="shapes().length < 5">
           @for (s of shapes(); track s.shape) {
             <button
@@ -151,17 +155,17 @@
                 [look]="{ shape: s.shape, a: '#7E8A97', b: '#BEC4CB', text: '' }"
                 [size]="44"
               />
-              {{ s.label }}
+              {{ tr(s.label) }}
             </button>
           }
         </div>
       }
-      <h2 class="field-title">First color</h2>
-      <div class="colors" role="group" aria-label="First color">
+      <h2 class="field-title">{{ tr('First color') }}</h2>
+      <div class="colors" role="group" [attr.aria-label]="tr('First color')">
         @for (c of palette; track c.hex) {
           <button
             type="button"
-            [attr.aria-label]="c.name"
+            [attr.aria-label]="tr(c.name)"
             [attr.aria-pressed]="d.look.a === c.hex"
             (click)="look({ a: c.hex })"
           >
@@ -169,12 +173,12 @@
           </button>
         }
       </div>
-      <h2 class="field-title">Second color</h2>
-      <div class="colors" role="group" aria-label="Second color">
+      <h2 class="field-title">{{ tr('Second color') }}</h2>
+      <div class="colors" role="group" [attr.aria-label]="tr('Second color')">
         @for (c of palette; track c.hex) {
           <button
             type="button"
-            [attr.aria-label]="c.name"
+            [attr.aria-label]="tr(c.name)"
             [attr.aria-pressed]="d.look.b === c.hex"
             (click)="look({ b: c.hex })"
           >
@@ -183,7 +187,9 @@
         }
       </div>
       <div class="between">
-        <label for="letters">Letters on it <span class="soft">(up to 2)</span></label>
+        <label for="letters"
+          >{{ tr('Letters on it') }} <span class="soft">{{ tr('(up to 2)') }}</span></label
+        >
         <input
           #letters
           id="letters"
@@ -195,12 +201,12 @@
         />
       </div>
       @if (d.look.text) {
-        <h2 class="field-title">Letter color</h2>
-        <div class="colors inks" role="group" aria-label="Letter color">
+        <h2 class="field-title">{{ tr('Letter color') }}</h2>
+        <div class="colors inks" role="group" [attr.aria-label]="tr('Letter color')">
           @for (c of inks; track c.name) {
             <button
               type="button"
-              [attr.aria-label]="c.name"
+              [attr.aria-label]="tr(c.name)"
               [attr.aria-pressed]="d.look.ink === c.hex"
               (click)="look({ ink: c.hex })"
             >
@@ -212,7 +218,7 @@
     }
 
     @case (3) {
-      <h2 class="field-title">How often?</h2>
+      <h2 class="field-title">{{ tr('How often?') }}</h2>
       <div class="chips field">
         @for (k of kinds(); track k.value) {
           <button
@@ -221,20 +227,23 @@
             [attr.aria-pressed]="d.kind === k.value"
             (click)="setKind(k.value)"
           >
-            {{ k.label }}
+            {{ tr(k.label) }}
           </button>
         }
       </div>
 
       @if (d.kind === 'none') {
         <p class="soft field">
-          It stays with your medicines and in the inventory, but not on Today. You can log it once
-          it has a schedule.
+          {{
+            tr(
+              'It stays with your medicines and in the inventory, but not on Today. You can log it once it has a schedule.'
+            )
+          }}
         </p>
       }
 
       @if (d.kind === 'weekdays') {
-        <div class="days field" role="group" aria-label="Days">
+        <div class="days field" role="group" [attr.aria-label]="tr('Days')">
           @for (w of weekdays; track w; let i = $index) {
             <button
               type="button"
@@ -242,16 +251,17 @@
               [attr.aria-pressed]="d.weekdays.includes(i)"
               (click)="toggleDay(i)"
             >
-              <span aria-hidden="true">{{ w.slice(0, 2) }}</span><span class="visually-hidden">{{
-                w
-              }}</span>
+              <span aria-hidden="true">{{ tr(w).slice(0, 2) }}</span><span
+                class="visually-hidden"
+                >{{ tr(w) }}</span
+              >
             </button>
           }
         </div>
       }
 
       @if (scheduled() && d.kind !== 'taper') {
-        <h2 class="field-title">When?</h2>
+        <h2 class="field-title">{{ tr('When?') }}</h2>
         <div class="chips field">
           @for (m of momentList; track m) {
             <button
@@ -260,7 +270,7 @@
               [attr.aria-pressed]="d.doses[m] !== undefined"
               (click)="toggleMoment(m)"
             >
-              {{ momentText[m] }}
+              {{ tr(momentText[m]) }}
             </button>
           }
         </div>
@@ -268,13 +278,13 @@
 
       @if ((d.kind === 'daily' || d.kind === 'weekdays') && info().counted && chosen().length) {
         <section class="card amounts">
-          <h2>How much{{ side() ? ' per ' + side() : '' }}?</h2>
+          <h2>{{ howMuch() }}</h2>
           @for (m of chosen(); track m) {
             <div class="amount">
-              <span>{{ momentText[m] }}</span>
+              <span>{{ tr(momentText[m]) }}</span>
               <span class="with-unit">
                 <app-number-field
-                  label="{{ momentText[m] }}, amount"
+                  [label]="tr('{0}, amount', tr(momentText[m]))"
                   [by]="by()"
                   [value]="d.doses[m]!"
                   (valueChange)="setDose(m, $event)"
@@ -289,13 +299,13 @@
       @if (d.kind === 'taper') {
         <section class="card">
           <div class="between steps-head">
-            <h2>Your steps</h2>
+            <h2>{{ tr('Your steps') }}</h2>
             <span class="soft">{{ daysText(length()) }}, {{ endText() }}</span>
           </div>
           <app-stairs [plan]="d" [height]="72" />
           @for (s of d.steps; track $index; let i = $index) {
             @let open = openStep() === i;
-            <div class="tstep line" role="group" [attr.aria-label]="'Step ' + (i + 1)">
+            <div class="tstep line" role="group" [attr.aria-label]="tr('Step {0}', i + 1)">
               <button
                 type="button"
                 class="thead"
@@ -312,7 +322,7 @@
               </button>
               @if (open) {
                 <div class="tbody">
-                  <h3>How often?</h3>
+                  <h3>{{ tr('How often?') }}</h3>
                   <div class="chips">
                     @for (n of [1, 2, 3]; track n) {
                       <button
@@ -330,11 +340,11 @@
                       [attr.aria-pressed]="!!s.weekdays"
                       (click)="setStep(i, { weekdays: s.weekdays ?? [0, 3] })"
                     >
-                      Certain days
+                      {{ tr('Certain days') }}
                     </button>
                   </div>
                   @if (s.weekdays; as w) {
-                    <div class="days" role="group" aria-label="Days">
+                    <div class="days" role="group" [attr.aria-label]="tr('Days')">
                       @for (name of weekdays; track name; let k = $index) {
                         <button
                           type="button"
@@ -342,15 +352,15 @@
                           [attr.aria-pressed]="w.includes(k)"
                           (click)="toggleStepDay(i, k)"
                         >
-                          <span aria-hidden="true">{{ name.slice(0, 2) }}</span><span
+                          <span aria-hidden="true">{{ tr(name).slice(0, 2) }}</span><span
                             class="visually-hidden"
-                            >{{ name }}</span
+                            >{{ tr(name) }}</span
                           >
                         </button>
                       }
                     </div>
                   }
-                  <h3>When?</h3>
+                  <h3>{{ tr('When?') }}</h3>
                   <div class="chips">
                     @for (m of momentList; track m) {
                       <button
@@ -359,7 +369,7 @@
                         [attr.aria-pressed]="s.doses?.[m] !== undefined"
                         (click)="toggleStepMoment(i, m)"
                       >
-                        {{ momentText[m] }}
+                        {{ tr(momentText[m]) }}
                       </button>
                     }
                   </div>
@@ -367,10 +377,10 @@
                     @for (m of momentList; track m) {
                       @if (s.doses?.[m] !== undefined) {
                         <div class="amount">
-                          <span>{{ momentText[m] }}</span>
+                          <span>{{ tr(momentText[m]) }}</span>
                           <span class="with-unit">
                             <app-number-field
-                              label="{{ momentText[m] }}, amount"
+                              [label]="tr('{0}, amount', tr(momentText[m]))"
                               [by]="by()"
                               [value]="s.doses![m]!"
                               (valueChange)="setStep(i, { doses: with(s.doses!, m, $event) })"
@@ -381,10 +391,10 @@
                       }
                     }
                   }
-                  <h3>For how long?</h3>
+                  <h3>{{ tr('For how long?') }}</h3>
                   <div class="amount flat">
                     <app-number-field
-                      label="Length"
+                      [label]="tr('Length')"
                       [whole]="true"
                       [min]="1"
                       [max]="inWeeks() ? 52 : 365"
@@ -398,7 +408,7 @@
                         [attr.aria-pressed]="!inWeeks()"
                         (click)="setUnit(i, false)"
                       >
-                        Days
+                        {{ tr('Days') }}
                       </button>
                       <button
                         type="button"
@@ -406,13 +416,13 @@
                         [attr.aria-pressed]="inWeeks()"
                         (click)="setUnit(i, true)"
                       >
-                        Weeks
+                        {{ tr('Weeks') }}
                       </button>
                     </span>
                   </div>
                   @if (d.steps.length > 1) {
                     <button type="button" class="link-btn danger" (click)="removeStep(i)">
-                      Remove this step
+                      {{ tr('Remove this step') }}
                     </button>
                   }
                 </div>
@@ -420,10 +430,10 @@
             </div>
           }
           <button type="button" class="link-btn line full" (click)="addStep()">
-            <app-icon name="plus" [size]="20" [weight]="2.2" />Add a step
+            <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add a step') }}
           </button>
         </section>
-        <h2 class="field-title">After the last step</h2>
+        <h2 class="field-title">{{ tr('After the last step') }}</h2>
         <div class="chips field">
           <button
             type="button"
@@ -431,7 +441,7 @@
             [attr.aria-pressed]="!d.keepLast"
             (click)="patch({ keepLast: false })"
           >
-            Stop
+            {{ tr('Stop') }}
           </button>
           <button
             type="button"
@@ -439,7 +449,7 @@
             [attr.aria-pressed]="d.keepLast"
             (click)="patch({ keepLast: true })"
           >
-            Stay on that step
+            {{ tr('Stay on that step') }}
           </button>
         </div>
       }
@@ -447,11 +457,11 @@
       @if (d.kind === 'alternating') {
         <section class="card">
           <div class="between steps-head">
-            <h2>Repeats like this</h2>
-            <span class="soft">{{ length() }} {{ length() === 1 ? 'day' : 'days' }}</span>
+            <h2>{{ tr('Repeats like this') }}</h2>
+            <span class="soft">{{ count(length(), 'day', 'days') }}</span>
           </div>
           @for (s of d.steps; track $index; let i = $index) {
-            <div class="step" role="group" [attr.aria-label]="'Step ' + (i + 1)">
+            <div class="step" role="group" [attr.aria-label]="tr('Step {0}', i + 1)">
               @if (!info().counted) {
                 <div class="chips">
                   <button
@@ -460,7 +470,7 @@
                     [attr.aria-pressed]="s.amount > 0"
                     (click)="setStep(i, { amount: 1 })"
                   >
-                    Use
+                    {{ tr('Use') }}
                   </button>
                   <button
                     type="button"
@@ -468,35 +478,35 @@
                     [attr.aria-pressed]="s.amount === 0"
                     (click)="setStep(i, { amount: 0 })"
                   >
-                    Don't
+                    {{ tr("Don't") }}
                   </button>
                 </div>
               } @else {
                 <span class="col">
                   <app-number-field
-                    label="Amount"
+                    [label]="tr('Amount')"
                     [by]="by()"
                     [value]="s.amount"
                     (valueChange)="setStep(i, { amount: $event })"
                   />
-                  <small class="soft">{{ s.amount ? unit(s.amount) : 'none' }}</small>
+                  <small class="soft">{{ s.amount ? unit(s.amount) : tr('none') }}</small>
                 </span>
               }
               <span class="col">
                 <app-number-field
-                  label="Days"
+                  [label]="tr('Days')"
                   [whole]="true"
                   [min]="1"
                   [max]="365"
                   [value]="s.days"
                   (valueChange)="setStep(i, { days: $event })"
                 />
-                <small class="soft">{{ s.days === 1 ? 'day' : 'days' }}</small>
+                <small class="soft">{{ tr(s.days === 1 ? 'day' : 'days') }}</small>
               </span>
               <button
                 type="button"
                 class="icon-btn drop"
-                [attr.aria-label]="'Remove step ' + (i + 1)"
+                [attr.aria-label]="tr('Remove step {0}', i + 1)"
                 [disabled]="d.steps.length === 1"
                 (click)="removeStep(i)"
               >
@@ -505,14 +515,14 @@
             </div>
           }
           <button type="button" class="link-btn line full" (click)="addStep()">
-            <app-icon name="plus" [size]="20" [weight]="2.2" />Add a step
+            <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add a step') }}
           </button>
         </section>
       }
 
       @if (scheduled()) {
         <div class="between field">
-          <label for="start">Starts</label>
+          <label for="start">{{ tr('Starts') }}</label>
           <input
             id="start"
             class="input start"
@@ -526,9 +536,10 @@
         @if (d.start < store.today()) {
           <label class="between field toggle">
             <span
-              >Also for days that passed<small class="soft"
-                >Check off doses since {{ startText() }}. What you logged stays.</small
-              ></span
+              >{{ tr('Also for days that passed')
+              }}<small class="soft">{{
+                tr('Check off doses since {0}. What you logged stays.', startText())
+              }}</small></span
             >
             <input
               type="checkbox"
@@ -540,9 +551,10 @@
         }
         <label class="between field toggle">
           <span
-            >Schedule is optional<small class="soft"
-              >Never missed, and not counted in the day's progress</small
-            ></span
+            >{{ tr('Schedule is optional')
+            }}<small class="soft">{{
+              tr("Never missed, and not counted in the day's progress")
+            }}</small></span
           >
           <input
             type="checkbox"
@@ -553,9 +565,8 @@
         </label>
         <label class="between field toggle">
           <span
-            >Also use whenever you like<small class="soft"
-              >Log extra uses next to the schedule</small
-            ></span
+            >{{ tr('Also use whenever you like')
+            }}<small class="soft">{{ tr('Log extra uses next to the schedule') }}</small></span
           >
           <input
             type="checkbox"
@@ -567,10 +578,10 @@
       }
       @if (((scheduled() && d.extra) || d.kind === 'needed') && info().counted) {
         <div class="between field">
-          <span>Each {{ d.kind === 'needed' ? 'use' : 'extra use' }}</span>
+          <span>{{ tr(d.kind === 'needed' ? 'Each use' : 'Each extra use') }}</span>
           <span class="with-unit">
             <app-number-field
-              label="Amount for each use"
+              [label]="tr('Amount for each use')"
               [by]="by()"
               [value]="d.extraAmount"
               (valueChange)="patch({ extraAmount: $event })"
@@ -590,15 +601,15 @@
   @if (at() < 3) {
     <div class="actions">
       @if (existing()) {
-        <button type="button" class="btn soft" (click)="save()">Save</button>
+        <button type="button" class="btn soft" (click)="save()">{{ tr('Save') }}</button>
       }
       <button type="button" class="btn" (click)="next()">
-        Next: {{ at() === 1 ? 'choose a look' : 'set a schedule' }}
+        {{ tr(at() === 1 ? 'Next: choose a look' : 'Next: set a schedule') }}
       </button>
     </div>
   } @else {
     <div class="actions">
-      <button type="button" class="btn" (click)="save()">Save medicine</button>
+      <button type="button" class="btn" (click)="save()">{{ tr('Save medicine') }}</button>
     </div>
   }
 </div>

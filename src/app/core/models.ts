@@ -1,4 +1,5 @@
 import { Day, toDay, toTime } from './days';
+import { Text, tr } from './i18n';
 
 export const MED_TYPES = [
   'pill',
@@ -17,7 +18,7 @@ export type MedType = (typeof MED_TYPES)[number];
 /** What something is for, in the order the lists show it. */
 export const CATEGORIES = ['medicine', 'supplement', 'care'] as const;
 export type Category = (typeof CATEGORIES)[number];
-export const CATEGORY_LABEL: Record<Category, { one: string; more: string }> = {
+export const CATEGORY_LABEL: Record<Category, { one: Text; more: Text }> = {
   medicine: { one: 'Medicine', more: 'Medicines' },
   supplement: { one: 'Supplement', more: 'Supplements' },
   care: { one: 'Body care', more: 'Body care' },
@@ -28,7 +29,7 @@ export type LiquidUnit = 'ml' | 'drops';
 /** Loose moments of a day instead of clock times, in the order Today shows them. */
 export const MOMENTS = ['any', 'morning', 'lunch', 'dinner', 'bedtime'] as const;
 export type Moment = (typeof MOMENTS)[number];
-export const MOMENT_LABEL: Record<Moment, string> = {
+export const MOMENT_LABEL: Record<Moment, Text> = {
   any: 'Any time',
   morning: 'Morning',
   lunch: 'Lunchtime',
@@ -162,7 +163,7 @@ export function byCategory<T extends { med: Med }>(
 ): { category: Category; title: string; rows: T[] }[] {
   const groups = CATEGORIES.map((category) => ({
     category,
-    title: CATEGORY_LABEL[category].more,
+    title: tr(CATEGORY_LABEL[category].more),
     rows: rows.filter((r) => categoryOf(r.med) === category),
   })).filter((g) => g.rows.length);
   if (groups.length === 1 && groups[0].category === 'medicine') groups[0].title = '';
@@ -170,7 +171,7 @@ export function byCategory<T extends { med: Med }>(
 }
 
 export type Level = 0 | 1 | 2;
-export const LEVEL_LABEL: Record<Level, string> = { 0: 'Almost empty', 1: 'Half', 2: 'Full' };
+export const LEVEL_LABEL: Record<Level, Text> = { 0: 'Almost empty', 1: 'Half', 2: 'Full' };
 
 export type Period = 'days' | 'weeks' | 'months';
 

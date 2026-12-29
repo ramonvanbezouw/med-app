@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 import { num } from '../core/schedule';
 import { Icon } from './icon';
+import { tr } from '../core/i18n';
 
 /** Minus, a number to type in, plus. Takes a comma or a point as decimal sign. */
 @Component({
@@ -10,7 +11,7 @@ import { Icon } from './icon';
   template: `
     <button
       type="button"
-      [attr.aria-label]="'Less, ' + label()"
+      [attr.aria-label]="tr('Less, {0}', label())"
       [disabled]="value() <= min()"
       (click)="step(-1)"
     >
@@ -25,7 +26,7 @@ import { Icon } from './icon';
       (input)="type($any($event.target).value)"
       (blur)="typed.set(null)"
     />
-    <button type="button" [attr.aria-label]="'More, ' + label()" (click)="step(1)">
+    <button type="button" [attr.aria-label]="tr('More, {0}', label())" (click)="step(1)">
       <app-icon name="plus" [size]="20" [weight]="2.2" />
     </button>
   `,
@@ -65,6 +66,7 @@ import { Icon } from './icon';
   `,
 })
 export class NumberField {
+  protected readonly tr = tr;
   readonly value = model.required<number>();
   readonly label = input.required<string>();
   readonly min = input(0);

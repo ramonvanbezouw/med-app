@@ -11,6 +11,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { AmountField } from '../../shared/amount-field';
 import { TimeField } from '../../shared/time-field';
+import { tr } from '../../core/i18n';
 
 /** Everything about one medicine on one day: correct planned doses, and add or remove extra uses. */
 @Component({
@@ -25,7 +26,12 @@ import { TimeField } from '../../shared/time-field';
           <h2>{{ med() | called }}</h2>
           <p>{{ longDay(day()) }}</p>
         </div>
-        <button type="button" class="icon-btn" aria-label="Close" (click)="closed.emit()">
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="tr('Close')"
+          (click)="closed.emit()"
+        >
           <app-icon name="close" />
         </button>
       </div>
@@ -33,12 +39,14 @@ import { TimeField } from '../../shared/time-field';
         <section>
           <div class="moment">
             <h3>
-              {{ moments[s.moment]
-              }}<span class="soft">, {{ amount(s) }}{{ s.optional ? ', optional' : '' }}</span>
+              {{ tr(moments[s.moment])
+              }}<span class="soft"
+                >, {{ amount(s) }}{{ s.optional ? ', ' + tr('optional') : '' }}</span
+              >
             </h3>
             @if (s.log) {
               <button type="button" class="link-btn" (click)="logger.mark(s, 'open')">
-                Clear<span class="visually-hidden"> {{ moments[s.moment] }}</span>
+                {{ tr('Clear') }}<span class="visually-hidden"> {{ tr(moments[s.moment]) }}</span>
               </button>
             }
           </div>
@@ -46,14 +54,17 @@ import { TimeField } from '../../shared/time-field';
             <div class="where">
               <span class="soft">{{ spots(s.log!.spots) }}</span>
               <button type="button" class="link-btn" (click)="logger.editRequest.set(s.log)">
-                Change<span class="visually-hidden">
-                  where you used it, {{ moments[s.moment] }}</span
+                {{ tr('Change')
+                }}<span class="visually-hidden">
+                  {{ tr('where you used it, {0}', tr(moments[s.moment])) }}</span
                 >
               </button>
             </div>
           }
           @if (s.status === 'missed') {
-            <p class="soft note">Marked as missed because nothing was logged that day.</p>
+            <p class="soft note">
+              {{ tr('Marked as missed because nothing was logged that day.') }}
+            </p>
           }
           @if (!future()) {
             <div class="choices">
@@ -71,7 +82,7 @@ import { TimeField } from '../../shared/time-field';
                 [attr.aria-pressed]="s.status === 'skipped'"
                 (click)="logger.mark(s, 'skipped')"
               >
-                Skipped it
+                {{ tr('Skipped it') }}
               </button>
             </div>
           }
@@ -89,25 +100,27 @@ import { TimeField } from '../../shared/time-field';
         </section>
       }
       @if (future()) {
-        <p class="soft note">Planned. You can log it on the day itself.</p>
+        <p class="soft note">{{ tr('Planned. You can log it on the day itself.') }}</p>
       }
       @if (showExtra()) {
         <section>
-          <h3>Extra uses</h3>
+          <h3>{{ tr('Extra uses') }}</h3>
           @for (l of extras(); track l.id) {
             <div class="extra">
               <button type="button" class="use" (click)="logger.editRequest.set(l)">
-                <span><span class="visually-hidden">Change </span>{{ extraText(l) }}</span>
-                <span class="when">{{ timeOf(l) ?? 'Set time' }}</span>
+                <span
+                  ><span class="visually-hidden">{{ tr('Change') }} </span>{{ extraText(l) }}</span
+                >
+                <span class="when">{{ timeOf(l) ?? tr('Set time') }}</span>
               </button>
               <button type="button" class="link-btn danger" (click)="store.removeLog(l.id)">
-                Remove
+                {{ tr('Remove') }}
               </button>
             </div>
           }
           @if (med().extra) {
             <button type="button" class="link-btn" (click)="logger.extra(med(), day())">
-              <app-icon name="plus" [size]="20" [weight]="2.2" />Add a use
+              <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add a use') }}
             </button>
           }
         </section>
@@ -183,6 +196,7 @@ import { TimeField } from '../../shared/time-field';
   `,
 })
 export class DaySheet {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly logger = inject(Logger);
   readonly med = input.required<Med>();

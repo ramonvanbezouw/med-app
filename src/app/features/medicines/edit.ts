@@ -25,7 +25,7 @@ import {
   categoryOf,
 } from '../../core/models';
 import { capital, daysText, stepRhythm, stepWhat, stepsLength, unitOf } from '../../core/schedule';
-import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
+import { lastAdded, newPack, placeText, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { INKS, PALETTE } from '../../shared/colors';
 import { Icon } from '../../shared/icon';
@@ -48,6 +48,7 @@ import {
   withType,
 } from './draft';
 import { PackSheet } from './pack-sheet';
+import { Text, count, tr } from '../../core/i18n';
 
 /** Adding or editing a medicine in three steps. The step is in the address, so back goes back one. */
 @Component({
@@ -58,6 +59,7 @@ import { PackSheet } from './pack-sheet';
   styleUrl: './edit.css',
 })
 export class EditPage implements OnInit {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -86,9 +88,11 @@ export class EditPage implements OnInit {
   });
   protected readonly title = computed(
     () =>
-      [this.existing() ? 'Edit medicine' : 'Add medicine', 'Choose a look', 'Set a schedule'][
-        this.at() - 1
-      ],
+      [
+        this.existing() ? tr('Edit medicine') : tr('Add medicine'),
+        tr('Choose a look'),
+        tr('Set a schedule'),
+      ][this.at() - 1],
   );
 
   protected readonly types = MED_TYPES.map((value) => ({
@@ -105,10 +109,17 @@ export class EditPage implements OnInit {
   }));
   protected readonly category = computed(() => categoryOf(this.draft()));
   protected readonly info = computed(() => TYPES[this.draft().type]);
-  protected readonly side = computed(() => sideOf(this.draft()));
+  protected readonly strengthTip = computed(() => {
+    const { size, strength } = this.info();
+    return size ? tr('0.5 mm') : strength;
+  });
+  protected readonly howMuch = computed(() => {
+    const side = sideOf(this.draft());
+    return tr(side ? `How much per ${side}?` : 'How much?');
+  });
   protected readonly palette = PALETTE;
   /** `undefined` picks a readable color for each half. */
-  protected readonly inks: { hex: string | undefined; name: string }[] = [
+  protected readonly inks: { hex: string | undefined; name: Text }[] = [
     { hex: undefined, name: 'Automatic' },
     ...INKS,
   ];
@@ -122,7 +133,7 @@ export class EditPage implements OnInit {
         { value: 'taper', label: 'Tapering off' },
         { value: 'needed', label: 'As needed' },
         { value: 'none', label: 'No schedule yet' },
-      ] satisfies { value: DraftKind; label: string }[],
+      ] satisfies { value: DraftKind; label: Text }[],
   );
   /** Whether the chosen kind has doses to plan. */
   protected readonly scheduled = computed(() => !['needed', 'none'].includes(this.draft().kind));
@@ -201,13 +212,16 @@ export class EditPage implements OnInit {
     this.setLength(i, weeks ? Math.min(days, 52) : days / 7, weeks);
     this.inWeeks.set(weeks);
   }
+  protected readonly count = count;
+  protected readonly placeText = placeText;
   protected readonly daysText = daysText;
   protected readonly stepRhythm = stepRhythm;
   protected readonly stepWhat = stepWhat;
   protected readonly capital = capital;
   protected readonly endText = computed(() => {
     const d = this.draft();
-    return `until ${shortDay(addDays(d.start, stepsLength(d.steps) - 1), this.store.today())}`;
+    const end = addDays(d.start, stepsLength(d.steps) - 1);
+    return tr('until {0}', shortDay(end, this.store.today()));
   });
   protected with(doses: Step['doses'], m: Moment, n: number): Step['doses'] {
     return { ...doses, [m]: n };
@@ -243,7 +257,7 @@ export class EditPage implements OnInit {
     return unitOf(this.draft(), n);
   }
   protected packDate(p: Pack): string {
-    return useBy(p) ? `Use by ${useByText(p, true)}` : 'No date';
+    return useBy(p) ? tr('Use by {0}', useByText(p, true)) : tr('No date');
   }
 
   protected addPack(): void {
@@ -266,14 +280,14 @@ export class EditPage implements OnInit {
   }
 
   protected next(): void {
-    if (!this.draft().name.trim()) return this.problem.set('Give it a name first.');
+    if (!this.draft().name.trim()) return this.problem.set(tr('Give it a name first.'));
     void this.router
       .navigate([], { queryParams: { step: this.at() + 1 } })
       .then(() => scrollTo({ top: 0 }));
   }
 
   protected async save(): Promise<void> {
-    if (!this.draft().name.trim()) return this.problem.set('Give it a name first.');
+    if (!this.draft().name.trim()) return this.problem.set(tr('Give it a name first.'));
     const problem = scheduleProblem(this.draft());
     if (problem) {
       this.problem.set(problem);

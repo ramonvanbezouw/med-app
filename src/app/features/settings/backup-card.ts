@@ -5,6 +5,7 @@ import { toDay } from '../../core/days';
 import { Store } from '../../core/store';
 import { ToastService } from '../../core/toast';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { count, tr } from '../../core/i18n';
 
 const LAST_KEY = 'doosje-last-backup';
 
@@ -24,23 +25,28 @@ function readLast(): string | null {
   template: `
     <div class="card">
       <p>
-        Everything stays on this phone. Clearing your browser data also clears Smeerbeer, so save a
-        backup now and then and keep it somewhere else. Anyone who has the file can read it.
+        {{
+          tr(
+            'Everything stays on this phone. Clearing your browser data also clears Smeerbeer, so save a backup now and then and keep it somewhere else. Anyone who has the file can read it.'
+          )
+        }}
       </p>
       <p class="soft last">
-        {{ last() ? 'Last backup: ' + dateText(last()!) : 'No backup saved yet' }}
+        {{ last() ? tr('Last backup: {0}', dateText(last()!)) : tr('No backup saved yet') }}
       </p>
       <div class="actions">
         <button type="button" class="btn small" [disabled]="!store.meds().length" (click)="save()">
-          Save backup
+          {{ tr('Save backup') }}
         </button>
-        <button type="button" class="btn small soft" (click)="file.click()">Restore backup</button>
+        <button type="button" class="btn small soft" (click)="file.click()">
+          {{ tr('Restore backup') }}
+        </button>
       </div>
       <input
         #file
         hidden
         type="file"
-        aria-label="Backup file"
+        [attr.aria-label]="tr('Backup file')"
         accept="application/json,.json"
         (change)="restore(file)"
       />
@@ -66,6 +72,7 @@ function readLast(): string | null {
   `,
 })
 export class BackupCard {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   private readonly toast = inject(ToastService);
   private readonly confirm = viewChild.required(ConfirmDialog);
@@ -90,7 +97,7 @@ export class BackupCard {
     } catch {
       // Only the reminder of the last date is lost.
     }
-    this.toast.show('Backup saved to your downloads');
+    this.toast.show(tr('Backup saved to your downloads'));
   }
 
   protected async restore(input: HTMLInputElement): Promise<void> {
@@ -102,21 +109,24 @@ export class BackupCard {
     this.error.set('');
     const backup = parseBackup(content);
     if (!backup) {
-      this.error.set("That isn't a complete Smeerbeer backup. Nothing was changed.");
+      this.error.set(tr("That isn't a complete Smeerbeer backup. Nothing was changed."));
       return;
     }
     if (this.store.meds().length) {
-      const yes = await this.confirm().ask(this.question(backup), 'Replace');
+      const yes = await this.confirm().ask(this.question(backup), tr('Replace'));
       if (!yes) return;
     }
     const before = this.store.snapshot();
     if (await this.store.restore(backup))
-      this.toast.show('Backup restored', () => void this.store.restore(before));
+      this.toast.show(tr('Backup restored'), () => void this.store.restore(before));
   }
 
   private question(b: Backup): string {
-    const n = b.meds.length;
     const made = dateText(toDay(new Date(b.savedAt)));
-    return `Replace everything on this phone with the backup of ${made}? It holds ${n} ${n === 1 ? 'medicine' : 'medicines'}.`;
+    return tr(
+      'Replace everything on this phone with the backup of {0}? It holds {1}.',
+      made,
+      count(b.meds.length, 'medicine', 'medicines'),
+    );
   }
 }

@@ -1,12 +1,14 @@
 import { Med, MedType } from './models';
+import { Text, lang, tr } from './i18n';
+import { NL_PARTS, NL_SPOTS } from './nl';
 
 /** What is asked about the place of a use: body parts, a single one, or which side. */
 export type Where = 'spots' | 'spot' | 'eye' | 'ear';
 
 interface TypeInfo {
-  label: string;
+  label: Text;
   /** One and more of what a dose is counted in, except for pills and liquids. */
-  units?: [string, string];
+  units?: [Text, Text];
   /** Whether a use has an amount. If not, using it is the dose. */
   counted: boolean;
   where?: Where;
@@ -74,14 +76,18 @@ export function sideOf(med: OfType): 'eye' | 'ear' | null {
 /** Whether its uses are places on the body figure. */
 export const onBody = (med: OfType) => !!whereOf(med) && !sideOf(med);
 /** The word for having had them: "done" when it isn't the same for all. */
-export function doneText(meds: readonly OfType[]): 'taken' | 'used' | 'done' {
+export function doneText(meds: readonly OfType[]): string {
   const taken = meds.filter((m) => TYPES[m.type].taken).length;
-  return taken === meds.length ? 'taken' : taken ? 'done' : 'used';
+  if (taken) return tr(taken === meds.length ? 'taken' : 'done');
+  return tr(meds.every((m) => m.type === 'topical') ? 'used|topical' : 'used');
 }
-export const usedText = (med: OfType) => (TYPES[med.type].taken ? 'Took it' : 'Used it');
+export function usedText(med: OfType): string {
+  if (TYPES[med.type].taken) return tr('Took it');
+  return tr(med.type === 'topical' ? 'Used it|topical' : 'Used it');
+}
 
 /** The names stored in a log for a side, or for both. */
-export function sides(what: 'eye' | 'ear'): { label: string; spots: string[] }[] {
+export function sides(what: 'eye' | 'ear'): { label: Text; spots: string[] }[] {
   const [left, right] = [`Left ${what}`, `Right ${what}`];
   return [
     { label: 'Left', spots: [left] },
@@ -123,11 +129,22 @@ function shortened(spots: readonly string[]): string[] {
   return names;
 }
 
+/** The name to show for a body part or side, which is stored in English. */
+export function spotName(name: string): string {
+  if (lang() !== 'nl') return name;
+  const [, side, part] = name.match(/^(Left|Right) (.+)$/) ?? [];
+  return part in NL_PARTS
+    ? (side === 'Left' ? 'Linker' : 'Rechter') + NL_PARTS[part]
+    : (NL_SPOTS[name] ?? name);
+}
+const BOTH = { eye: 'Both eyes', ear: 'Both ears' } as const;
+
 /** "Left ankle, lower back", "Knees", or "Both eyes" */
 export function spotsText(spots: readonly string[]): string {
-  for (const what of ['eye', 'ear'])
-    if (spots.length === 2 && spots.every((s) => s.endsWith(` ${what}`))) return `Both ${what}s`;
+  for (const what of ['eye', 'ear'] as const)
+    if (spots.length === 2 && spots.every((s) => s.endsWith(` ${what}`))) return tr(BOTH[what]);
   return shortened(spots)
+    .map(spotName)
     .map((s, i) => (i ? s.toLowerCase() : s))
     .join(', ');
 }

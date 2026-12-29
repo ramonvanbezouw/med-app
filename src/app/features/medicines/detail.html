@@ -1,11 +1,11 @@
 <div class="page">
   <header class="top">
-    <a class="icon-btn" routerLink="/medicines" aria-label="Back to medicines">
+    <a class="icon-btn" routerLink="/medicines" [attr.aria-label]="tr('Back to medicines')">
       <app-icon name="back" />
     </a>
     <span class="grow"></span>
     @if (med()) {
-      <a class="link-btn" [routerLink]="['/medicines', id(), 'edit']">Edit</a>
+      <a class="link-btn" [routerLink]="['/medicines', id(), 'edit']">{{ tr('Edit') }}</a>
     }
   </header>
 
@@ -27,7 +27,7 @@
     @if (taper(); as t) {
       <section class="card">
         <div class="between">
-          <h2>Tapering off</h2>
+          <h2>{{ tr('Tapering off') }}</h2>
           <span class="soft">{{ t.count }}</span>
         </div>
         <app-stairs [plan]="t.plan" [day]="t.day" />
@@ -50,11 +50,11 @@
 
     @if (onBody(m)) {
       <section class="card">
-        <h2>Where, last 7 days</h2>
+        <h2>{{ tr('Where, last 7 days') }}</h2>
         @if (where().size) {
           <app-body-figure class="figure" [color]="m.look.b" [counts]="where()" [scale]="1.02" />
         } @else {
-          <p class="soft says">Not used in the last 7 days.</p>
+          <p class="soft says">{{ tr('Not used in the last 7 days.') }}</p>
         }
       </section>
     }
@@ -63,13 +63,13 @@
       <dl class="card info">
         @if (pattern()) {
           <div class="pair">
-            <dt>Repeats</dt>
+            <dt>{{ tr('Repeats') }}</dt>
             <dd>{{ pattern() }}</dd>
           </div>
         }
         @if (m.notes) {
           <div class="pair" [class.line]="pattern()">
-            <dt>Notes</dt>
+            <dt>{{ tr('Notes') }}</dt>
             <dd>{{ m.notes }}</dd>
           </div>
         }
@@ -77,7 +77,7 @@
     }
 
     <section class="card packs">
-      <h2>Packages</h2>
+      <h2>{{ tr('Packages') }}</h2>
       @for (same of stacks(); track same[0].id; let first = $first) {
         @let p = same[0];
         <button
@@ -87,7 +87,7 @@
           (click)="open.set({ pack: p, isNew: false })"
         >
           <span>
-            <b>{{ p.place || 'No place' }}<app-times [n]="same.length" /></b>
+            <b>{{ placeText(p.place) || tr('No place') }}<app-times [n]="same.length" /></b>
             <span class="soft">{{ p.brand }}</span>
             @if (openedText(p); as t) {
               <span class="soft">{{ t }}</span>
@@ -100,29 +100,29 @@
         </button>
       }
       <button type="button" class="link-btn" [class.line]="packs().length" (click)="add()">
-        <app-icon name="plus" [size]="20" [weight]="2.2" />Add a package
+        <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add a package') }}
       </button>
     </section>
 
-    <h2 class="group-title">Latest</h2>
+    <h2 class="group-title">{{ tr('Latest') }}</h2>
     @if (latest().length) {
       <div class="rows">
         @for (l of latest(); track l.id) {
           <div class="log">
             <button type="button" class="use" (click)="logger.editRequest.set(l)">
               <span>
-                <span class="visually-hidden">Change </span>
+                <span class="visually-hidden">{{ tr('Change') }} </span>
                 <b>{{ what(l) }}</b>
                 <span class="soft">{{ when(l) }}</span>
               </span>
               <span class="time">{{
-                l.status === 'taken' ? (timeOf(l) ?? 'Set time') : 'Edit'
+                l.status === 'taken' ? (timeOf(l) ?? tr('Set time')) : tr('Edit')
               }}</span>
             </button>
             <button
               type="button"
               class="icon-btn"
-              [attr.aria-label]="'Remove ' + what(l) + ', ' + when(l)"
+              [attr.aria-label]="tr('Remove {0}', what(l) + ', ' + when(l))"
               (click)="removeLog(l)"
             >
               <app-icon name="close" [size]="18" />
@@ -131,17 +131,21 @@
         }
       </div>
       @if (logs().length > shown()) {
-        <button type="button" class="link-btn" (click)="shown.set(shown() + 20)">Show more</button>
+        <button type="button" class="link-btn" (click)="shown.set(shown() + 20)">
+          {{ tr('Show more') }}
+        </button>
       }
     } @else {
-      <p class="soft none">Nothing logged yet.</p>
+      <p class="soft none">{{ tr('Nothing logged yet.') }}</p>
     }
 
     <div class="end">
       <button type="button" class="btn soft wide" (click)="toggleStopped()">
-        {{ m.stopped ? 'Start using it again' : 'Stop using it' }}
+        {{ tr(m.stopped ? 'Start using it again' : 'Stop using it') }}
       </button>
-      <button type="button" class="link-btn danger" (click)="remove()">Delete medicine</button>
+      <button type="button" class="link-btn danger" (click)="remove()">
+        {{ tr('Delete medicine') }}
+      </button>
     </div>
 
     @if (open(); as o) {
@@ -158,8 +162,8 @@
     }
   } @else {
     <div class="empty">
-      <h1 tabindex="-1">This medicine is gone</h1>
-      <a class="btn" routerLink="/medicines">All medicines</a>
+      <h1 tabindex="-1">{{ tr('This medicine is gone') }}</h1>
+      <a class="btn" routerLink="/medicines">{{ tr('All medicines') }}</a>
     </div>
   }
   <app-confirm-dialog />

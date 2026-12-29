@@ -1,5 +1,6 @@
-import { Day, MONTHS, addDays, addMonths, lastDayOfMonth } from './days';
+import { Day, MONTHS, addDays, addMonths, lastDayOfMonth, shortMonth } from './days';
 import { Pack } from './models';
+import { count, tr } from './i18n';
 
 /** Show a warning this many days before a package has to be used. */
 export const WARN_DAYS = 14;
@@ -58,15 +59,26 @@ export function byInUse(a: Pack, b: Pack): number {
 /** "March 2027" for a printed month, "5 January 2027" for a day. */
 export function dateText(date: string, short = false): string {
   const [y, m, d] = date.split('-').map(Number);
-  const month = short ? MONTHS[m - 1].slice(0, 3) : MONTHS[m - 1];
+  const month = short ? shortMonth(m - 1) : tr(MONTHS[m - 1]);
   return d ? `${d} ${month} ${y}` : `${month} ${y}`;
 }
 
 /** The date that counts, written as printed when the printed date decides. */
 export function useByText(pack: Pack, short = false): string {
   const u = useBy(pack);
-  if (!u) return 'No date';
+  if (!u) return tr('No date');
   return dateText(u.reason === 'printed' ? pack.expires! : u.day, short);
+}
+
+/** The places every list starts with. They are stored in English, and shown in either language. */
+export const PLACES = ['Home', 'Work bag'] as const;
+export function placeText(place: string): string {
+  const known = PLACES.find((p) => p === place);
+  return known ? tr(known) : place;
+}
+/** What to store for a place that was typed in. */
+export function placeOf(text: string): string {
+  return PLACES.find((p) => tr(p).toLowerCase() === text.trim().toLowerCase()) ?? text.trim();
 }
 
 /** The package added last, trashed ones too. Older ones have no time of adding: the latest expiry then. */
@@ -128,5 +140,5 @@ export function stacks(packs: readonly Pack[]): Pack[][] {
 
 /** "1 package", "3 packages". */
 export function countText(packs: readonly Pack[]): string {
-  return `${packs.length} ${packs.length === 1 ? 'package' : 'packages'}`;
+  return count(packs.length, 'package', 'packages');
 }

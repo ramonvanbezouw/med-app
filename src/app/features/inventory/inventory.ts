@@ -21,6 +21,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { Times } from '../../shared/times';
 import { PackSheet, packPlace } from '../medicines/pack-sheet';
+import { count, tr } from '../../core/i18n';
 
 /** What the user has at hand: every package, where it is and until when it's good. */
 @Component({
@@ -31,7 +32,9 @@ import { PackSheet, packPlace } from '../medicines/pack-sheet';
   styleUrls: ['../../shared/item-row.css', './date.css', './inventory.css'],
 })
 export class InventoryPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
+  protected readonly count = count;
   protected readonly showTrashed = signal(false);
   protected readonly choosing = signal(false);
   protected readonly open = signal<{ pack: Pack; isNew: boolean } | null>(null);
@@ -73,7 +76,7 @@ export class InventoryPage {
   protected readonly dateText = (p: Pack) => (useBy(p) ? useByText(p, true) : '');
   protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());
   protected readonly openedText = (p: Pack) =>
-    p.opened ? `Opened ${shortDay(p.opened, this.store.today())}` : '';
+    p.opened ? tr('Opened {0}', shortDay(p.opened, this.store.today())) : '';
   protected readonly when = (p: Pack) => relativeDay(p.trashed!, this.store.today());
 
   protected choose(med: Med): void {

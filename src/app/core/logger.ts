@@ -5,6 +5,7 @@ import { Log, Med, callName } from './models';
 import { Slot, SlotStatus } from './schedule';
 import { Store } from './store';
 import { ToastService } from './toast';
+import { inner, tr } from './i18n';
 
 export interface SpotRequest {
   med: Med;
@@ -41,7 +42,7 @@ export class Logger {
     // Whatever replaces a use loses its details, such as the body parts.
     if (before && status !== 'taken')
       this.toast.show(
-        `${callName(slot.med)} ${status === 'skipped' ? 'skipped' : 'cleared'}`,
+        tr(status === 'skipped' ? '{0} skipped' : '{0} cleared', callName(slot.med)),
         () => void this.store.putLog(before),
       );
     else this.toast.clear();
@@ -50,7 +51,7 @@ export class Logger {
   /** Removes a log, with an undo. Returns whether that worked. */
   async remove(log: Log): Promise<boolean> {
     if (!(await this.store.removeLog(log.id))) return false;
-    this.toast.show('Removed', () => void this.store.putLog(log));
+    this.toast.show(tr('Removed'), () => void this.store.putLog(log));
     return true;
   }
 
@@ -67,14 +68,16 @@ export class Logger {
   /** Says that a use was logged, with an undo and a way to change it. */
   offerUndo(med: Med, log: Log): void {
     const today = this.store.today();
-    const when = log.day === today ? '' : ` for ${relativeDay(log.day, today)}`;
+    const name = callName(med);
     this.toast.show(
-      `${callName(med)} logged${when}`,
+      log.day === today
+        ? tr('{0} logged', name)
+        : tr('{0} logged for {1}', name, inner(relativeDay(log.day, today))),
       () => void this.store.removeLog(log.id),
       // Without an amount, everything was part of the question.
       whereOf(med) && !isCounted(med)
         ? undefined
-        : { label: 'Change', run: () => this.editRequest.set(log) },
+        : { label: tr('Change'), run: () => this.editRequest.set(log) },
     );
   }
 

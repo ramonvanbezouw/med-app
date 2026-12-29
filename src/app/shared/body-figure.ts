@@ -12,6 +12,8 @@ import {
   HEAD_OUTLINE,
 } from './body-shape';
 import { isLight, textOn } from './colors';
+import { count, tr } from '../core/i18n';
+import { spotName } from '../core/med-types';
 
 let nextId = 0;
 
@@ -82,14 +84,16 @@ let nextId = 0;
         </g>
       </svg>
       @if (picked(); as p) {
-        <span class="side" [style.left.px]="21 * scale()" aria-hidden="true">Left</span>
-        <span class="side" [style.left.px]="113 * scale()" aria-hidden="true">Right</span>
+        <span class="side" [style.left.px]="21 * scale()" aria-hidden="true">{{ tr('Left') }}</span>
+        <span class="side" [style.left.px]="113 * scale()" aria-hidden="true">{{
+          tr('Right')
+        }}</span>
         @for (a of areas; track a.name) {
           <button
             type="button"
             class="hit"
             [class.on]="p.includes(a.name)"
-            [attr.aria-label]="a.name"
+            [attr.aria-label]="spotName(a.name)"
             [attr.aria-pressed]="p.includes(a.name)"
             [style.left.px]="a.box[0] * scale()"
             [style.top.px]="a.box[1] * scale()"
@@ -97,7 +101,7 @@ let nextId = 0;
             [style.height.px]="a.box[3] * scale()"
             (click)="toggled.emit(a.name)"
           >
-            {{ named.includes(a.name) ? a.name : '' }}
+            {{ named.includes(a.name) ? spotName(a.name) : '' }}
           </button>
         }
       } @else {
@@ -106,7 +110,7 @@ let nextId = 0;
           [style.left.px]="backX * scale()"
           [style.top.px]="backY * scale() - 24"
         >
-          Back
+          {{ tr('Back|body') }}
         </span>
         @for (c of labels(); track c.name) {
           <span
@@ -196,6 +200,7 @@ let nextId = 0;
   `,
 })
 export class BodyFigure {
+  protected readonly tr = tr;
   readonly picked = input<readonly string[] | null>(null);
   readonly counts = input<ReadonlyMap<string, number>>(new Map());
   /** Of the filled areas, as #RRGGBB: the lid in the medicine's icon. */
@@ -204,6 +209,7 @@ export class BodyFigure {
   readonly toggled = output<string>();
 
   protected readonly uid = `body${nextId++}`;
+  protected readonly spotName = spotName;
   protected readonly areas = BODY_AREAS;
   protected readonly sides: { id: string; x: number; outline: string; areas: BodyArea[] }[] = [
     {
@@ -259,6 +265,8 @@ export class BodyFigure {
   });
 
   protected readonly summary = computed(() =>
-    [...this.counts()].map(([name, n]) => `${name}: ${n} ${n === 1 ? 'time' : 'times'}`).join(', '),
+    [...this.counts()]
+      .map(([name, n]) => `${spotName(name)}: ${count(n, 'time', 'times')}`)
+      .join(', '),
   );
 }

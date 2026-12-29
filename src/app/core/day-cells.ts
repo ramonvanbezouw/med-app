@@ -3,9 +3,10 @@ import { doneText, isCounted } from './med-types';
 import { Med, callName } from './models';
 import { Slot, amountText, isPartial, num } from './schedule';
 import { Store } from './store';
+import { Text, count, tr } from './i18n';
 
 export type Dot = 'all' | 'part' | 'skipped' | 'missed' | 'open' | 'optional' | 'none';
-const DOT_TEXT: Record<Exclude<Dot, 'all' | 'part'>, string> = {
+const DOT_TEXT: Record<Exclude<Dot, 'all' | 'part'>, Text> = {
   skipped: 'skipped',
   missed: 'missed',
   open: 'still to come',
@@ -43,7 +44,7 @@ export function dotOf(all: readonly Slot[]): Dot {
 
 function textOf(dot: Dot, med: Med): string {
   if (dot === 'all') return doneText([med]);
-  return dot === 'part' ? `partly ${doneText([med])}` : DOT_TEXT[dot];
+  return dot === 'part' ? tr('partly {0}', doneText([med])) : tr(DOT_TEXT[dot]);
 }
 
 /** A medicine on a row of days. */
@@ -63,9 +64,11 @@ export function dayCells(
     const uses = store.extras(med.id, day).length;
     const dot = dotOf(slots[i]);
     const amount = varies ? amounts[i] : 0;
-    const parts = planned ? [dot === 'open' && day < today ? 'not logged' : textOf(dot, med)] : [];
+    const parts = planned
+      ? [dot === 'open' && day < today ? tr('not logged') : textOf(dot, med)]
+      : [];
     if (amount) parts.push(amountText(med, amount));
-    if (uses || !planned) parts.push(`${uses} extra ${uses === 1 ? 'use' : 'uses'}`);
+    if (uses || !planned) parts.push(count(uses, 'extra use', 'extra uses'));
     // Without a dose, the uses are the circle. Days to come of an unplanned medicine stay empty.
     const used = dot === 'none' && uses > 0;
     return {
