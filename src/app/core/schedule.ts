@@ -107,7 +107,7 @@ export function stepWhat(
 export function stepShort(med: Med, plan: Plan, s: Step): string {
   if (!isCounted(med) || s.weekdays || (s.every ?? 1) > 1) return stepRhythm(s);
   const total = Object.values(stepDoses(plan, s)).reduce((a, b) => a + b, 0);
-  return `${amountText(med, total)} a day`;
+  return total ? `${amountText(med, total)} a day` : 'none';
 }
 export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -117,7 +117,8 @@ export function taperStep(
   day: Day,
 ): { n: number; of: number; isNew: boolean; step: Step } | null {
   const plan = planOn(med, day);
-  if (plan?.kind !== 'taper') return null;
+  // Once it stays at the last step, there are no more steps to count.
+  if (plan?.kind !== 'taper' || day >= stepStart(plan, plan.steps.length)) return null;
   const i = stepIndex(plan, day);
   if (i < 0) return null;
   return {
@@ -207,9 +208,15 @@ export function samePlan(a: Omit<Plan, 'from'>, b: Omit<Plan, 'from'>): boolean 
     JSON.stringify([
       p.start,
       p.kind,
-      MOMENTS.map((m) => p.doses[m] ?? null),
+      // The steps of a taper have their own doses.
+      p.kind === 'taper' || MOMENTS.map((m) => p.doses[m] ?? null),
       p.weekdays,
-      p.steps.map((s) => [s.amount, s.days, s.doses, s.every, s.weekdays]),
+      p.steps.map((s) => {
+        if (p.kind !== 'taper') return [s.amount, s.days];
+        const doses = stepDoses(p, s);
+        const days = s.weekdays ? [...s.weekdays].sort() : (s.every ?? 1);
+        return [s.days, days, MOMENTS.map((m) => doses[m] ?? null)];
+      }),
       p.keepLast,
       p.optional ?? false,
     ]);
@@ -231,7 +238,7 @@ export function everyOtherDay(plan: Plan): boolean {
   return plan.steps.length === 2 && a.days === 1 && b.days === 1 && a.amount > 0 && b.amount === 0;
 }
 
-/** "Morning, every day" or "Morning, tapering, day 6 of 9" */
+/** "Morning, every day" or "Step 2 of 3, every other day" */
 export function describe(med: Med, today: Day): string {
   if (med.stopped && today >= med.stopped) return `Stopped ${shortDay(med.stopped, today)}`;
   const plan = latestPlan(med);
@@ -251,21 +258,15 @@ export function describe(med: Med, today: Day): string {
     case 'taper': {
       const total = stepsLength(plan.steps);
       const n = daysBetween(plan.start, today) + 1;
+      const optional = isOptional(med, plan) ? ', optional' : '';
+      if (n < 1) return `Tapering off, from ${shortDay(plan.start, today)}${optional}`;
       if (n > total && !plan.keepLast)
         return `Finished tapering ${shortDay(addDays(plan.start, total - 1), today)}`;
       const at = stepIndex(plan, today);
-      if (plan.steps[0].doses && at >= 0) {
-        const s = plan.steps[at];
-        return `Step ${at + 1} of ${plan.steps.length}, ${stepShort(med, plan, s)}${isOptional(med, plan) ? ', optional' : ''}`;
-      }
-      if (plan.steps[0].doses) return `Tapering from ${shortDay(plan.start, today)}`;
-      how =
-        n < 1
-          ? 'tapering'
-          : n > total
-            ? 'tapered off to a steady dose'
-            : `tapering, day ${n} of ${total}`;
-      break;
+      const short = stepShort(med, plan, plan.steps[at]);
+      return n > total
+        ? `Tapered off to ${short}${optional}`
+        : `Step ${at + 1} of ${plan.steps.length}, ${short}${optional}`;
     }
   }
   const starts = plan.start > today ? `, from ${shortDay(plan.start, today)}` : '';

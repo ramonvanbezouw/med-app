@@ -239,11 +239,12 @@
             <button
               type="button"
               class="chip"
-              [attr.aria-label]="w"
               [attr.aria-pressed]="d.weekdays.includes(i)"
               (click)="toggleDay(i)"
             >
-              {{ w.slice(0, 2) }}
+              <span aria-hidden="true">{{ w.slice(0, 2) }}</span><span class="visually-hidden">{{
+                w
+              }}</span>
             </button>
           }
         </div>
@@ -299,7 +300,7 @@
                 type="button"
                 class="thead"
                 [attr.aria-expanded]="open"
-                (click)="openStep.set(open ? -1 : i)"
+                (click)="showStep(open ? -1 : i)"
               >
                 <span class="nr">{{ i + 1 }}</span>
                 <span class="grow">
@@ -338,11 +339,13 @@
                         <button
                           type="button"
                           class="chip"
-                          [attr.aria-label]="name"
                           [attr.aria-pressed]="w.includes(k)"
                           (click)="toggleStepDay(i, k)"
                         >
-                          {{ name.slice(0, 2) }}
+                          <span aria-hidden="true">{{ name.slice(0, 2) }}</span><span
+                            class="visually-hidden"
+                            >{{ name }}</span
+                          >
                         </button>
                       }
                     </div>
@@ -384,24 +387,24 @@
                       label="Length"
                       [whole]="true"
                       [min]="1"
-                      [max]="365"
-                      [value]="s.days % 7 ? s.days : s.days / 7"
-                      (valueChange)="setStep(i, { days: s.days % 7 ? $event : $event * 7 })"
+                      [max]="inWeeks() ? 52 : 365"
+                      [value]="inWeeks() ? s.days / 7 : s.days"
+                      (valueChange)="setLength(i, $event, inWeeks())"
                     />
                     <span class="chips tight">
                       <button
                         type="button"
                         class="chip"
-                        [attr.aria-pressed]="s.days % 7 !== 0"
-                        (click)="setStep(i, { days: s.days % 7 ? s.days : s.days / 7 })"
+                        [attr.aria-pressed]="!inWeeks()"
+                        (click)="setUnit(i, false)"
                       >
                         Days
                       </button>
                       <button
                         type="button"
                         class="chip"
-                        [attr.aria-pressed]="s.days % 7 === 0"
-                        (click)="setStep(i, { days: s.days % 7 ? s.days * 7 : s.days })"
+                        [attr.aria-pressed]="inWeeks()"
+                        (click)="setUnit(i, true)"
                       >
                         Weeks
                       </button>

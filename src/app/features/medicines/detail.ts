@@ -91,7 +91,7 @@ export class DetailPage {
     const total = stepsLength(plan.steps);
     const today = this.store.today();
     const day = daysBetween(plan.start, today);
-    if (plan.kind !== 'taper' || (day >= total && !plan.keepLast)) return null;
+    if (plan.kind !== 'taper' || day >= total) return null;
     const at = stepIndex(plan, today);
     return {
       plan,

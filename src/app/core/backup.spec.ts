@@ -16,7 +16,10 @@ const med: Med = {
       kind: 'taper',
       doses: { morning: 1 },
       weekdays: [],
-      steps: [{ amount: 0.5, days: 3 }],
+      steps: [
+        { amount: 0.5, days: 3 },
+        { amount: 1, days: 14, doses: { morning: 1 }, weekdays: [0, 3] },
+      ],
       keepLast: false,
     },
   ],

@@ -161,7 +161,9 @@ export class EditPage implements OnInit {
     this.patch(withType(this.draft(), type));
   }
   protected setKind(kind: DraftKind): void {
+    if (kind === this.draft().kind) return;
     this.patch(withKind(this.draft(), kind, this.store.today()));
+    this.showStep(kind === 'taper' ? 0 : -1);
   }
   /** Picking a day in the past is for planning the days since then. */
   protected setStart(day: string): void {
@@ -181,7 +183,24 @@ export class EditPage implements OnInit {
   protected setStep(i: number, change: Partial<Step>): void {
     this.patch({ steps: this.draft().steps.map((s, j) => (j === i ? { ...s, ...change } : s)) });
   }
+  /** The step of a taper that is open, or -1. */
   protected readonly openStep = signal(-1);
+  /** Whether the length of the open step is filled in by the week. */
+  protected readonly inWeeks = signal(true);
+  protected showStep(i: number): void {
+    this.openStep.set(i);
+    if (i >= 0) this.inWeeks.set(this.draft().steps[i].days % 7 === 0);
+  }
+  protected setLength(i: number, n: number, weeks: boolean): void {
+    this.setStep(i, { days: weeks ? n * 7 : n });
+  }
+  /** Another unit keeps the number: 2 weeks become 2 days. */
+  protected setUnit(i: number, weeks: boolean): void {
+    if (weeks === this.inWeeks()) return;
+    const { days } = this.draft().steps[i];
+    this.setLength(i, weeks ? Math.min(days, 52) : days / 7, weeks);
+    this.inWeeks.set(weeks);
+  }
   protected readonly daysText = daysText;
   protected readonly stepRhythm = stepRhythm;
   protected readonly stepWhat = stepWhat;
@@ -206,7 +225,7 @@ export class EditPage implements OnInit {
   protected addStep(): void {
     if (this.draft().kind === 'taper') {
       this.patch({ steps: [...this.draft().steps, { ...this.draft().steps.at(-1)! }] });
-      this.openStep.set(this.draft().steps.length - 1);
+      this.showStep(this.draft().steps.length - 1);
       return;
     }
     const last = this.draft().steps.at(-1) ?? { amount: 1, days: 1 };
@@ -217,6 +236,7 @@ export class EditPage implements OnInit {
     this.patch({ steps: [...this.draft().steps, { amount, days: last.days }] });
   }
   protected removeStep(i: number): void {
+    this.openStep.set(-1);
     this.patch({ steps: this.draft().steps.filter((_, j) => j !== i) });
   }
   protected unit(n: number): string {

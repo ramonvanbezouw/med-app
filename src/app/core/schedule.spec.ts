@@ -108,7 +108,38 @@ describe('slotsOn', () => {
     expect(day(m, '2026-12-28')).toEqual(['morning 1 open']);
     expect(day(m, '2026-12-29')).toEqual([]);
     expect(stepIndex({ ...taper, keepLast: true }, '2027-06-01')).toBe(2);
-    expect(text(m, '2026-12-25')).toBe('Morning, tapering, day 6 of 9');
+    expect(text(m, '2026-12-25')).toBe('Step 2 of 3, 2 tablets a day');
+  });
+
+  it('gives each step of a taper its own moments and rhythm', () => {
+    const steps = [
+      { amount: 1, days: 7, doses: { morning: 1, dinner: 1 } },
+      { amount: 1, days: 7, doses: { dinner: 1 }, every: 2 },
+      { amount: 1, days: 14, doses: { dinner: 1 }, weekdays: [0, 3] },
+    ];
+    const taper = plan({
+      kind: 'taper',
+      doses: {},
+      steps,
+      start: '2026-12-22',
+      from: '2026-12-22',
+    });
+    const m = med({ plans: [taper] });
+    const planned = (d: string) => day(m, d, '2026-12-22').length;
+    expect(day(m, '2026-12-22', '2026-12-22')).toEqual(['morning 1 open', 'dinner 1 open']);
+    // Every other day, counted from the first day of the step.
+    expect(['2026-12-29', '2026-12-30', '2026-12-31'].map(planned)).toEqual([1, 0, 1]);
+    // From Tuesday 5 January on: Mondays and Thursdays.
+    expect(['2027-01-05', '2027-01-07', '2027-01-11', '2027-01-18'].map(planned)).toEqual([
+      0, 1, 1, 1,
+    ]);
+    expect(planned('2027-01-21')).toBe(0);
+    expect(text(m, '2026-12-30')).toBe('Step 2 of 3, every other day');
+    expect(text(m, '2027-01-06')).toBe('Step 3 of 3, Mon and Thu');
+    expect(text(m, '2027-01-20')).toBe('Finished tapering 18 Jan');
+    const kept = med({ plans: [{ ...taper, keepLast: true }] });
+    expect(day(kept, '2027-03-01', '2027-03-01')).toEqual(['dinner 1 open']);
+    expect(text(kept, '2027-03-01')).toBe('Tapered off to Mon and Thu');
   });
 
   it('keeps past days and logged doses when the schedule changes', () => {

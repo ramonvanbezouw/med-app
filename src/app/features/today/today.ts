@@ -143,7 +143,7 @@ export class TodayPage {
     const t = taperStep(s.med, s.day);
     const step = !t
       ? ''
-      : t.isNew
+      : t.isNew && !this.past()
         ? `, step ${t.n} of ${t.of} starts today`
         : `, step ${t.n} of ${t.of}`;
     return (

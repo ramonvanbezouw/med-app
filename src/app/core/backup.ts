@@ -9,6 +9,7 @@ import {
   Pack,
   Plan,
   SHAPES,
+  Step,
 } from './models';
 
 /** Everything the user has entered. */
@@ -71,13 +72,25 @@ const day: Check = (v) => {
 const dayOrMonth: Check = (v) =>
   day(v) || (typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v));
 
+const doses: Check = (v) =>
+  isObj(v) && Object.entries(v).every(([m, n]) => oneOf(...MOMENTS)(m) && amount(n));
+const weekdays = listOf(oneOf(0, 1, 2, 3, 4, 5, 6));
+const step = shape({
+  amount,
+  days: whole,
+  // Only for tapering, since 0.25.0.
+  doses: (v) => v === undefined || doses(v),
+  every: (v) => v === undefined || whole(v),
+  weekdays: (v) => v === undefined || weekdays(v),
+} satisfies Record<keyof Step, Check>);
+
 const plan = shape({
   from: day,
   start: day,
   kind: oneOf('daily', 'weekdays', 'alternating', 'taper', 'needed'),
-  doses: (v) => isObj(v) && Object.entries(v).every(([m, n]) => oneOf(...MOMENTS)(m) && amount(n)),
-  weekdays: listOf(oneOf(0, 1, 2, 3, 4, 5, 6)),
-  steps: listOf(shape({ amount, days: whole })),
+  doses,
+  weekdays,
+  steps: listOf(step),
   keepLast: bool,
   // Plans from before 0.2.0 don't have it.
   optional: (v) => v === undefined || bool(v),

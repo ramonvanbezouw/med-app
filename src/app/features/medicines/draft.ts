@@ -12,7 +12,15 @@ import {
   Shape,
   Step,
 } from '../../core/models';
-import { isOptional, isUnscheduled, latestPlan, samePlan, withPlan } from '../../core/schedule';
+import {
+  isOptional,
+  isUnscheduled,
+  latestPlan,
+  perWeek,
+  samePlan,
+  stepDoses,
+  withPlan,
+} from '../../core/schedule';
 import { PALETTE } from '../../shared/colors';
 
 /** `none` is a medicine without a schedule that can't be used whenever you like either. */
@@ -108,10 +116,23 @@ export function draftOf(med: Med): Draft {
   return {
     ...rest,
     ...plan,
+    // From before 0.25.0, all steps had the same moments.
+    steps:
+      plan.kind === 'taper'
+        ? plan.steps.map((s) => ({ ...s, doses: stepDoses(plan, s) }))
+        : plan.steps,
     kind: isUnscheduled(med) ? 'none' : plan.kind,
     optional: isOptional(med, latestPlan(med)),
     past: false,
   };
+}
+
+/** The amounts of something that is just used: once, or not at all. */
+function uncounted(s: Step): Step {
+  const once = (n: number) => Math.min(n, 1);
+  const doses =
+    s.doses && Object.fromEntries(Object.entries(s.doses).map(([m, n]) => [m, once(n)]));
+  return { ...s, amount: once(s.amount), ...(doses && { doses }) };
 }
 
 /** Another type starts with its own shape, colors, usual category and usual extra uses. */
@@ -123,8 +144,7 @@ export function withType(d: Draft, type: MedType): Draft {
     category: type === 'teeth' ? 'care' : d.type === 'teeth' ? 'medicine' : d.category,
     look: { ...d.look, ...LOOK_FOR[type], text: d.look.text },
     extra: type === 'topical' || (d.extra && d.type !== 'topical'),
-    kind: d.kind === 'taper' ? 'daily' : d.kind,
-    steps: [],
+    steps: isCounted({ type }) ? d.steps : d.steps.map(uncounted),
   };
 }
 
@@ -132,7 +152,7 @@ export function withType(d: Draft, type: MedType): Draft {
 function firstSteps(d: Draft): Step[] {
   const doses = Object.keys(d.doses).length ? d.doses : { morning: 1 };
   const step: Step = { amount: 1, days: 7, doses, every: 1 };
-  return [step, { ...step, every: isCounted(d) ? 1 : 2 }];
+  return [step, { ...step }];
 }
 
 export function withKind(d: Draft, kind: DraftKind, today: Day): Draft {
@@ -166,7 +186,9 @@ export function scheduleProblem(d: Draft): string {
     if (i >= 0) return `Pick at least one moment for step ${i + 1}.`;
     const j = d.steps.findIndex((s) => s.weekdays && !s.weekdays.length);
     if (j >= 0) return `Pick at least one day for step ${j + 1}.`;
-    return '';
+    if (!d.steps.some((s) => perWeek(d, s) > 0))
+      return 'At least one step needs an amount above zero.';
+    return extraProblem(d);
   }
   const moments = MOMENTS.filter((m) => d.doses[m] !== undefined);
   if (!moments.length) return 'Pick at least one moment.';
@@ -176,9 +198,13 @@ export function scheduleProblem(d: Draft): string {
   } else if (!d.steps.some((s) => s.amount > 0)) {
     return 'At least one step needs an amount above zero.';
   }
-  if (d.extra && isCounted(d) && d.extraAmount <= 0)
-    return 'Fill in an amount above zero for extra uses.';
-  return '';
+  return extraProblem(d);
+}
+
+function extraProblem(d: Draft): string {
+  return d.extra && isCounted(d) && d.extraAmount <= 0
+    ? 'Fill in an amount above zero for extra uses.'
+    : '';
 }
 
 /** Turns the draft into a medicine. An unchanged schedule keeps its plan as it was. */
