@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
-- The body for topicals is now a bear, with round ears, a belly and a small tail on the back. All body parts are the same as before, so everything you logged stays where it was.
+- The body for topicals is now a bear, with round ears and a belly. All body parts are the same as before, so everything you logged stays where it was.
 - In the week view, the numbers of the arms, hands and ankles are on the body too, instead of beside it.
 
 ## [0.26.0] - 2026-12-29
