@@ -23,6 +23,17 @@ let nextId = 0;
  * One body with everything that was used on it, each in its own color. A part with more than one
  * medicine is striped in their colors, mirrored on the left and the right.
  */
+/** One stripe per color, side by side, wider for more uses. */
+function bandsOf(colors: readonly { color: string; n: number }[]) {
+  let end = 0;
+  const wide = localStorage.getItem('sketch') !== 'numbers';
+  return colors.map(({ color, n }) => {
+    const x = end;
+    end += STRIPE * (wide ? Math.min(n, 3) : 1);
+    return { color, x, end };
+  });
+}
+
 @Component({
   selector: 'app-together-figure',
   imports: [Called],
@@ -47,7 +58,12 @@ let nextId = 0;
             [attr.patternTransform]="s.turn"
           >
             @for (c of s.bands; track $index) {
-              <rect [attr.x]="c.x" [attr.width]="stripe + 0.3" height="10" [style.fill]="c.color" />
+              <rect
+                [attr.x]="c.x"
+                [attr.width]="c.end - c.x + 0.3"
+                height="10"
+                [style.fill]="c.color"
+              />
             }
           </pattern>
         }
@@ -86,6 +102,19 @@ let nextId = 0;
           </g>
         </g>
       }
+      @if (sketch) {
+        @for (m of marks(); track m.name) {
+          <circle [attr.cx]="m.x" [attr.cy]="m.y" r="8" style="fill: var(--card)" />
+          <text
+            [attr.x]="m.x"
+            [attr.y]="m.y + 4.2"
+            text-anchor="middle"
+            style="fill: var(--ink); font-size: 12px; font-weight: 600"
+          >
+            {{ m.n }}
+          </text>
+        }
+      }
     </svg>
     <ul>
       @for (i of items(); track i.med.id) {
@@ -93,7 +122,9 @@ let nextId = 0;
           <i [class.pale]="isLight(i.med.look.b)" [style.background]="i.med.look.b"></i>
           <span>
             <b>{{ i.med | called }}</b>
-            <span class="soft">{{ text(i.spots) }}</span>
+            @for (l of lines(i.counts); track l) {
+              <span class="soft">{{ l }}</span>
+            }
           </span>
         </li>
       }
@@ -169,12 +200,10 @@ let nextId = 0;
   `,
 })
 export class TogetherFigure {
-  readonly items = input.required<readonly { med: Med; spots: readonly string[] }[]>();
+  readonly items = input.required<readonly { med: Med; counts: ReadonlyMap<string, number> }[]>();
 
   protected readonly uid = `together${nextId++}`;
-  protected readonly text = spotsText;
   protected readonly isLight = isLight;
-  protected readonly stripe = STRIPE;
   protected readonly scale = 0.86;
   protected readonly width = BODY_WIDTH;
   protected readonly height = BODY_HEIGHT;
@@ -185,9 +214,10 @@ export class TogetherFigure {
 
   /** The colors on each used part. */
   private readonly colors = computed(() => {
-    const colors = new Map<string, string[]>();
-    for (const { med, spots } of this.items())
-      for (const s of spots) colors.set(s, [...(colors.get(s) ?? []), med.look.b]);
+    const colors = new Map<string, { color: string; n: number }[]>();
+    for (const { med, counts } of this.items())
+      for (const [s, n] of counts)
+        colors.set(s, [...(colors.get(s) ?? []), { color: med.look.b, n }]);
     return colors;
   });
   protected readonly stripes = computed(() =>
@@ -195,10 +225,10 @@ export class TogetherFigure {
       .filter(([, colors]) => colors.length > 1)
       .map(([name, colors]) => ({
         id: this.idOf(name) + 'S',
-        width: colors.length * STRIPE,
+        width: bandsOf(colors).at(-1)!.end,
         // The left side mirrors the right one.
         turn: `${name.startsWith('Left') ? 'scale(-1 1) ' : ''}rotate(45)`,
-        bands: colors.map((color, i) => ({ color, x: i * STRIPE })),
+        bands: bandsOf(colors),
       })),
   );
   protected readonly sides = computed(() => {
@@ -206,7 +236,10 @@ export class TogetherFigure {
       ...a,
       id: this.idOf(a.name),
       fill: this.fill(a.name),
-      pale: this.colors().get(a.name)?.some(isLight) ?? false,
+      pale:
+        this.colors()
+          .get(a.name)
+          ?.some((c) => isLight(c.color)) ?? false,
     }))
       // Outlined ones last, so that no neighbor covers their edge.
       .sort((a, b) => Number(a.pale) - Number(b.pale));
@@ -237,12 +270,29 @@ export class TogetherFigure {
     ];
   });
 
+  /** The parts, with those used more than once on lines of their own. */
+  protected lines(counts: ReadonlyMap<string, number>): string[] {
+    const times = [...new Set(counts.values())].sort((a, b) => b - a);
+    return times.map((n) => {
+      const text = spotsText([...counts].filter(([, m]) => m === n).map(([s]) => s));
+      return times[0] === 1 ? text : `${n}× ${text.toLowerCase()}`;
+    });
+  }
+  protected readonly sketch = localStorage.getItem('sketch') === 'numbers';
+  protected readonly marks = computed(() =>
+    BODY_AREAS.map((a) => ({
+      name: a.name,
+      x: a.box[0] + a.box[2] / 2,
+      y: a.box[1] + a.box[3] / 2,
+      n: (this.colors().get(a.name) ?? []).reduce((sum, c) => sum + c.n, 0),
+    })).filter((m) => m.n > 1),
+  );
   private idOf(name: string): string {
     return name.replaceAll(' ', '');
   }
   private fill(name: string): string | null {
     const colors = this.colors().get(name);
     if (!colors) return null;
-    return colors.length > 1 ? `url(#${this.uid}${this.idOf(name)}S)` : colors[0];
+    return colors.length > 1 ? `url(#${this.uid}${this.idOf(name)}S)` : colors[0].color;
   }
 }
