@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.29.0] - 2026-12-29
+
+### Added
+
+- When you log the last dose of the day on Today, the bear shows up with a random line, rubs its belly and leaves by itself after three seconds, or when you tap it. Undo keeps working in the meantime. If your phone is set to reduce motion, the bear stands still.
+
 ## [0.28.0] - 2026-12-29
 
 ### Added

@@ -1156,6 +1156,50 @@ test('chooses the color of the letters, and goes back to automatic', async ({ pa
   await expect(letter).toHaveAttribute('fill', '#141A2E');
 });
 
+test('a bear celebrates the last dose of the day, and leaves', async ({ page }) => {
+  await openSeeded(page);
+  const bear = page.locator('app-cheering-bear button');
+  const lines = /Beary well done!|Unbearably good!|Bear hug for you!/;
+  const open = page.locator('.dose:not(.done) .tap');
+  for (const name of ['Prednisolone', 'Magnesium', 'Iron drops', 'Iron drops'])
+    await open.filter({ hasText: name }).first().click();
+  await expect(page.getByText('5 of 6 done')).toBeVisible();
+  await expect(bear).toHaveCount(0);
+
+  await open.filter({ hasText: 'Omega 3' }).click();
+  await expect(bear).toHaveText(lines);
+  // Undo is not covered, and takes the bear away with the dose.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(bear).toHaveCount(0);
+  await expect(page.getByText('5 of 6 done')).toBeVisible();
+
+  await open.filter({ hasText: 'Omega 3' }).click();
+  await bear.click();
+  await expect(bear).toHaveCount(0, { timeout: 1500 });
+  await page.getByRole('button', { name: 'Undo' }).click();
+
+  await open.filter({ hasText: 'Omega 3' }).click();
+  await expect(bear).toBeVisible();
+  await expect(bear).toHaveCount(0);
+  await expect(page.getByText('6 of 6 done')).toBeVisible();
+});
+
+test('the bear stands still with reduced motion, and speaks Dutch', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSeeded(page);
+  await page.evaluate(() => localStorage.setItem('smeerbeer-language', 'nl'));
+  await page.reload();
+  const open = page.locator('.dose:not(.done) .tap');
+  for (const name of ['Prednisolone', 'Omega 3', 'Iron drops', 'Iron drops', 'Magnesium'])
+    await open.filter({ hasText: name }).first().click();
+  const bear = page.locator('app-cheering-bear button');
+  await expect(bear).toHaveText(/Beregoed bezig!|Dat liep gesmeerd!|Beretrots op je!/);
+  expect(await bear.evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0);
+  const { violations } = await new AxeBuilder({ page }).include('app-cheering-bear').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await expect(bear).toHaveCount(0);
+});
+
 test('switches to Dutch and back, with the same log', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/settings');
