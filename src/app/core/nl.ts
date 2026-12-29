@@ -345,7 +345,7 @@ export const NL = {
   'What is it?': 'Wat is het?',
   Category: 'Categorie',
   Name: 'Naam',
-  'Friendly name (optional)': 'Roepnaam (optioneel)',
+  'Friendly name (optional)': 'Korte naam (optioneel)',
   'Shown in the app instead of a long name.': 'Zie je in de app in plaats van een lange naam.',
   'Size (optional)': 'Maat (optioneel)',
   'Strength (optional)': 'Sterkte (optioneel)',
