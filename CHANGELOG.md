@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.25.0] - 2026-12-29
+
+### Changed
+
+- The app is now called Smeerbeer, with a bear with a hand on its belly as the logo. Your medicines, your settings and the backups you made as Doosje keep working.
+
 ## [0.24.1] - 2026-12-29
 
 ### Changed

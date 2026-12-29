@@ -136,7 +136,7 @@ log('sy', '2026-12-23', null, { amount: 10 });
 export async function openSeeded(page: Page): Promise<void> {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
-  await page.getByRole('heading', { name: 'Your box is still empty' }).waitFor();
+  await page.getByRole('heading', { name: 'Nothing here yet' }).waitFor();
   await page.evaluate(
     (tables) =>
       new Promise<void>((resolve, reject) => {
