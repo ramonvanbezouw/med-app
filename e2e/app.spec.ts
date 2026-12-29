@@ -797,7 +797,7 @@ test('shows where an ointment was used in the week, stronger where it was used m
     .locator('.area.on')
     .evaluateAll((l) => l.map((e) => parseInt((e as SVGElement).style.getPropertyValue('--heat'))));
   expect(Math.max(...heat)).toBe(100);
-  expect(Math.min(...heat)).toBeLessThan(40);
+  expect(Math.min(...heat)).toBeLessThan(60);
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(card).toHaveCount(0);
 });

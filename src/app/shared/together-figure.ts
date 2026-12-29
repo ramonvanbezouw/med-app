@@ -12,6 +12,7 @@ import {
   HEAD_OUTLINE,
 } from './body-shape';
 import { Called } from './called';
+import { isLight } from './colors';
 
 /** Width of one stripe, in the units of the drawing. */
 const STRIPE = 5;
@@ -59,8 +60,15 @@ let nextId = 0;
             }
             @for (a of side.areas; track a.name) {
               @if (a.fill) {
+                <path
+                  class="area on"
+                  [class.pale]="a.pale"
+                  [style.fill]="a.fill"
+                  [attr.d]="a.path"
+                />
+              }
+              @if (a.pale) {
                 <clipPath [attr.id]="uid + a.id"><path [attr.d]="a.path" /></clipPath>
-                <path class="area on" [style.fill]="a.fill" [attr.d]="a.path" />
                 <path
                   class="edge"
                   [attr.d]="side.outline"
@@ -75,7 +83,7 @@ let nextId = 0;
     <ul>
       @for (i of items(); track i.med.id) {
         <li>
-          <i [style.background]="i.med.look.b"></i>
+          <i [class.pale]="isLight(i.med.look.b)" [style.background]="i.med.look.b"></i>
           <span>
             <b>{{ i.med | called }}</b>
             <span class="soft">{{ text(i.spots) }}</span>
@@ -97,7 +105,8 @@ let nextId = 0;
       stroke: var(--card);
       stroke-width: 1.3;
     }
-    .area.on,
+    /* White would look like a hole in the body. */
+    .area.pale,
     .edge {
       stroke: color-mix(in srgb, var(--ink) 65%, var(--card));
       stroke-width: 2;
@@ -123,8 +132,10 @@ let nextId = 0;
       width: 18px;
       height: 18px;
       margin-top: 1px;
-      border: 1.5px solid color-mix(in srgb, var(--ink) 65%, var(--card));
       border-radius: 50%;
+    }
+    i.pale {
+      border: 1.5px solid color-mix(in srgb, var(--ink) 65%, var(--card));
     }
     li > span {
       min-width: 0;
@@ -147,6 +158,7 @@ export class TogetherFigure {
 
   protected readonly uid = `together${nextId++}`;
   protected readonly text = spotsText;
+  protected readonly isLight = isLight;
   protected readonly stripe = STRIPE;
   protected readonly scale = 0.86;
   protected readonly width = BODY_WIDTH;
@@ -175,7 +187,14 @@ export class TogetherFigure {
       })),
   );
   protected readonly sides = computed(() => {
-    const areas = BODY_AREAS.map((a) => ({ ...a, id: this.idOf(a.name), fill: this.fill(a.name) }));
+    const areas = BODY_AREAS.map((a) => ({
+      ...a,
+      id: this.idOf(a.name),
+      fill: this.fill(a.name),
+      pale: this.colors().get(a.name)?.some(isLight) ?? false,
+    }))
+      // Outlined ones last, so that no neighbor covers their edge.
+      .sort((a, b) => Number(a.pale) - Number(b.pale));
     const isHead = (a: { name: string }) => a.name === 'Head';
     return [
       {

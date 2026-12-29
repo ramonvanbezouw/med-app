@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.23.1] - 2026-12-29
+
+### Changed
+
+- Colored body parts have no outline any more, except white ones, which would look like a hole in the body.
+- In the week view and on a medicine's page, body parts used only a few times have a stronger color.
+
 ## [0.23.0] - 2026-12-28
 
 ### Added

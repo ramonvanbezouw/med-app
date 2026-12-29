@@ -10,7 +10,7 @@ import {
   FRONT_X,
   HEAD_OUTLINE,
 } from './body-shape';
-import { textOn } from './colors';
+import { isLight, textOn } from './colors';
 
 /** Room for a number next to a narrow area, in pixels. */
 const BESIDE = 30;
@@ -28,6 +28,7 @@ let nextId = 0;
     <div
       class="frame"
       [class.heatmap]="!picked()"
+      [class.pale]="pale()"
       [style.--c]="color()"
       [style.--on]="onColor()"
       [style.width.px]="width()"
@@ -53,10 +54,12 @@ let nextId = 0;
               <!-- On top, so that no neighbor covers their edge. -->
               @for (a of side.areas; track a.name) {
                 @if (filled(a.name)) {
+                  <path class="area on" [style.--heat]="heat(a.name)" [attr.d]="a.path" />
+                }
+                @if (pale() && filled(a.name)) {
                   <clipPath [attr.id]="uid + a.name.replaceAll(' ', '')">
                     <path [attr.d]="a.path" />
                   </clipPath>
-                  <path class="area on" [style.--heat]="heat(a.name)" [attr.d]="a.path" />
                   <!-- The part of the body's own outline along this area. -->
                   <g [attr.clip-path]="'url(#' + uid + a.name.replaceAll(' ', '') + ')'">
                     <path class="edge" [attr.d]="side.outline" />
@@ -146,7 +149,8 @@ let nextId = 0;
       stroke: var(--card);
       stroke-width: 1.3;
     }
-    .area.on,
+    /* White would look like a hole in the body. */
+    .pale .area.on,
     .edge {
       stroke: color-mix(in srgb, var(--c) 40%, var(--ink));
       stroke-width: 2;
@@ -154,7 +158,6 @@ let nextId = 0;
     .edge {
       fill: none;
     }
-    /* The edge keeps a pale color apart from the rest of the body. */
     .area.on {
       fill: var(--c);
     }
@@ -233,6 +236,7 @@ export class BodyFigure {
   protected readonly width = computed(() => BODY_WIDTH * this.scale());
   protected readonly height = computed(() => BODY_HEIGHT * this.scale());
 
+  protected readonly pale = computed(() => isLight(this.color()));
   protected readonly onColor = computed(() => textOn(this.color()));
 
   protected filled(name: string): boolean {
@@ -245,7 +249,7 @@ export class BodyFigure {
     return (this.counts().get(name) ?? 0) / this.most();
   }
   protected heat(name: string): string | null {
-    return this.picked() ? null : `${Math.round(25 + 75 * this.share(name))}%`;
+    return this.picked() ? null : `${Math.round(45 + 55 * this.share(name))}%`;
   }
 
   /** Counts sit on the area, or next to it where it is narrow. */
