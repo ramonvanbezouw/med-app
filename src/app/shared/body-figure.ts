@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import {
   BACK_OUTLINE,
   BACK_X,
+  BACK_Y,
   BODY_AREAS,
   BODY_HEIGHT,
   BODY_OUTLINE,
@@ -11,9 +12,6 @@ import {
   HEAD_OUTLINE,
 } from './body-shape';
 import { isLight, textOn } from './colors';
-
-/** Room for a number next to a narrow area, in pixels. */
-const BESIDE = 30;
 
 let nextId = 0;
 
@@ -106,15 +104,13 @@ let nextId = 0;
         <span
           class="side back"
           [style.left.px]="backX * scale()"
-          [style.top.px]="51 * scale() - 24"
+          [style.top.px]="backY * scale() - 24"
         >
           Back
         </span>
         @for (c of labels(); track c.name) {
           <span
             class="count"
-            [class.beside]="c.thin"
-            [class.left]="c.left"
             [class.faint]="c.faint"
             [style.left.px]="c.x"
             [style.top.px]="c.y"
@@ -197,13 +193,6 @@ let nextId = 0;
     .count.faint {
       color: var(--ink);
     }
-    .count.beside {
-      justify-items: start;
-      color: var(--ink);
-    }
-    .count.beside.left {
-      justify-items: end;
-    }
   `,
 })
 export class BodyFigure {
@@ -230,6 +219,7 @@ export class BodyFigure {
   protected readonly back = BACK_OUTLINE;
   protected readonly frontX = FRONT_X;
   protected readonly backX = BACK_X;
+  protected readonly backY = BACK_Y;
   protected readonly viewBox = `0 0 ${BODY_WIDTH} ${BODY_HEIGHT}`;
   /** Areas with room for their own name. */
   protected readonly named = ['Chest', 'Belly', 'Upper back', 'Lower back'];
@@ -252,27 +242,20 @@ export class BodyFigure {
     return this.picked() ? null : `${Math.round(45 + 55 * this.share(name))}%`;
   }
 
-  /** Counts sit on the area, or next to it where it is narrow. */
+  /** Counts sit on the area. */
   protected readonly labels = computed(() => {
     const k = this.scale();
-    return BODY_AREAS.filter((a) => this.counts().get(a.name)).map((a) => {
-      const thin = /(shoulder|upper arm|elbow|forearm|hand|ankle)$/.test(a.name);
-      const [x, y, w, h] = a.box;
-      const left = a.name.startsWith('Left');
-      const middle = (x + w / 2) * k;
-      return {
-        name: a.name,
-        thin,
-        left,
-        faint: this.share(a.name) < 0.25,
-        n: this.counts().get(a.name),
-        // Beside the body, longer numbers grow away from it.
-        x: !thin ? x * k : left ? middle - 12 - BESIDE : middle + 12,
+    return BODY_AREAS.filter((a) => this.counts().get(a.name)).map(
+      ({ name, box: [x, y, w, h] }) => ({
+        name,
+        faint: this.share(name) < 0.25,
+        n: this.counts().get(name),
+        x: x * k,
         y: y * k,
-        w: thin ? BESIDE : w * k,
+        w: w * k,
         h: h * k,
-      };
-    });
+      }),
+    );
   });
 
   protected readonly summary = computed(() =>
