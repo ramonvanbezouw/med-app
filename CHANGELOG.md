@@ -13,6 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
+- The body on Today is one shape, without gaps between the parts. Only parts next to each other with different stripes have a thin line between them.
 - Colored body parts have no outline any more, except white ones, which would look like a hole in the body.
 - In the week view and on a medicine's page, body parts used only a few times have a stronger color.
 

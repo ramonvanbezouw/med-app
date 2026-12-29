@@ -55,15 +55,25 @@ let nextId = 0;
       @for (side of sides(); track side.id) {
         <g [attr.transform]="'translate(' + side.x + ' 0)'">
           <g [attr.clip-path]="'url(#' + uid + side.clip + ')'">
-            @for (a of side.areas; track a.name) {
-              <path class="area" [attr.d]="a.path" />
+            <!-- Under a colored head it would shine through along the neck. -->
+            @if (side.id !== 'head' || !side.areas[0].fill) {
+              <path class="body" [attr.d]="side.outline" />
             }
+            <clipPath [attr.id]="uid + side.id + 'S'"><path [attr.d]="side.striped" /></clipPath>
             @for (a of side.areas; track a.name) {
+              @if (a.split) {
+                <path
+                  class="split"
+                  [attr.d]="a.split"
+                  [attr.clip-path]="'url(#' + uid + side.id + 'S)'"
+                />
+              }
               @if (a.fill) {
                 <path
                   class="area on"
                   [class.pale]="a.pale"
                   [style.fill]="a.fill"
+                  [style.stroke]="a.pale ? null : a.fill"
                   [attr.d]="a.path"
                 />
               }
@@ -100,10 +110,18 @@ let nextId = 0;
     ul {
       grid-area: 1 / 1;
     }
-    .area {
+    .body {
       fill: var(--shell-faint);
+    }
+    /* A bit over the neighbors, or a hairline would show between two of the same color. */
+    .area {
+      stroke-width: 1;
+    }
+    /* A thin line where stripes meet other stripes: each would run on into the next. */
+    .split {
+      fill: none;
       stroke: var(--card);
-      stroke-width: 1.3;
+      stroke-width: 3.4;
     }
     /* White would look like a hole in the body. */
     .area.pale,
@@ -192,9 +210,21 @@ export class TogetherFigure {
       id: this.idOf(a.name),
       fill: this.fill(a.name),
       pale: this.colors().get(a.name)?.some(isLight) ?? false,
+      stripes: this.stripesOf(a.name),
     }))
-      // Outlined ones last, so that no neighbor covers their edge.
-      .sort((a, b) => Number(a.pale) - Number(b.pale));
+      // The same stripes together, and outlined ones last: no neighbor may cover their edge.
+      .sort((a, b) => Number(a.pale) - Number(b.pale) || a.stripes.localeCompare(b.stripes));
+    /** Adds what is needed for the lines around parts with the same stripes. */
+    const withLines = (all: typeof areas) => ({
+      striped: this.join(all.filter((a) => a.stripes)),
+      areas: all.map((a, i) => ({
+        ...a,
+        split:
+          a.stripes && !a.pale && a.stripes !== all[i - 1]?.stripes
+            ? this.join(all.filter((b) => b.stripes === a.stripes))
+            : null,
+      })),
+    });
     const isHead = (a: { name: string }) => a.name === 'Head';
     return [
       {
@@ -202,14 +232,14 @@ export class TogetherFigure {
         clip: 'f',
         x: FRONT_X,
         outline: BODY_OUTLINE,
-        areas: areas.filter((a) => !a.back && !isHead(a)),
+        ...withLines(areas.filter((a) => !a.back && !isHead(a))),
       },
       {
         id: 'back',
         clip: 'b',
         x: BACK_X,
         outline: BACK_OUTLINE,
-        areas: areas.filter((a) => a.back),
+        ...withLines(areas.filter((a) => a.back)),
       },
       // Last, in front of the neck.
       {
@@ -217,11 +247,19 @@ export class TogetherFigure {
         clip: 'h',
         x: FRONT_X,
         outline: HEAD_OUTLINE,
-        areas: areas.filter(isHead).map((a) => ({ ...a, path: HEAD_OUTLINE })),
+        ...withLines(areas.filter(isHead).map((a) => ({ ...a, path: HEAD_OUTLINE }))),
       },
     ];
   });
 
+  private join(areas: readonly { path: string }[]): string {
+    return areas.map((a) => a.path).join('');
+  }
+  /** What tells the stripes on one part from those on another, or '' without stripes. */
+  private stripesOf(name: string): string {
+    const colors = this.colors().get(name) ?? [];
+    return colors.length > 1 ? colors.join() : '';
+  }
   private idOf(name: string): string {
     return name.replaceAll(' ', '');
   }

@@ -219,6 +219,8 @@ test('shows on one body where everything was used that day', async ({ page }) =>
   await expect(figure.locator('.area.on')).toHaveCount(3);
   await expect(figure.locator('pattern')).toHaveCount(1);
   await expect(figure.locator('pattern rect')).toHaveCount(2);
+  // One color never gets a line around it, stripes do.
+  await expect(figure.locator('.split')).toHaveCount(1);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
