@@ -1095,7 +1095,7 @@ test('restores a backup, and an undo brings the earlier data back', async ({ pag
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save backup' }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('doosje-backup-2026-12-25.json');
+  expect(file.suggestedFilename()).toBe('smeerbeer-backup-2026-12-25.json');
   await expect(page.getByText('Last backup: 25 December 2026')).toBeVisible();
   const path = await file.path();
 

@@ -21,6 +21,12 @@ and publishes a GitHub release with these notes.
 
 - When the amount differs between days, the week view shows the total of each day.
 
+## [0.25.0] - 2026-12-29
+
+### Changed
+
+- The app is now called Smeerbeer, with a bear with a hand on its belly as the logo. Your medicines, your settings and the backups you made as Doosje keep working.
+
 ## [0.24.1] - 2026-12-29
 
 ### Changed
