@@ -9,6 +9,18 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.26.0] - 2026-12-29
+
+### Added
+
+- Tapering off (afbouwen) in steps: each step has its own days, moments, amounts and length in days or weeks. For example 3 tablets a day, then 2, then 1, or an ointment every day, then every other day, then on Mondays and Thursdays.
+- Tapering off works for everything, also for topicals.
+- Today and the week view say which step you are in, and a medicine's page lists all steps with their dates.
+
+### Changed
+
+- When the amount differs between days, the week view shows the total of each day.
+
 ## [0.24.1] - 2026-12-29
 
 ### Changed

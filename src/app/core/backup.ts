@@ -78,7 +78,7 @@ const weekdays = listOf(oneOf(0, 1, 2, 3, 4, 5, 6));
 const step = shape({
   amount,
   days: whole,
-  // Only for tapering, since 0.25.0.
+  // Only for tapering, since 0.26.0.
   doses: (v) => v === undefined || doses(v),
   every: (v) => v === undefined || whole(v),
   weekdays: (v) => v === undefined || weekdays(v),

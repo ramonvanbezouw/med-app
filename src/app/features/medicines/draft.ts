@@ -116,7 +116,7 @@ export function draftOf(med: Med): Draft {
   return {
     ...rest,
     ...plan,
-    // From before 0.25.0, all steps had the same moments.
+    // From before 0.26.0, all steps had the same moments.
     steps:
       plan.kind === 'taper'
         ? plan.steps.map((s) => ({ ...s, doses: stepDoses(plan, s) }))
