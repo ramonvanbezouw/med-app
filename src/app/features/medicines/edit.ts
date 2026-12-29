@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
-import { WEEKDAYS, shortDay } from '../../core/days';
+import { WEEKDAYS, addDays, shortDay } from '../../core/days';
 import { TYPES, sideOf } from '../../core/med-types';
 import {
   CATEGORIES,
@@ -24,7 +24,7 @@ import {
   Step,
   categoryOf,
 } from '../../core/models';
-import { stepsLength, unitOf } from '../../core/schedule';
+import { capital, daysText, stepRhythm, stepWhat, stepsLength, unitOf } from '../../core/schedule';
 import { lastAdded, newPack, useBy, useByText } from '../../core/packs';
 import { Store } from '../../core/store';
 import { INKS, PALETTE } from '../../shared/colors';
@@ -113,8 +113,8 @@ export class EditPage implements OnInit {
     ...INKS,
   ];
   protected readonly shapes = computed(() => SHAPES_FOR[this.draft().type]);
-  protected readonly kinds = computed(() =>
-    (
+  protected readonly kinds = computed(
+    () =>
       [
         { value: 'daily', label: 'Every day' },
         { value: 'weekdays', label: 'Certain days' },
@@ -122,8 +122,7 @@ export class EditPage implements OnInit {
         { value: 'taper', label: 'Tapering off' },
         { value: 'needed', label: 'As needed' },
         { value: 'none', label: 'No schedule yet' },
-      ] satisfies { value: DraftKind; label: string }[]
-    ).filter((k) => k.value !== 'taper' || this.info().counted),
+      ] satisfies { value: DraftKind; label: string }[],
   );
   /** Whether the chosen kind has doses to plan. */
   protected readonly scheduled = computed(() => !['needed', 'none'].includes(this.draft().kind));
@@ -182,7 +181,34 @@ export class EditPage implements OnInit {
   protected setStep(i: number, change: Partial<Step>): void {
     this.patch({ steps: this.draft().steps.map((s, j) => (j === i ? { ...s, ...change } : s)) });
   }
+  protected readonly openStep = signal(-1);
+  protected readonly daysText = daysText;
+  protected readonly stepRhythm = stepRhythm;
+  protected readonly stepWhat = stepWhat;
+  protected readonly capital = capital;
+  protected readonly endText = computed(() => {
+    const d = this.draft();
+    return `until ${shortDay(addDays(d.start, stepsLength(d.steps) - 1), this.store.today())}`;
+  });
+  protected with(doses: Step['doses'], m: Moment, n: number): Step['doses'] {
+    return { ...doses, [m]: n };
+  }
+  protected toggleStepMoment(i: number, m: Moment): void {
+    const doses = { ...this.draft().steps[i].doses };
+    if (doses[m] !== undefined) delete doses[m];
+    else doses[m] = Object.values(doses)[0] ?? 1;
+    this.setStep(i, { doses });
+  }
+  protected toggleStepDay(i: number, d: number): void {
+    const w = this.draft().steps[i].weekdays ?? [];
+    this.setStep(i, { weekdays: w.includes(d) ? w.filter((x) => x !== d) : [...w, d] });
+  }
   protected addStep(): void {
+    if (this.draft().kind === 'taper') {
+      this.patch({ steps: [...this.draft().steps, { ...this.draft().steps.at(-1)! }] });
+      this.openStep.set(this.draft().steps.length - 1);
+      return;
+    }
     const last = this.draft().steps.at(-1) ?? { amount: 1, days: 1 };
     const amount =
       this.draft().kind === 'taper'

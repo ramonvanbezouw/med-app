@@ -14,7 +14,7 @@ import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../cor
 import { Logger } from '../../core/logger';
 import { doneText, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
-import { Slot, doseText, logText } from '../../core/schedule';
+import { Slot, doseText, logText, taperStep } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
@@ -140,7 +140,15 @@ export class TodayPage {
   protected detail(s: Slot): string {
     if (s.status === 'skipped') return 'Skipped';
     if (s.log?.spots.length) return logText(s.med, s.log, doseText(s));
-    return doseText(s) + (s.optional ? ', optional' : s.status === 'missed' ? ', missed' : '');
+    const t = taperStep(s.med, s.day);
+    const step = !t
+      ? ''
+      : t.isNew
+        ? `, step ${t.n} of ${t.of} starts today`
+        : `, step ${t.n} of ${t.of}`;
+    return (
+      doseText(s) + (s.optional ? ', optional' : s.status === 'missed' ? ', missed' : '') + step
+    );
   }
 
   protected go(days: number): void {

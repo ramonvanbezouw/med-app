@@ -30,12 +30,19 @@
           <h2>Tapering off</h2>
           <span class="soft">{{ t.count }}</span>
         </div>
-        <app-stairs [steps]="t.steps" [day]="t.day" />
-        <div class="between small soft">
-          <span>{{ t.start }}</span>
-          <span>{{ t.end }}</span>
-        </div>
-        <p class="says">{{ t.text }}</p>
+        <app-stairs [plan]="t.plan" [day]="t.day" />
+        <ol class="tsteps">
+          @for (s of t.steps; track $index) {
+            <li [class.now]="s.now" [class.past]="s.past">
+              <span class="nr">{{ $index + 1 }}</span>
+              <span class="grow"
+                ><b>{{ s.rhythm }}</b
+                ><span class="soft">{{ s.what }}</span></span
+              >
+              <span class="soft">{{ s.when }}</span>
+            </li>
+          }
+        </ol>
       </section>
     }
 

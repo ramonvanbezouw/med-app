@@ -27,11 +27,14 @@ import {
   describeUse,
   latestPlan,
   logText,
-  num,
   resumed,
+  capital,
+  daysText,
   stepIndex,
+  stepRhythm,
+  stepStart,
+  stepWhat,
   stepsLength,
-  unitOf,
 } from '../../core/schedule';
 import { Store } from '../../core/store';
 import { ToastService } from '../../core/toast';
@@ -88,29 +91,29 @@ export class DetailPage {
     const total = stepsLength(plan.steps);
     const today = this.store.today();
     const day = daysBetween(plan.start, today);
-    if (plan.kind !== 'taper' || day >= total) return null;
-    const amount = (i: number) => {
-      const n =
-        plan.steps[i]?.amount ?? (plan.keepLast ? plan.steps[plan.steps.length - 1].amount : 0);
-      return n > 0 ? `${num(n)} ${unitOf(med, n)}` : 'none';
-    };
-    const i = stepIndex(plan, day < 0 ? plan.start : today);
-    const nextIn = stepsLength(plan.steps.slice(0, i + 1)) - Math.max(day, 0);
-    const next = addDays(day < 0 ? plan.start : today, nextIn);
-    const last = i === plan.steps.length - 1;
-    const now =
-      day < 0 ? `Starts ${shortDay(plan.start, today)} with ${amount(i)}.` : `Today ${amount(i)}.`;
-    const from = nextIn === 1 && day >= 0 ? 'From tomorrow' : `From ${shortDay(next, today)}`;
+    if (plan.kind !== 'taper' || (day >= total && !plan.keepLast)) return null;
+    const at = stepIndex(plan, today);
     return {
-      steps: plan.steps,
+      plan,
       day,
-      count: day < 0 ? `${total} days` : `Day ${day + 1} of ${total}`,
-      start: shortDay(plan.start, today),
-      end: shortDay(addDays(plan.start, total - 1), today),
-      text:
-        last && plan.keepLast
-          ? `${now} It stays at this dose.`
-          : `${now} ${from}, ${amount(i + 1)}.`,
+      count: at < 0 ? daysText(total) : `Step ${at + 1} of ${plan.steps.length}`,
+      steps: plan.steps.map((s, i) => {
+        const from = stepStart(plan, i);
+        const last = i === plan.steps.length - 1;
+        const end = shortDay(addDays(from, s.days - 1), addDays(from, s.days - 1));
+        return {
+          rhythm: capital(stepRhythm(s)),
+          what: stepWhat(med, plan, s),
+          now: i === at,
+          past: i < at,
+          when:
+            last && plan.keepLast
+              ? `From ${shortDay(from, from)}`
+              : i === at
+                ? `Until ${end}`
+                : `${shortDay(from, from)} to ${end}`,
+        };
+      }),
     };
   });
 

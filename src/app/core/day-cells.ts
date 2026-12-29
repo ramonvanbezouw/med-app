@@ -55,7 +55,7 @@ export function dayCells(
   const today = store.today();
   const slots = days.map((d) => store.slots(med, d));
   const planned = slots.some((d) => d.length);
-  const amounts = slots.map((d) => Math.max(0, ...d.map((s) => s.amount)));
+  const amounts = slots.map((d) => d.reduce((n, s) => n + s.amount, 0));
   const top = Math.max(...amounts);
   // Show the amount only when it changes between these days, as in a taper.
   const varies = isCounted(med) && amounts.some((a) => a > 0 && a !== top);

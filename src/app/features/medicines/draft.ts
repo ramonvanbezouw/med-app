@@ -10,6 +10,7 @@ import {
   Plan,
   PlanKind,
   Shape,
+  Step,
 } from '../../core/models';
 import { isOptional, isUnscheduled, latestPlan, samePlan, withPlan } from '../../core/schedule';
 import { PALETTE } from '../../shared/colors';
@@ -122,10 +123,16 @@ export function withType(d: Draft, type: MedType): Draft {
     category: type === 'teeth' ? 'care' : d.type === 'teeth' ? 'medicine' : d.category,
     look: { ...d.look, ...LOOK_FOR[type], text: d.look.text },
     extra: type === 'topical' || (d.extra && d.type !== 'topical'),
-    // Tapering counts amounts, which not every type has.
-    kind: !isCounted({ type }) && d.kind === 'taper' ? 'daily' : d.kind,
+    kind: d.kind === 'taper' ? 'daily' : d.kind,
     steps: [],
   };
+}
+
+/** Starts from the schedule there was. The steps after it are for the user to fill in. */
+function firstSteps(d: Draft): Step[] {
+  const doses = Object.keys(d.doses).length ? d.doses : { morning: 1 };
+  const step: Step = { amount: 1, days: 7, doses, every: 1 };
+  return [step, { ...step, every: isCounted(d) ? 1 : 2 }];
 }
 
 export function withKind(d: Draft, kind: DraftKind, today: Day): Draft {
@@ -137,7 +144,7 @@ export function withKind(d: Draft, kind: DraftKind, today: Day): Draft {
           { amount: 0, days: 1 },
         ]
       : kind === 'taper'
-        ? [3, 2, 1].map((amount) => ({ amount, days: 3 }))
+        ? firstSteps(d)
         : [];
   return { ...d, kind, steps, start: today };
 }
@@ -154,6 +161,13 @@ export function scheduleProblem(d: Draft): string {
   if (d.kind === 'none') return '';
   if (d.kind === 'needed')
     return isCounted(d) && d.extraAmount <= 0 ? 'Fill in an amount above zero.' : '';
+  if (d.kind === 'taper') {
+    const i = d.steps.findIndex((s) => !Object.keys(s.doses ?? d.doses).length);
+    if (i >= 0) return `Pick at least one moment for step ${i + 1}.`;
+    const j = d.steps.findIndex((s) => s.weekdays && !s.weekdays.length);
+    if (j >= 0) return `Pick at least one day for step ${j + 1}.`;
+    return '';
+  }
   const moments = MOMENTS.filter((m) => d.doses[m] !== undefined);
   if (!moments.length) return 'Pick at least one moment.';
   if (d.kind === 'weekdays' && !d.weekdays.length) return 'Pick at least one day.';

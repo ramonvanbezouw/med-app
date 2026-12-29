@@ -56,12 +56,93 @@ export function stepIndex(plan: Plan, day: Day): number {
   return plan.keepLast ? plan.steps.length - 1 : -1;
 }
 
+export function stepStart(plan: Pick<Plan, 'start' | 'steps'>, i: number): Day {
+  return addDays(plan.start, stepsLength(plan.steps.slice(0, i)));
+}
+
+const positive = (doses: Plan['doses']): Plan['doses'] =>
+  Object.fromEntries(Object.entries(doses).filter(([, n]) => n > 0));
+
+/** The doses of a step on a day it is due. */
+export function stepDoses(plan: Pick<Plan, 'doses'>, s: Step): Plan['doses'] {
+  return s.doses ?? Object.fromEntries(Object.keys(plan.doses).map((m) => [m, s.amount]));
+}
+
+/** How much a step comes to in a week, to compare steps by. */
+export function perWeek(plan: Pick<Plan, 'doses'>, s: Step): number {
+  const day = Object.values(stepDoses(plan, s)).reduce((a, b) => a + b, 0);
+  return day * (s.weekdays ? s.weekdays.length : 7 / (s.every ?? 1));
+}
+
+/** "every day", "every other day", "Mon and Thu" */
+export function stepRhythm(s: Step): string {
+  if (s.weekdays) return list([...s.weekdays].sort().map((d) => WEEKDAYS[d].slice(0, 3)));
+  const n = s.every ?? 1;
+  return n === 1 ? 'every day' : n === 2 ? 'every other day' : `every ${n} days`;
+}
+
+/** "2 weeks" or "10 days" */
+export function daysText(n: number): string {
+  const [k, unit] = n % 7 ? [n, 'day'] : [n / 7, 'week'];
+  return `${k} ${unit}${k === 1 ? '' : 's'}`;
+}
+
+/** "1 tablet, morning and dinner" */
+export function stepWhat(
+  med: Pick<Med, 'type' | 'unit' | 'look'>,
+  plan: Pick<Plan, 'doses'>,
+  s: Step,
+): string {
+  const doses = positive(stepDoses(plan, s));
+  const used = MOMENTS.filter((m) => doses[m]);
+  if (!used.length) return 'None';
+  const names = used.map((m) => MOMENT_LABEL[m].toLowerCase());
+  if (!isCounted(med)) return capital(list(names));
+  const same = used.every((m) => doses[m] === doses[used[0]]);
+  return same
+    ? `${amountText(med, doses[used[0]]!)}, ${list(names)}`
+    : list(used.map((m, i) => `${num(doses[m]!)} ${names[i]}`));
+}
+/** "2 tablets a day" for a daily step that is counted, else how often. */
+export function stepShort(med: Med, plan: Plan, s: Step): string {
+  if (!isCounted(med) || s.weekdays || (s.every ?? 1) > 1) return stepRhythm(s);
+  const total = Object.values(stepDoses(plan, s)).reduce((a, b) => a + b, 0);
+  return `${amountText(med, total)} a day`;
+}
+export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** The step a tapering medicine is in on a day, and whether it starts that day. */
+export function taperStep(
+  med: Med,
+  day: Day,
+): { n: number; of: number; isNew: boolean; step: Step } | null {
+  const plan = planOn(med, day);
+  if (plan?.kind !== 'taper') return null;
+  const i = stepIndex(plan, day);
+  if (i < 0) return null;
+  return {
+    n: i + 1,
+    of: plan.steps.length,
+    isNew: i > 0 && stepStart(plan, i) === day,
+    step: plan.steps[i],
+  };
+}
+
 /** Planned amount per moment on a day. */
 export function planned(plan: Plan, day: Day): Partial<Record<Moment, number>> {
   if (plan.kind === 'needed' || day < plan.start) return {};
   if (plan.kind === 'daily') return plan.doses;
   if (plan.kind === 'weekdays') return plan.weekdays.includes(weekday(day)) ? plan.doses : {};
-  const amount = plan.steps[stepIndex(plan, day)]?.amount ?? 0;
+  const at = stepIndex(plan, day);
+  const step = plan.steps[at];
+  if (plan.kind === 'taper' && step?.doses) {
+    const nth = daysBetween(stepStart(plan, at), day);
+    const due = step.weekdays
+      ? step.weekdays.includes(weekday(day))
+      : nth % (step.every ?? 1) === 0;
+    return due ? positive(step.doses) : {};
+  }
+  const amount = step?.amount ?? 0;
   if (amount <= 0) return {};
   return Object.fromEntries(Object.keys(plan.doses).map((m) => [m, amount]));
 }
@@ -128,7 +209,7 @@ export function samePlan(a: Omit<Plan, 'from'>, b: Omit<Plan, 'from'>): boolean 
       p.kind,
       MOMENTS.map((m) => p.doses[m] ?? null),
       p.weekdays,
-      p.steps.map((s) => [s.amount, s.days]),
+      p.steps.map((s) => [s.amount, s.days, s.doses, s.every, s.weekdays]),
       p.keepLast,
       p.optional ?? false,
     ]);
@@ -172,6 +253,12 @@ export function describe(med: Med, today: Day): string {
       const n = daysBetween(plan.start, today) + 1;
       if (n > total && !plan.keepLast)
         return `Finished tapering ${shortDay(addDays(plan.start, total - 1), today)}`;
+      const at = stepIndex(plan, today);
+      if (plan.steps[0].doses && at >= 0) {
+        const s = plan.steps[at];
+        return `Step ${at + 1} of ${plan.steps.length}, ${stepShort(med, plan, s)}${isOptional(med, plan) ? ', optional' : ''}`;
+      }
+      if (plan.steps[0].doses) return `Tapering from ${shortDay(plan.start, today)}`;
       how =
         n < 1
           ? 'tapering'

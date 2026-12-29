@@ -249,7 +249,7 @@
         </div>
       }
 
-      @if (scheduled()) {
+      @if (scheduled() && d.kind !== 'taper') {
         <h2 class="field-title">When?</h2>
         <div class="chips field">
           @for (m of momentList; track m) {
@@ -285,15 +285,168 @@
         </section>
       }
 
-      @if (d.kind === 'alternating' || d.kind === 'taper') {
+      @if (d.kind === 'taper') {
         <section class="card">
           <div class="between steps-head">
-            <h2>{{ d.kind === 'taper' ? 'Your steps down' : 'Repeats like this' }}</h2>
+            <h2>Your steps</h2>
+            <span class="soft">{{ daysText(length()) }}, {{ endText() }}</span>
+          </div>
+          <app-stairs [plan]="d" [height]="72" />
+          @for (s of d.steps; track $index; let i = $index) {
+            @let open = openStep() === i;
+            <div class="tstep line" role="group" [attr.aria-label]="'Step ' + (i + 1)">
+              <button
+                type="button"
+                class="thead"
+                [attr.aria-expanded]="open"
+                (click)="openStep.set(open ? -1 : i)"
+              >
+                <span class="nr">{{ i + 1 }}</span>
+                <span class="grow">
+                  <b>{{ capital(stepRhythm(s)) }}</b>
+                  <span class="soft">{{ stepWhat(d, d, s) }}</span>
+                </span>
+                <span class="soft">{{ daysText(s.days) }}</span>
+                <app-icon [name]="open ? 'up' : 'down'" [size]="18" [weight]="2.4" />
+              </button>
+              @if (open) {
+                <div class="tbody">
+                  <h3>How often?</h3>
+                  <div class="chips">
+                    @for (n of [1, 2, 3]; track n) {
+                      <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="!s.weekdays && (s.every ?? 1) === n"
+                        (click)="setStep(i, { every: n, weekdays: undefined })"
+                      >
+                        {{ capital(stepRhythm({ amount: 1, days: 1, every: n })) }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="chip"
+                      [attr.aria-pressed]="!!s.weekdays"
+                      (click)="setStep(i, { weekdays: s.weekdays ?? [0, 3] })"
+                    >
+                      Certain days
+                    </button>
+                  </div>
+                  @if (s.weekdays; as w) {
+                    <div class="days" role="group" aria-label="Days">
+                      @for (name of weekdays; track name; let k = $index) {
+                        <button
+                          type="button"
+                          class="chip"
+                          [attr.aria-label]="name"
+                          [attr.aria-pressed]="w.includes(k)"
+                          (click)="toggleStepDay(i, k)"
+                        >
+                          {{ name.slice(0, 2) }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  <h3>When?</h3>
+                  <div class="chips">
+                    @for (m of momentList; track m) {
+                      <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="s.doses?.[m] !== undefined"
+                        (click)="toggleStepMoment(i, m)"
+                      >
+                        {{ momentText[m] }}
+                      </button>
+                    }
+                  </div>
+                  @if (info().counted) {
+                    @for (m of momentList; track m) {
+                      @if (s.doses?.[m] !== undefined) {
+                        <div class="amount">
+                          <span>{{ momentText[m] }}</span>
+                          <span class="with-unit">
+                            <app-number-field
+                              label="{{ momentText[m] }}, amount"
+                              [by]="by()"
+                              [value]="s.doses![m]!"
+                              (valueChange)="setStep(i, { doses: with(s.doses!, m, $event) })"
+                            />
+                            <span class="unit soft">{{ unit(s.doses![m]!) }}</span>
+                          </span>
+                        </div>
+                      }
+                    }
+                  }
+                  <h3>For how long?</h3>
+                  <div class="amount flat">
+                    <app-number-field
+                      label="Length"
+                      [whole]="true"
+                      [min]="1"
+                      [max]="365"
+                      [value]="s.days % 7 ? s.days : s.days / 7"
+                      (valueChange)="setStep(i, { days: s.days % 7 ? $event : $event * 7 })"
+                    />
+                    <span class="chips tight">
+                      <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="s.days % 7 !== 0"
+                        (click)="setStep(i, { days: s.days % 7 ? s.days : s.days / 7 })"
+                      >
+                        Days
+                      </button>
+                      <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="s.days % 7 === 0"
+                        (click)="setStep(i, { days: s.days % 7 ? s.days * 7 : s.days })"
+                      >
+                        Weeks
+                      </button>
+                    </span>
+                  </div>
+                  @if (d.steps.length > 1) {
+                    <button type="button" class="link-btn danger" (click)="removeStep(i)">
+                      Remove this step
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+          <button type="button" class="link-btn line full" (click)="addStep()">
+            <app-icon name="plus" [size]="20" [weight]="2.2" />Add a step
+          </button>
+        </section>
+        <h2 class="field-title">After the last step</h2>
+        <div class="chips field">
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="!d.keepLast"
+            (click)="patch({ keepLast: false })"
+          >
+            Stop
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="d.keepLast"
+            (click)="patch({ keepLast: true })"
+          >
+            Stay on that step
+          </button>
+        </div>
+      }
+
+      @if (d.kind === 'alternating') {
+        <section class="card">
+          <div class="between steps-head">
+            <h2>Repeats like this</h2>
             <span class="soft">{{ length() }} {{ length() === 1 ? 'day' : 'days' }}</span>
           </div>
-          @if (d.kind === 'taper') {
-            <app-stairs [steps]="d.steps" [height]="66" />
-          }
           @for (s of d.steps; track $index; let i = $index) {
             <div class="step" role="group" [attr.aria-label]="'Step ' + (i + 1)">
               @if (!info().counted) {
@@ -352,27 +505,6 @@
             <app-icon name="plus" [size]="20" [weight]="2.2" />Add a step
           </button>
         </section>
-        @if (d.kind === 'taper') {
-          <h2 class="field-title">After the last step</h2>
-          <div class="chips field">
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="!d.keepLast"
-              (click)="patch({ keepLast: false })"
-            >
-              Stop
-            </button>
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="d.keepLast"
-              (click)="patch({ keepLast: true })"
-            >
-              Stay on that dose
-            </button>
-          </div>
-        }
       }
 
       @if (scheduled()) {
