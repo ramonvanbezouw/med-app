@@ -35,7 +35,7 @@ export const NL = {
   and: 'en',
 
   /* ---- Moments and schedules ---- */
-  'Any time': 'Overdag',
+  'Any time': 'Hele dag',
   Morning: 'Ochtend',
   Lunchtime: 'Lunch',
   Dinner: 'Avondeten',
