@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.23.2] - 2026-12-29
+
+### Changed
+
+- The body on Today has hairlines between all its parts again, thinner than before.
+
 ## [0.23.1] - 2026-12-29
 
 ### Changed
