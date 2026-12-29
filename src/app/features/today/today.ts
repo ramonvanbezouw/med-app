@@ -100,9 +100,11 @@ export class TodayPage {
       .filter(onBody)
       .map((med) => {
         const logs = this.store.logsOf(med.id).filter((l) => l.day === this.day());
-        return { med, spots: [...new Set(logs.flatMap((l) => l.spots))] };
+        const counts = new Map<string, number>();
+        for (const s of logs.flatMap((l) => l.spots)) counts.set(s, (counts.get(s) ?? 0) + 1);
+        return { med, counts };
       })
-      .filter((i) => i.spots.length),
+      .filter((i) => i.counts.size),
   );
 
   /** The medicine whose uses of the day are listed. */
