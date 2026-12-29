@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.26.1] - 2026-12-29
+
+### Fixed
+
+- The bear has more space around it in the app icon, so it fits when the home screen cuts the icon into a circle.
+
 ## [0.26.0] - 2026-12-29
 
 ### Added
