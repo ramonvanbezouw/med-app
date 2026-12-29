@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.24.0] - 2026-12-29
+
+### Added
+
+- The body on Today shows how often you used something: where topicals overlap, the one you used more has wider stripes, and the list next to it counts the uses, like "3× hands".
+
 ## [0.23.2] - 2026-12-29
 
 ### Changed

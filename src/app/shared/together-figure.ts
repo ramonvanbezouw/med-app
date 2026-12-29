@@ -16,20 +16,25 @@ import { isLight } from './colors';
 
 /** Width of one stripe, in the units of the drawing. */
 const STRIPE = 5;
+/** The stripes start over within this width, so that all of them fit on a hand. */
+const REPEAT = 20;
 
 let nextId = 0;
 
 /**
  * One body with everything that was used on it, each in its own color. A part with more than one
- * medicine is striped in their colors, mirrored on the left and the right.
+ * medicine is striped in their colors, wider for more uses and mirrored on the left and the right.
  */
-/** One stripe per color, side by side, wider for more uses. */
+/** One stripe per color, side by side, each as wide as its share of the uses. */
 function bandsOf(colors: readonly { color: string; n: number }[]) {
+  // Far more uses of one would leave too little of the others.
+  let shares = colors.map((c) => Math.min(c.n, 4));
+  if (shares.every((n) => n === shares[0])) shares = shares.map(() => 1);
+  const unit = Math.min(STRIPE, REPEAT / shares.reduce((a, b) => a + b));
   let end = 0;
-  const wide = localStorage.getItem('sketch') !== 'numbers';
-  return colors.map(({ color, n }) => {
+  return colors.map(({ color }, i) => {
     const x = end;
-    end += STRIPE * (wide ? Math.min(n, 3) : 1);
+    end += unit * shares[i];
     return { color, x, end };
   });
 }
@@ -101,19 +106,6 @@ function bandsOf(colors: readonly { color: string; n: number }[]) {
             }
           </g>
         </g>
-      }
-      @if (sketch) {
-        @for (m of marks(); track m.name) {
-          <circle [attr.cx]="m.x" [attr.cy]="m.y" r="8" style="fill: var(--card)" />
-          <text
-            [attr.x]="m.x"
-            [attr.y]="m.y + 4.2"
-            text-anchor="middle"
-            style="fill: var(--ink); font-size: 12px; font-weight: 600"
-          >
-            {{ m.n }}
-          </text>
-        }
       }
     </svg>
     <ul>
@@ -278,15 +270,6 @@ export class TogetherFigure {
       return times[0] === 1 ? text : `${n}× ${text.toLowerCase()}`;
     });
   }
-  protected readonly sketch = localStorage.getItem('sketch') === 'numbers';
-  protected readonly marks = computed(() =>
-    BODY_AREAS.map((a) => ({
-      name: a.name,
-      x: a.box[0] + a.box[2] / 2,
-      y: a.box[1] + a.box[3] / 2,
-      n: (this.colors().get(a.name) ?? []).reduce((sum, c) => sum + c.n, 0),
-    })).filter((m) => m.n > 1),
-  );
   private idOf(name: string): string {
     return name.replaceAll(' ', '');
   }

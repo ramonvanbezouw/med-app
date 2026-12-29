@@ -219,6 +219,34 @@ test('shows on one body where everything was used that day', async ({ page }) =>
   await expect(figure.locator('.area.on')).toHaveCount(3);
   await expect(figure.locator('pattern')).toHaveCount(1);
   await expect(figure.locator('pattern rect')).toHaveCount(2);
+  const widths = () =>
+    figure.locator('pattern rect').evaluateAll((l) => l.map((e) => +e.getAttribute('width')!));
+  let [one, other] = await widths();
+  expect(one).toBeCloseTo(other);
+
+  // A second use of the hand cream makes its stripes wider, and is counted.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('doosje');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('logs', 'readwrite');
+          const logs = tx.objectStore('logs');
+          const first = logs.get('hc1');
+          first.onsuccess = () => logs.put({ ...first.result, id: 'hc2', spots: ['Right hand'] });
+          tx.oncomplete = () => {
+            req.result.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(figure.getByRole('listitem').filter({ hasText: 'Hand cream' })).toHaveText(
+    /2× right hand\s*1× left hand/,
+  );
+  [one, other] = (await widths()).sort((a, b) => b - a);
+  expect(one).toBeGreaterThan(other * 1.5);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
