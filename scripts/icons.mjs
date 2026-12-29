@@ -6,18 +6,18 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const svg = readFileSync('public/favicon.svg', 'utf8');
-/** Full-bleed background with the bear inside the safe zone, for masks and iOS. */
+/** Full-bleed background with room around the bear, because Android cuts the icon into a circle. */
 const bleed = svg
-  .replace('viewBox="-54 -54 108 108"', 'viewBox="-62 -62 124 124"')
+  .replace('viewBox="-54 -54 108 108"', 'viewBox="-72 -74 144 144"')
   .replace(
     /<rect x="-54"[^>]*\/>/,
-    '<rect x="-62" y="-62" width="124" height="124" fill="#2F54C8"/>',
+    '<rect x="-72" y="-74" width="144" height="144" fill="#2F54C8"/>',
   );
 const files = [
   ['bear-icon-192x192', 192, svg],
   ['bear-icon-512x512', 512, svg],
-  ['bear-maskable-192x192', 192, bleed],
-  ['bear-maskable-512x512', 512, bleed],
+  ['bear-round-192x192', 192, bleed],
+  ['bear-round-512x512', 512, bleed],
   ['bear-apple-touch-icon', 180, bleed],
 ];
 
