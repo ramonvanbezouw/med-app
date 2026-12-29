@@ -24,14 +24,17 @@
   <main [class.with-tabs]="!fullscreen()">
     <router-outlet />
   </main>
+  @if (cheer.line(); as line) {
+    <app-cheering-bear [text]="tr(line)" (closed)="cheer.clear()" />
+  }
   @if (toast.current(); as t) {
     <div class="toast" role="status" [class.low]="fullscreen()">
       <span>{{ t.text }}</span>
       @if (t.more; as m) {
-        <button type="button" (click)="toast.more()">{{ m.label }}</button>
+        <button type="button" (click)="cheer.clear(); toast.more()">{{ m.label }}</button>
       }
       @if (t.undo) {
-        <button type="button" (click)="toast.undo()">{{ tr('Undo') }}</button>
+        <button type="button" (click)="cheer.clear(); toast.undo()">{{ tr('Undo') }}</button>
       }
     </div>
   }

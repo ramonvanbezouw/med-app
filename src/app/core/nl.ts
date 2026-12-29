@@ -34,6 +34,11 @@ export const NL = {
   months: 'maanden',
   and: 'en',
 
+  /* ---- The bear when the day is done. Its own lines, not translations. ---- */
+  'Beary well done!': 'Beregoed bezig!',
+  'Unbearably good!': 'Dat liep gesmeerd!',
+  'Bear hug for you!': 'Beretrots op je!',
+
   /* ---- Moments and schedules ---- */
   'Any time': 'Hele dag',
   Morning: 'Ochtend',

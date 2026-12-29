@@ -11,6 +11,7 @@ import {
 import { Called } from '../../shared/called';
 import { RouterLink } from '@angular/router';
 import { Day, WEEKDAYS, addDays, longDay, relativeDay, weekday } from '../../core/days';
+import { Cheer } from '../../core/cheer';
 import { Logger } from '../../core/logger';
 import { doneText, onBody } from '../../core/med-types';
 import { MOMENTS, MOMENT_LABEL, Log, Med, Moment, timeOf } from '../../core/models';
@@ -36,6 +37,7 @@ export class TodayPage {
   protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly logger = inject(Logger);
+  private readonly cheer = inject(Cheer);
   protected readonly update = inject(UpdateService);
 
   protected readonly timeOf = timeOf;
@@ -177,6 +179,8 @@ export class TodayPage {
     const log = this.slots().find((x) => x.med.id === s.med.id && x.moment === s.moment)?.log;
     const folded = this.groups().some((g) => g.moment === s.moment && g.done);
     if (log && folded) this.logger.offerUndo(s.med, log);
+    // Optional doses don't count, and earlier days are only corrections.
+    if (log && !s.optional && !this.past() && !this.left()) this.cheer.show();
   }
 
   /** Shows what was logged: the use itself, or all of them. Without any, there is only logging. */
