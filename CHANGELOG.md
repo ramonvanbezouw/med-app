@@ -16,6 +16,12 @@ and publishes a GitHub release with these notes.
 - The body for topicals is now a bear, with round ears and a belly. All body parts are the same as before, so everything you logged stays where it was.
 - In the week view, the numbers of the arms, hands and ankles are on the body too, instead of beside it.
 
+## [0.26.1] - 2026-12-29
+
+### Fixed
+
+- The bear has more space around it in the app icon, so it fits when the home screen cuts the icon into a circle.
+
 ## [0.26.0] - 2026-12-29
 
 ### Added
