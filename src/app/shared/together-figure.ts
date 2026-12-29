@@ -158,7 +158,7 @@ function bandsOf(colors: readonly { color: string; n: number }[]) {
       gap: 12px;
       align-content: start;
       margin: 0;
-      padding: 184px 0 0 150px;
+      padding: 200px 0 0 150px;
       list-style: none;
     }
     li {
@@ -196,7 +196,7 @@ export class TogetherFigure {
 
   protected readonly uid = `together${nextId++}`;
   protected readonly isLight = isLight;
-  protected readonly scale = 0.86;
+  protected readonly scale = 1.02;
   protected readonly width = BODY_WIDTH;
   protected readonly height = BODY_HEIGHT;
   protected readonly viewBox = `0 0 ${BODY_WIDTH} ${BODY_HEIGHT}`;

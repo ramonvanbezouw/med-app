@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.27.0] - 2026-12-29
+
+### Changed
+
+- The body for topicals is now a bear, with round ears and a belly. All body parts are the same as before, so everything you logged stays where it was.
+- In the week view, the numbers of the arms, hands and ankles are on the body too, instead of beside it.
+
 ## [0.26.1] - 2026-12-29
 
 ### Fixed
