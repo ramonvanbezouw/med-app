@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.24.1] - 2026-12-29
+
+### Changed
+
+- The button back to today or this week has no thick outline any more, and is as large as the message with "Undo".
+
 ## [0.24.0] - 2026-12-29
 
 ### Added
