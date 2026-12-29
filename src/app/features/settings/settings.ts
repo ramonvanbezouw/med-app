@@ -5,6 +5,7 @@ import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
 import { BackupCard } from './backup-card';
+import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
 
 @Component({
   selector: 'app-settings',
@@ -13,28 +14,46 @@ import { BackupCard } from './backup-card';
   template: `
     <div class="page">
       <header class="top">
-        <a class="icon-btn" routerLink="/" aria-label="Back to today"><app-icon name="back" /></a>
-        <h1 tabindex="-1">Settings</h1>
+        <a class="icon-btn" routerLink="/" [attr.aria-label]="tr('Back to today')"
+          ><app-icon name="back"
+        /></a>
+        <h1 tabindex="-1">{{ tr('Settings') }}</h1>
       </header>
 
-      <h2 class="field-title">Appearance</h2>
-      <div class="switch" role="group" aria-label="Appearance">
+      <h2 class="field-title">{{ tr('Language') }}</h2>
+      <div class="switch" role="group" [attr.aria-label]="tr('Language')">
+        @for (l of languages; track l.value) {
+          <button
+            type="button"
+            [attr.lang]="l.value"
+            [attr.aria-pressed]="lang() === l.value"
+            (click)="setLang(l.value)"
+          >
+            {{ l.label }}
+          </button>
+        }
+      </div>
+
+      <h2 class="field-title">{{ tr('Appearance') }}</h2>
+      <div class="switch" role="group" [attr.aria-label]="tr('Appearance')">
         @for (t of themes; track t.value) {
           <button
             type="button"
             [attr.aria-pressed]="theme.choice() === t.value"
             (click)="theme.set(t.value)"
           >
-            {{ t.label }}
+            {{ tr(t.label) }}
           </button>
         }
       </div>
 
-      <h2 class="field-title">Updates</h2>
+      <h2 class="field-title">{{ tr('Updates') }}</h2>
       <div class="card update">
         <span role="status">{{ status() }}</span>
         @if (update.available()) {
-          <button type="button" class="btn small" (click)="update.apply()">Update</button>
+          <button type="button" class="btn small" (click)="update.apply()">
+            {{ tr('Update') }}
+          </button>
         } @else {
           <button
             type="button"
@@ -42,18 +61,20 @@ import { BackupCard } from './backup-card';
             [disabled]="update.lastCheck() === 'checking'"
             (click)="update.check()"
           >
-            Check
+            {{ tr('Check') }}
           </button>
         }
       </div>
 
-      <h2 class="field-title">Your data</h2>
+      <h2 class="field-title">{{ tr('Your data') }}</h2>
       <app-backup-card />
 
       <div class="about">
         <app-mark />
         <b>Smeerbeer</b>
-        <span class="soft version">Version {{ update.version }} ({{ update.build }})</span>
+        <span class="soft version"
+          >{{ tr('Version {0}', update.version) }} ({{ update.build }})</span
+        >
       </div>
     </div>
   `,
@@ -85,27 +106,31 @@ import { BackupCard } from './backup-card';
   `,
 })
 export class SettingsPage {
+  protected readonly tr = tr;
   protected readonly theme = inject(ThemeService);
+  protected readonly lang = lang;
+  protected readonly setLang = setLang;
+  protected readonly languages = LANGUAGES;
   protected readonly update = inject(UpdateService);
-  protected readonly themes: { value: ThemeChoice; label: string }[] = [
+  protected readonly themes: { value: ThemeChoice; label: Text }[] = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     { value: 'auto', label: 'Auto' },
   ];
 
   protected readonly status = computed(() => {
-    if (this.update.available()) return 'A new version is ready';
+    if (this.update.available()) return tr('A new version is ready');
     switch (this.update.lastCheck()) {
       case 'checking':
-        return 'Checking…';
+        return tr('Checking…');
       case 'latest':
-        return 'You have the latest version';
+        return tr('You have the latest version');
       case 'failed':
-        return "Couldn't check. Are you online?";
+        return tr("Couldn't check. Are you online?");
       case 'unsupported':
-        return "Updates don't work in this browser";
+        return tr("Updates don't work in this browser");
       default:
-        return `Version ${this.update.version}`;
+        return tr('Version {0}', this.update.version);
     }
   });
 }

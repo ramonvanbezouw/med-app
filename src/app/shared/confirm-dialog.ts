@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
+import { tr } from '../core/i18n';
 
 /** A small confirmation for steps that can't be undone. */
 @Component({
@@ -8,7 +9,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } fro
     <dialog #dlg (close)="answer(false)" aria-labelledby="confirm-text">
       <p id="confirm-text">{{ message() }}</p>
       <div class="actions">
-        <button type="button" class="btn soft" (click)="answer(false)">Cancel</button>
+        <button type="button" class="btn soft" (click)="answer(false)">{{ tr('Cancel') }}</button>
         <button type="button" class="btn danger-fill" (click)="answer(true)">{{ action() }}</button>
       </div>
     </dialog>
@@ -37,6 +38,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } fro
   `,
 })
 export class ConfirmDialog {
+  protected readonly tr = tr;
   private readonly dlg = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
   protected readonly message = signal('');
   protected readonly action = signal('');

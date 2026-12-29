@@ -13,6 +13,7 @@ import { Med } from '../../core/models';
 import { Store } from '../../core/store';
 import { DayCells } from '../../shared/day-cells';
 import { DaySheet } from '../log/day-sheet';
+import { tr } from '../../core/i18n';
 
 const WEEKS = 4;
 
@@ -23,15 +24,15 @@ const WEEKS = 4;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card">
-      <h2>History</h2>
+      <h2>{{ tr('History') }}</h2>
       <div class="week letters soft" aria-hidden="true">
         <span></span>
-        @for (l of letters; track $index) {
+        @for (l of letters(); track $index) {
           <span>{{ l }}</span>
         }
       </div>
       @for (w of weeks(); track w.monday) {
-        <div class="week" role="group" [attr.aria-label]="'Week of ' + w.label">
+        <div class="week" role="group" [attr.aria-label]="tr('Week of {0}', w.label)">
           <span class="from soft" aria-hidden="true">{{ w.label }}</span>
           <app-day-cells
             [cells]="w.cells"
@@ -43,7 +44,7 @@ const WEEKS = 4;
       }
       @if (total() > shown()) {
         <button type="button" class="link-btn" (click)="shown.set(shown() + weeksAtOnce)">
-          Show earlier weeks
+          {{ tr('Show earlier weeks') }}
         </button>
       }
     </section>
@@ -77,11 +78,12 @@ const WEEKS = 4;
   `,
 })
 export class History {
+  protected readonly tr = tr;
   private readonly store = inject(Store);
   readonly med = input.required<Med>();
 
   protected readonly weeksAtOnce = WEEKS;
-  protected readonly letters = WEEKDAYS.map((d) => d[0]);
+  protected readonly letters = computed(() => WEEKDAYS.map((d) => tr(d)[0]));
   protected readonly open = signal<Day | null>(null);
   private readonly id = computed(() => this.med().id);
   protected readonly shown = linkedSignal({ source: this.id, computation: () => WEEKS });

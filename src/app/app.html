@@ -1,19 +1,24 @@
 @if (store.broken()) {
   <main class="page">
     <div class="empty">
-      <h1 tabindex="-1">Smeerbeer can't open its storage</h1>
+      <h1 tabindex="-1">{{ tr("Smeerbeer can't open its storage") }}</h1>
       <p>
-        Your medicines are kept in this browser's storage, and it isn't available right now. Private
-        browsing can cause this. Close other tabs with Smeerbeer and try again.
+        {{
+          tr(
+            "Your medicines are kept in this browser's storage, and it isn't available right now. Private browsing can cause this. Close other tabs with Smeerbeer and try again."
+          )
+        }}
       </p>
-      <button type="button" class="btn" (click)="reload()">Try again</button>
+      <button type="button" class="btn" (click)="reload()">{{ tr('Try again') }}</button>
     </div>
   </main>
 } @else {
   @if (store.saveFailed()) {
     <div class="notice" role="alert">
-      <span>That wasn't saved. Your phone may be out of space.</span>
-      <button type="button" class="btn small" (click)="store.saveFailed.set(false)">OK</button>
+      <span>{{ tr("That wasn't saved. Your phone may be out of space.") }}</span>
+      <button type="button" class="btn small" (click)="store.saveFailed.set(false)">
+        {{ tr('OK') }}
+      </button>
     </div>
   }
   <main [class.with-tabs]="!fullscreen()">
@@ -26,12 +31,12 @@
         <button type="button" (click)="toast.more()">{{ m.label }}</button>
       }
       @if (t.undo) {
-        <button type="button" (click)="toast.undo()">Undo</button>
+        <button type="button" (click)="toast.undo()">{{ tr('Undo') }}</button>
       }
     </div>
   }
   @if (!fullscreen()) {
-    <nav class="tabs" aria-label="Main">
+    <nav class="tabs" [attr.aria-label]="tr('Main')">
       @for (t of tabs; track t.path) {
         <a
           [routerLink]="t.path"
@@ -39,7 +44,7 @@
           [attr.aria-current]="active(t.path) ? 'page' : null"
         >
           <span class="pill"><app-icon [name]="t.icon" /></span>
-          {{ t.label }}
+          {{ tr(t.label) }}
         </a>
       }
     </nav>

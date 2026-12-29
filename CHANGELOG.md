@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.28.0] - 2026-12-29
+
+### Added
+
+- Smeerbeer speaks Dutch too. Settings has a switch between English and Nederlands. Until you choose, the app follows the language of your phone. What you logged and the backups you made stay the same in both languages.
+
 ## [0.27.0] - 2026-12-29
 
 ### Changed

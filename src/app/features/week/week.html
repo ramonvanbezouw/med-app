@@ -10,21 +10,26 @@
       <p aria-live="polite">{{ range() }}</p>
     </div>
     <div class="arrows">
-      <button type="button" class="icon-btn" aria-label="Previous week" (click)="go(-1)">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="tr('Previous week')"
+        (click)="go(-1)"
+      >
         <app-icon name="back" />
       </button>
-      <button type="button" class="icon-btn" aria-label="Next week" (click)="go(1)">
+      <button type="button" class="icon-btn" [attr.aria-label]="tr('Next week')" (click)="go(1)">
         <app-icon name="next" />
       </button>
     </div>
   </header>
 
-  <div class="switch" role="group" aria-label="View">
+  <div class="switch" role="group" [attr.aria-label]="tr('View')">
     <button type="button" [attr.aria-pressed]="view() === 'meds'" (click)="view.set('meds')">
-      By medicine
+      {{ tr('By medicine') }}
     </button>
     <button type="button" [attr.aria-pressed]="view() === 'box'" (click)="view.set('box')">
-      By time of day
+      {{ tr('By time of day') }}
     </button>
   </div>
 
@@ -65,7 +70,7 @@
           </div>
         }
         @if (loose().length) {
-          <h2>Whenever you like</h2>
+          <h2>{{ tr('Whenever you like') }}</h2>
           <div class="seven">
             @for (c of loose(); track c.day) {
               <div class="cell" [class.today]="c.day === store.today()">
@@ -109,9 +114,11 @@
           }
         </div>
       }
-      <p class="hint soft">Tap an icon or a date for the details.</p>
+      <p class="hint soft">{{ tr('Tap an icon or a date for the details.') }}</p>
     } @else {
-      <div class="empty"><h2>Nothing planned in this week</h2></div>
+      <div class="empty">
+        <h2>{{ tr('Nothing planned in this week') }}</h2>
+      </div>
     }
   } @else if (rows().length) {
     <div class="list">
@@ -152,20 +159,23 @@
         }
       </div>
     }
-    <p class="hint soft">Tap a circle or a date for the details.</p>
+    <p class="hint soft">{{ tr('Tap a circle or a date for the details.') }}</p>
     @for (f of figures(); track f.med.id) {
       <section class="card where">
         <div class="where-head">
           <app-med-icon [look]="f.med.look" [size]="38" />
           <h2>
-            {{ f.med | called }} <span class="soft">Where, {{ title().toLowerCase() }}</span>
+            {{ f.med | called }}
+            <span class="soft">{{ tr('Where, {0}', title().toLowerCase()) }}</span>
           </h2>
         </div>
         <app-body-figure [color]="f.med.look.b" [counts]="f.counts" [scale]="1.02" />
       </section>
     }
   } @else {
-    <div class="empty"><h2>Nothing in this week</h2></div>
+    <div class="empty">
+      <h2>{{ tr('Nothing in this week') }}</h2>
+    </div>
   }
 </div>
 @if (offset(); as n) {
@@ -174,7 +184,7 @@
     class="btn small jump"
     (click)="offset.set(0); page.slideIn(n < 0 ? 1 : -1)"
   >
-    This week
+    {{ tr('This week') }}
   </button>
 }
 
@@ -211,7 +221,7 @@
         routerLink="/today"
         [queryParams]="d.day === store.today() ? {} : { day: d.day }"
       >
-        <span class="visually-hidden">All of {{ d.label }}</span>
+        <span class="visually-hidden">{{ tr('All of {0}', d.label) }}</span>
         <span aria-hidden="true"
           >{{ d.letter }}<b>{{ d.date }}</b></span
         >

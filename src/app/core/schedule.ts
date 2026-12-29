@@ -1,6 +1,7 @@
-import { Day, WEEKDAYS, addDays, daysBetween, shortDay, weekday } from './days';
+import { Day, addDays, daysBetween, shortDay, shortWeekday, weekday } from './days';
 import { TYPES, isCounted, spotsText } from './med-types';
 import { DoseStatus, Log, MOMENTS, MOMENT_LABEL, Med, Moment, Plan, Step, doseId } from './models';
+import { count, lang, tr } from './i18n';
 
 /** `optional` is an optional dose without a log, on any day. */
 export type SlotStatus = DoseStatus | 'missed' | 'open' | 'optional';
@@ -76,15 +77,15 @@ export function perWeek(plan: Pick<Plan, 'doses'>, s: Step): number {
 
 /** "every day", "every other day", "Mon and Thu" */
 export function stepRhythm(s: Step): string {
-  if (s.weekdays) return list([...s.weekdays].sort().map((d) => WEEKDAYS[d].slice(0, 3)));
+  if (s.weekdays) return list([...s.weekdays].sort().map(shortWeekday));
   const n = s.every ?? 1;
-  return n === 1 ? 'every day' : n === 2 ? 'every other day' : `every ${n} days`;
+  if (n === 1) return tr('every day');
+  return n === 2 ? tr('every other day') : tr('every {0} days', n);
 }
 
 /** "2 weeks" or "10 days" */
 export function daysText(n: number): string {
-  const [k, unit] = n % 7 ? [n, 'day'] : [n / 7, 'week'];
-  return `${k} ${unit}${k === 1 ? '' : 's'}`;
+  return n % 7 ? count(n, 'day', 'days') : count(n / 7, 'week', 'weeks');
 }
 
 /** "1 tablet, morning and dinner" */
@@ -95,8 +96,8 @@ export function stepWhat(
 ): string {
   const doses = positive(stepDoses(plan, s));
   const used = MOMENTS.filter((m) => doses[m]);
-  if (!used.length) return 'None';
-  const names = used.map((m) => MOMENT_LABEL[m].toLowerCase());
+  if (!used.length) return tr('None');
+  const names = used.map((m) => tr(MOMENT_LABEL[m]).toLowerCase());
   if (!isCounted(med)) return capital(list(names));
   const same = used.every((m) => doses[m] === doses[used[0]]);
   return same
@@ -107,7 +108,7 @@ export function stepWhat(
 export function stepShort(med: Med, plan: Plan, s: Step): string {
   if (!isCounted(med) || s.weekdays || (s.every ?? 1) > 1) return stepRhythm(s);
   const total = Object.values(stepDoses(plan, s)).reduce((a, b) => a + b, 0);
-  return total ? `${amountText(med, total)} a day` : 'none';
+  return total ? tr('{0} a day', amountText(med, total)) : tr('none');
 }
 export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -226,10 +227,10 @@ export function samePlan(a: Omit<Plan, 'from'>, b: Omit<Plan, 'from'>): boolean 
 const list = (parts: string[]) =>
   parts.length < 2
     ? (parts[0] ?? '')
-    : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+    : `${parts.slice(0, -1).join(', ')} ${tr('and')} ${parts[parts.length - 1]}`;
 
 function moments(plan: Plan): string {
-  const names = MOMENTS.filter((m) => plan.doses[m] !== undefined).map((m) => MOMENT_LABEL[m]);
+  const names = MOMENTS.filter((m) => plan.doses[m] !== undefined).map((m) => tr(MOMENT_LABEL[m]));
   return list(names.map((n, i) => (i ? n.toLowerCase() : n)));
 }
 
@@ -240,62 +241,64 @@ export function everyOtherDay(plan: Plan): boolean {
 
 /** "Morning, every day" or "Step 2 of 3, every other day" */
 export function describe(med: Med, today: Day): string {
-  if (med.stopped && today >= med.stopped) return `Stopped ${shortDay(med.stopped, today)}`;
+  if (med.stopped && today >= med.stopped) return tr('Stopped {0}', shortDay(med.stopped, today));
   const plan = latestPlan(med);
-  if (plan.kind === 'needed') return med.extra ? 'As needed' : 'No schedule yet';
+  if (plan.kind === 'needed') return tr(med.extra ? 'As needed' : 'No schedule yet');
   const when = moments(plan);
+  const optional = isOptional(med, plan) ? `, ${tr('optional')}` : '';
   let how: string;
   switch (plan.kind) {
     case 'daily':
-      how = 'every day';
+      how = tr('every day');
       break;
     case 'weekdays':
-      how = list([...plan.weekdays].sort().map((d) => WEEKDAYS[d].slice(0, 3)));
+      how = list([...plan.weekdays].sort().map(shortWeekday));
       break;
     case 'alternating':
-      how = everyOtherDay(plan) ? 'every other day' : 'alternating';
+      how = everyOtherDay(plan) ? tr('every other day') : tr('alternating');
       break;
     case 'taper': {
       const total = stepsLength(plan.steps);
       const n = daysBetween(plan.start, today) + 1;
-      const optional = isOptional(med, plan) ? ', optional' : '';
-      if (n < 1) return `Tapering off, from ${shortDay(plan.start, today)}${optional}`;
+      if (n < 1) return tr('Tapering off, from {0}', shortDay(plan.start, today)) + optional;
       if (n > total && !plan.keepLast)
-        return `Finished tapering ${shortDay(addDays(plan.start, total - 1), today)}`;
+        return tr('Finished tapering {0}', shortDay(addDays(plan.start, total - 1), today));
       const at = stepIndex(plan, today);
       const short = stepShort(med, plan, plan.steps[at]);
       return n > total
-        ? `Tapered off to ${short}${optional}`
-        : `Step ${at + 1} of ${plan.steps.length}, ${short}${optional}`;
+        ? tr('Tapered off to {0}', short) + optional
+        : `${tr('Step {0} of {1}', at + 1, plan.steps.length)}, ${short}${optional}`;
     }
   }
-  const starts = plan.start > today ? `, from ${shortDay(plan.start, today)}` : '';
-  return `${when}, ${how}${starts}${isOptional(med, plan) ? ', optional' : ''}`;
+  const starts = plan.start > today ? `, ${tr('from {0}', shortDay(plan.start, today))}` : '';
+  return `${when}, ${how}${starts}${optional}`;
 }
 
 /** The schedule, and whether there can be extra uses. */
 export function describeUse(med: Med, today: Day): string {
   const text = describe(med, today);
   const extra = med.extra && !med.stopped && latestPlan(med).kind !== 'needed';
-  return extra ? `${text}, plus extra` : text;
+  return extra ? `${text}, ${tr('plus extra')}` : text;
 }
 
-/** 1.5 → "1.5", without float noise. */
+/** 1.5 → "1.5", or "1,5" in Dutch, without float noise. */
 export function num(n: number): string {
-  return String(Math.round(n * 1000) / 1000);
+  const text = String(Math.round(n * 1000) / 1000);
+  return lang() === 'nl' ? text.replace('.', ',') : text;
 }
 
 /** The unit a dose is counted in. Topicals have none: applying it is the dose. */
 export function unitOf(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
   const { units } = TYPES[med.type];
-  if (units) return units[n > 1 ? 1 : 0];
+  if (units) return tr(units[n > 1 ? 1 : 0]);
   if (med.type === 'topical') return '';
-  if (med.type === 'liquid') return med.unit === 'ml' ? 'ml' : n === 1 ? 'drop' : 'drops';
-  return (med.look.shape === 'capsule' ? 'capsule' : 'tablet') + (n > 1 ? 's' : '');
+  if (med.type === 'liquid') return med.unit === 'ml' ? 'ml' : tr(n === 1 ? 'drop' : 'drops');
+  if (med.look.shape === 'capsule') return tr(n > 1 ? 'capsules' : 'capsule');
+  return tr(n > 1 ? 'tablets' : 'tablet');
 }
 
 export function amountText(med: Pick<Med, 'type' | 'unit' | 'look'>, n: number): string {
-  if (med.type === 'topical') return 'Routine';
+  if (med.type === 'topical') return tr('Routine');
   const count = isCounted(med) ? n : 1;
   return `${num(count)} ${unitOf(med, count)}`;
 }
@@ -308,7 +311,7 @@ export function isPartial(s: Slot): boolean {
 /** "2 tablets", or "1 of 2 tablets" when less was used. */
 export function doseText(s: Slot): string {
   return isPartial(s)
-    ? `${num(s.amount)} of ${amountText(s.med, s.planned)}`
+    ? tr('{0} of {1}', num(s.amount), amountText(s.med, s.planned))
     : amountText(s.med, s.amount);
 }
 

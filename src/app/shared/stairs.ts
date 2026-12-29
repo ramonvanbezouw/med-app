@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Plan } from '../core/models';
 import { daysText, perWeek, stepRhythm } from '../core/schedule';
+import { tr } from '../core/i18n';
 
 /** The steps of a taper as a staircase: one numbered bar per step, as wide as it takes. */
 @Component({
@@ -76,7 +77,7 @@ export class Stairs {
   });
   protected readonly label = computed(() =>
     this.plan()
-      .steps.map((s, i) => `Step ${i + 1}: ${stepRhythm(s)} for ${daysText(s.days)}`)
+      .steps.map((s, i) => tr('Step {0}: {1} for {2}', i + 1, stepRhythm(s), daysText(s.days)))
       .join(', '),
   );
 }

@@ -6,6 +6,7 @@ import { MedIcon } from '../../shared/med-icon';
 import { Sheet } from '../../shared/sheet';
 import { TimeField } from '../../shared/time-field';
 import { WhereField } from '../../shared/where-field';
+import { tr } from '../../core/i18n';
 
 /** Asks where a medicine was used. Closing it without saving logs nothing. */
 @Component({
@@ -31,11 +32,11 @@ import { WhereField } from '../../shared/where-field';
             [disabled]="!request().last.length"
             (click)="picked.set(request().last)"
           >
-            Same as last time
+            {{ tr('Same as last time') }}
           </button>
         }
         <button type="button" class="btn" [disabled]="!picked().length" (click)="save()">
-          Save
+          {{ tr('Save') }}
         </button>
       </div>
     </app-sheet>
@@ -58,6 +59,7 @@ import { WhereField } from '../../shared/where-field';
   `,
 })
 export class SpotSheet {
+  protected readonly tr = tr;
   readonly request = input.required<SpotRequest>();
   protected readonly picked = linkedSignal<SpotRequest, string[]>({
     source: this.request,
@@ -66,16 +68,20 @@ export class SpotSheet {
   });
   protected readonly time = linkedSignal(() => this.request().time);
   protected readonly title = computed(() => {
-    const side = sideOf(this.request().med);
-    return side ? `Which ${side}?` : 'Where did you use it?';
+    const { med } = this.request();
+    const side = sideOf(med);
+    if (side) return tr(side === 'eye' ? 'Which eye?' : 'Which ear?');
+    return tr(med.type === 'topical' ? 'Where did you use it?|topical' : 'Where did you use it?');
   });
   /** One place at a time is meant to change, so it shows the last one instead of repeating it. */
   protected readonly repeats = computed(() => whereOf(this.request().med) === 'spots');
   protected readonly hint = computed(() => {
     const { med, last } = this.request();
     if (sideOf(med)) return '';
-    if (this.repeats()) return '. Tap every spot.';
-    return last.length ? `. Last time: ${spotsText(last).toLowerCase()}.` : '. Tap the spot.';
+    if (this.repeats()) return `. ${tr('Tap every spot.')}`;
+    return last.length
+      ? `. ${tr('Last time: {0}.', spotsText(last).toLowerCase())}`
+      : `. ${tr('Tap the spot.')}`;
   });
 
   protected save(): void {

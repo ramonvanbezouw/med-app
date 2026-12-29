@@ -1,25 +1,29 @@
 <div class="page">
   <header class="head">
     <div>
-      <h1 tabindex="-1">Medicines</h1>
-      <p>{{ sorting() ? 'Drag them into your own order' : inUse().length + ' in use' }}</p>
+      <h1 tabindex="-1">{{ tr('Medicines') }}</h1>
+      <p>
+        {{ sorting() ? tr('Drag them into your own order') : tr('{0} in use', inUse().length) }}
+      </p>
     </div>
     <div class="actions">
       @if (sorting()) {
-        <button type="button" class="btn small" (click)="sorting.set(false)">Done</button>
+        <button type="button" class="btn small" (click)="sorting.set(false)">
+          {{ tr('Done') }}
+        </button>
       } @else {
         @if (inUse().length > 1) {
           <button
             type="button"
             class="icon-btn"
-            aria-label="Change the order"
+            [attr.aria-label]="tr('Change the order')"
             (click)="sorting.set(true)"
           >
             <app-icon name="sort" />
           </button>
         }
-        <a class="btn small" routerLink="/medicines/new" aria-label="Add a medicine">
-          <app-icon name="plus" [size]="20" [weight]="2.2" />Add
+        <a class="btn small" routerLink="/medicines/new" [attr.aria-label]="tr('Add a medicine')">
+          <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add') }}
         </a>
       }
     </div>
@@ -54,8 +58,8 @@
     }
   } @empty {
     <div class="empty">
-      <h2>No medicines yet</h2>
-      <p>Pills, liquids, ointments and more, and supplements too.</p>
+      <h2>{{ tr('No medicines yet') }}</h2>
+      <p>{{ tr('Pills, liquids, ointments and more, and supplements too.') }}</p>
     </div>
   }
   @if (stopped().length && !sorting()) {
@@ -65,8 +69,12 @@
       [attr.aria-expanded]="showStopped()"
       (click)="showStopped.set(!showStopped())"
     >
-      {{ showStopped() ? 'Hide' : 'Show' }} {{ stopped().length }} stopped
-      {{ stopped().length === 1 ? 'medicine' : 'medicines' }}
+      {{
+        tr(
+          showStopped() ? 'Hide {0}' : 'Show {0}',
+          count(stopped().length, 'stopped medicine', 'stopped medicines')
+        )
+      }}
     </button>
     @if (showStopped()) {
       <div class="rows">

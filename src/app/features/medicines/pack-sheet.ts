@@ -14,7 +14,10 @@ import { Called } from '../../shared/called';
 import { MONTHS, lastDayOfMonth } from '../../core/days';
 import { LEVEL_LABEL, Level, Look, Pack, Period, callName } from '../../core/models';
 import {
+  PLACES,
   dateText,
+  placeOf,
+  placeText,
   pastUseBy,
   needsAttention,
   newPack,
@@ -30,10 +33,13 @@ import { MedIcon } from '../../shared/med-icon';
 import { NumberField } from '../../shared/number-field';
 import { Picker } from '../../shared/picker';
 import { Sheet } from '../../shared/sheet';
+import { count as plural, tr } from '../../core/i18n';
+
+const ONE = { days: 'day', weeks: 'week', months: 'month' } as const;
 
 /** "Home, House brand" */
 export function packPlace(p: Pack): string {
-  return [p.place, p.brand].filter(Boolean).join(', ');
+  return [placeText(p.place), p.brand].filter(Boolean).join(', ');
 }
 
 /** One package: look at it and set its level, or fill in its details. */
@@ -45,6 +51,7 @@ export function packPlace(p: Pack): string {
   styleUrl: './pack-sheet.css',
 })
 export class PackSheet {
+  protected readonly tr = tr;
   private readonly store = inject(Store);
   readonly med = input.required<{
     name: string;
@@ -77,9 +84,10 @@ export class PackSheet {
   protected readonly months = MONTHS;
   protected readonly periods: Period[] = ['days', 'weeks', 'months'];
   protected readonly dateText = dateText;
+  protected readonly placeText = placeText;
 
   protected readonly title = computed(() =>
-    [callName(this.med()) || 'New medicine', this.med().strength].filter(Boolean).join(', '),
+    [callName(this.med()) || tr('New medicine'), this.med().strength].filter(Boolean).join(', '),
   );
   protected readonly line = computed(() => packPlace(this.p()));
   protected readonly useBy = computed(() => {
@@ -95,7 +103,7 @@ export class PackSheet {
   protected readonly past = computed(() => pastUseBy(this.p(), this.today()));
   protected readonly withinText = computed(() => {
     const w = this.p().within;
-    return w ? `${w.n} ${w.n === 1 ? w.unit.slice(0, -1) : w.unit}` : '';
+    return w ? plural(w.n, ONE[w.unit], w.unit) : '';
   });
 
   private readonly known = computed(() => [...this.store.packs(), ...this.unsaved()]);
@@ -103,7 +111,11 @@ export class PackSheet {
   /* ---- Where it is kept ---- */
   protected readonly places = computed(() => {
     const used = this.known().map((p) => p.place);
-    return [...new Set(['Home', 'Work bag', ...used])].filter(Boolean);
+    // By what is shown: a place that was typed in Dutch is the same as the one from the list.
+    const shown = new Map<string, string>();
+    for (const p of [...PLACES, ...used])
+      if (p && !shown.has(placeText(p))) shown.set(placeText(p), p);
+    return [...shown.values()];
   });
   protected readonly otherPlace = linkedSignal({ source: this.pack, computation: () => false });
 
@@ -176,12 +188,12 @@ export class PackSheet {
   protected save(): void {
     const { y, m, d } = this.expiry();
     if ((y || m || d) && !(y && m)) {
-      this.error.set('Pick a month and a year, or leave the date empty.');
+      this.error.set(tr('Pick a month and a year, or leave the date empty.'));
       return;
     }
     const pack: Pack = {
       ...this.p(),
-      place: this.p().place.trim(),
+      place: placeOf(this.p().place),
       brand: this.p().brand.trim(),
       expires: y ? [y, m, d].filter(Boolean).join('-') : null,
     };
@@ -199,8 +211,8 @@ export class PackSheet {
 
   protected async remove(): Promise<void> {
     const yes = await this.confirm()?.ask(
-      'Delete this package? To keep a record of it, mark it as trashed instead.',
-      'Delete',
+      tr('Delete this package? To keep a record of it, mark it as trashed instead.'),
+      tr('Delete'),
     );
     if (yes) this.removed.emit(this.pack());
   }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LEVEL_LABEL, Level } from '../core/models';
+import { tr } from '../core/i18n';
 
 /** Three small blocks showing roughly how much is left in a package. */
 @Component({
@@ -11,7 +12,7 @@ import { LEVEL_LABEL, Level } from '../core/models';
         <i [class.on]="i <= level()"></i>
       }
     </span>
-    {{ text[level()] }}
+    {{ tr(text[level()]) }}
   `,
   styles: `
     :host {
@@ -60,6 +61,7 @@ import { LEVEL_LABEL, Level } from '../core/models';
   `,
 })
 export class LevelGauge {
+  protected readonly tr = tr;
   readonly level = input.required<Level>();
   readonly big = input(false);
   protected readonly text = LEVEL_LABEL;

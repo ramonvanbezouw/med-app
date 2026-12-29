@@ -6,20 +6,25 @@
     </div>
     <div class="actions">
       @if (store.meds().length) {
-        <button type="button" class="icon-btn" aria-label="Previous day" (click)="go(-1)">
+        <button
+          type="button"
+          class="icon-btn"
+          [attr.aria-label]="tr('Previous day')"
+          (click)="go(-1)"
+        >
           <app-icon name="back" />
         </button>
         <button
           type="button"
           class="icon-btn"
-          aria-label="Next day"
+          [attr.aria-label]="tr('Next day')"
           [disabled]="!past()"
           (click)="go(1)"
         >
           <app-icon name="next" />
         </button>
       }
-      <a class="icon-btn" routerLink="/settings" aria-label="Settings">
+      <a class="icon-btn" routerLink="/settings" [attr.aria-label]="tr('Settings')">
         <app-icon name="gear" />
       </a>
     </div>
@@ -27,24 +32,24 @@
 
   @if (update.available()) {
     <div class="update" role="status">
-      <span>A new version is ready</span>
-      <button type="button" class="btn small" (click)="update.apply()">Update</button>
+      <span>{{ tr('A new version is ready') }}</span>
+      <button type="button" class="btn small" (click)="update.apply()">{{ tr('Update') }}</button>
     </div>
   }
 
   @if (!store.meds().length) {
     <div class="empty">
       <app-mark [size]="88" />
-      <h2>Nothing here yet</h2>
-      <p>Add your first medicine or supplement, and today's doses show up here.</p>
-      <a class="btn" routerLink="/medicines/new">Add a medicine</a>
-      <a class="link-btn" routerLink="/settings">Restore a backup</a>
+      <h2>{{ tr('Nothing here yet') }}</h2>
+      <p>{{ tr("Add your first medicine or supplement, and today's doses show up here.") }}</p>
+      <a class="btn" routerLink="/medicines/new">{{ tr('Add a medicine') }}</a>
+      <a class="link-btn" routerLink="/settings">{{ tr('Restore a backup') }}</a>
     </div>
   } @else if (groups().length) {
     @if (total()) {
       <div class="progress">
         <div class="numbers">
-          <span>{{ taken() }} of {{ total() }} done</span>
+          <span>{{ tr('{0} of {1} done', taken(), total()) }}</span>
           <span class="soft">{{ leftText() }}</span>
         </div>
         <div class="bar" aria-hidden="true">
@@ -117,8 +122,8 @@
               </button>
               @if (s.status === 'taken' && s.log; as l) {
                 <button type="button" class="time" (click)="logger.editRequest.set(l)">
-                  <span class="visually-hidden">Change {{ s.med | called }},</span>
-                  {{ timeOf(l) ?? 'Set time' }}
+                  <span class="visually-hidden">{{ tr('Change {0},', s.med | called) }}</span>
+                  {{ timeOf(l) ?? tr('Set time') }}
                 </button>
               }
             </div>
@@ -128,11 +133,14 @@
     }
   } @else {
     <div class="empty">
-      <h2>Nothing planned {{ past() ? 'on this day' : 'today' }}</h2>
+      <h2>{{ tr(past() ? 'Nothing planned on this day' : 'Nothing planned today') }}</h2>
       @if (past()) {
         <p>
-          To log doses from before you added a medicine, edit it and give its schedule an earlier
-          start.
+          {{
+            tr(
+              'To log doses from before you added a medicine, edit it and give its schedule an earlier start.'
+            )
+          }}
         </p>
       }
     </div>
@@ -140,7 +148,7 @@
 
   @if (quick().length) {
     <section>
-      <h2 class="group-title">Whenever you like</h2>
+      <h2 class="group-title">{{ tr('Whenever you like') }}</h2>
       <div class="rows">
         @for (q of quick(); track q.med.id) {
           <div class="quick">
@@ -148,11 +156,13 @@
               <app-med-icon [look]="q.med.look" />
               <span class="what">
                 <b>{{ q.med | called }}</b>
-                <span class="soft">{{ q.uses.length }}× {{ past() ? 'that day' : 'today' }}</span>
+                <span class="soft">{{
+                  tr(past() ? '{0}× that day' : '{0}× today', q.uses.length)
+                }}</span>
               </span>
             </button>
             <button type="button" class="add" (click)="log(q.med)">
-              <span class="visually-hidden">Log {{ q.med | called }}</span>
+              <span class="visually-hidden">{{ tr('Log {0}', q.med | called) }}</span>
               <app-icon name="plus" [size]="22" [weight]="2.2" />
             </button>
           </div>
@@ -163,7 +173,7 @@
 
   @if (onBodies().length) {
     <section>
-      <h2 class="group-title">Where, {{ title().toLowerCase() }}</h2>
+      <h2 class="group-title">{{ tr('Where, {0}', title().toLowerCase()) }}</h2>
       <div class="card"><app-together-figure [items]="onBodies()" /></div>
     </section>
   }
@@ -172,5 +182,5 @@
   <app-day-sheet [med]="m" [day]="day()" (closed)="listed.set(null)" />
 }
 @if (past()) {
-  <button type="button" class="btn small jump" (click)="toToday()">Today</button>
+  <button type="button" class="btn small jump" (click)="toToday()">{{ tr('Today') }}</button>
 }

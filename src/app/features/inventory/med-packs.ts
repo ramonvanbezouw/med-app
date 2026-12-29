@@ -8,6 +8,7 @@ import {
   lastAdded,
   needsAttention,
   newPack,
+  placeText,
   stacks,
   useBy,
   useByText,
@@ -20,6 +21,7 @@ import { LevelGauge } from '../../shared/level';
 import { MedIcon } from '../../shared/med-icon';
 import { Times } from '../../shared/times';
 import { PackSheet } from '../medicines/pack-sheet';
+import { tr } from '../../core/i18n';
 
 /** The packages of one medicine, large enough to tap. In the same order as in the inventory. */
 @Component({
@@ -30,9 +32,11 @@ import { PackSheet } from '../medicines/pack-sheet';
   styleUrls: ['./date.css', './med-packs.css'],
 })
 export class MedPacksPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   readonly id = input.required<string>();
   protected readonly med = computed(() => this.store.med(this.id()));
+  protected readonly placeText = placeText;
   protected readonly open = signal<{ pack: Pack; isNew: boolean } | null>(null);
 
   protected readonly packs = computed(() =>
@@ -45,7 +49,7 @@ export class MedPacksPage {
   );
   protected readonly stacks = computed(() => stacks(this.packs()));
   protected readonly subtitle = computed(() =>
-    this.packs().length ? countText(this.packs()) : 'No packages left',
+    this.packs().length ? countText(this.packs()) : tr('No packages left'),
   );
 
   protected readonly dateText = (p: Pack) => (useBy(p) ? useByText(p, true) : '');

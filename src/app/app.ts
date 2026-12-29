@@ -8,6 +8,7 @@ import { UpdateService } from './core/update.service';
 import { SpotSheet } from './features/log/spot-sheet';
 import { UseSheet } from './features/log/use-sheet';
 import { Icon, IconName } from './shared/icon';
+import { Text, tr } from './core/i18n';
 
 @Component({
   selector: 'app-root',
@@ -17,12 +18,13 @@ import { Icon, IconName } from './shared/icon';
   styleUrl: './app.css',
 })
 export class App {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly toast = inject(ToastService);
   protected readonly logger = inject(Logger);
   protected readonly update = inject(UpdateService);
 
-  protected readonly tabs: { path: string; label: string; icon: IconName }[] = [
+  protected readonly tabs: { path: string; label: Text; icon: IconName }[] = [
     { path: '/', label: 'Today', icon: 'today' },
     { path: '/week', label: 'Week', icon: 'week' },
     { path: '/medicines', label: 'Medicines', icon: 'meds' },

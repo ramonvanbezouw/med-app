@@ -1156,6 +1156,58 @@ test('chooses the color of the letters, and goes back to automatic', async ({ pa
   await expect(letter).toHaveAttribute('fill', '#141A2E');
 });
 
+test('switches to Dutch and back, with the same log', async ({ page }) => {
+  await openSeeded(page);
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Nederlands' }).click();
+  await expect(page.getByRole('heading', { name: 'Instellingen' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+
+  // It is remembered.
+  await page.goto('/');
+  await page.reload();
+  await expect(page.getByText('Vrijdag 25 december')).toBeVisible();
+  await page.getByRole('button', { name: 'Noteer Ointment' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Waar heb je gesmeerd?' });
+  await sheet.getByRole('button', { name: 'Linkerknie' }).click();
+  await sheet.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.getByText('Ointment genoteerd')).toBeVisible();
+  await expect(page.getByText(/linkerknie/i).first()).toBeVisible();
+
+  // Nothing sticks out in the longer language, also on a narrow phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of [
+    '',
+    'week',
+    'medicines',
+    'inventory',
+    'inventory/pr',
+    'medicines/pr',
+    'medicines/cr',
+    'medicines/new',
+    'settings',
+  ]) {
+    await page.goto(`/#/${path}`);
+    await page.locator('h1').first().waitFor();
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect.soft(wide, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.goto('/#/medicines/cr');
+  await expect(page.getByRole('button', { name: /^Change Left knee/ })).toBeVisible();
+});
+
+test('starts in the language of the phone', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'nl-NL' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hier staat nog niets' })).toBeVisible();
+  await context.close();
+});
+
 test('works offline once installed', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.register('ngsw-worker.js'));

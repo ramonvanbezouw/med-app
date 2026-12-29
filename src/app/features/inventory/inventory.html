@@ -1,17 +1,17 @@
 <div class="page">
   <header class="head">
     <div>
-      <h1 tabindex="-1">Inventory</h1>
+      <h1 tabindex="-1">{{ tr('Inventory') }}</h1>
       <p>{{ subtitle() }}</p>
     </div>
     @if (store.meds().length) {
       <button
         type="button"
         class="btn small"
-        aria-label="Add a package"
+        [attr.aria-label]="tr('Add a package')"
         (click)="choosing.set(true)"
       >
-        <app-icon name="plus" [size]="20" [weight]="2.2" />Add
+        <app-icon name="plus" [size]="20" [weight]="2.2" />{{ tr('Add') }}
       </button>
     }
   </header>
@@ -33,7 +33,7 @@
                     @let p = same[0];
                     <li [class.line]="first && !firstBrand">
                       <span class="row">
-                        <span>{{ place(p) || 'No place' }}<app-times [n]="same.length" /></span>
+                        <span>{{ place(p) || tr('No place') }}<app-times [n]="same.length" /></span>
                         <app-level [level]="p.level" />
                       </span>
                       @if (p.opened || dateText(p)) {
@@ -41,7 +41,7 @@
                           <span>{{ openedText(p) }}</span>
                           @if (dateText(p); as d) {
                             <span class="date" [class.urgent]="urgent(p)"
-                              ><small>Exp</small> {{ d }}</span
+                              ><small>{{ tr('Exp') }}</small> {{ d }}</span
                             >
                           }
                         </span>
@@ -57,12 +57,12 @@
     }
   } @else {
     <div class="empty">
-      <h2>No packages yet</h2>
+      <h2>{{ tr('No packages yet') }}</h2>
       <p>
         @if (store.meds().length) {
-          Add the boxes, bottles and tubes you have, to see what expires first.
+          {{ tr('Add the boxes, bottles and tubes you have, to see what expires first.') }}
         } @else {
-          Add a medicine first, then the packages you have of it.
+          {{ tr('Add a medicine first, then the packages you have of it.') }}
         }
       </p>
     </div>
@@ -74,8 +74,12 @@
       [attr.aria-expanded]="showTrashed()"
       (click)="showTrashed.set(!showTrashed())"
     >
-      {{ showTrashed() ? 'Hide' : 'Show' }} {{ trashed().length }} trashed
-      {{ trashed().length === 1 ? 'package' : 'packages' }}
+      {{
+        tr(
+          showTrashed() ? 'Hide {0}' : 'Show {0}',
+          count(trashed().length, 'trashed package', 'trashed packages')
+        )
+      }}
     </button>
     @if (showTrashed()) {
       <div class="rows">
@@ -86,7 +90,7 @@
               <b>{{ r.med | called }}</b>
               <span>{{ place(r.pack) }}</span>
             </span>
-            <span class="right soft">Trashed<br />{{ when(r.pack) }}</span>
+            <span class="right soft">{{ tr('Trashed') }}<br />{{ when(r.pack) }}</span>
           </button>
         }
       </div>
@@ -95,8 +99,8 @@
 </div>
 
 @if (choosing()) {
-  <app-sheet label="Add a package" (closed)="choosing.set(false)">
-    <h2 class="choose">Add a package of</h2>
+  <app-sheet [label]="tr('Add a package')" (closed)="choosing.set(false)">
+    <h2 class="choose">{{ tr('Add a package of') }}</h2>
     @for (m of store.meds(); track m.id) {
       <button type="button" class="pack line" (click)="choose(m)">
         <app-med-icon [look]="m.look" [size]="42" />

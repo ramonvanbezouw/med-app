@@ -8,6 +8,7 @@ import { Called } from '../../shared/called';
 import { Icon } from '../../shared/icon';
 import { MedIcon } from '../../shared/med-icon';
 import { Sort } from './sort';
+import { count, tr } from '../../core/i18n';
 
 /** What the user takes. What they have of it is in the inventory. */
 @Component({
@@ -18,7 +19,9 @@ import { Sort } from './sort';
   styleUrls: ['../../shared/item-row.css', './medicines.css'],
 })
 export class MedicinesPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
+  protected readonly count = count;
   protected readonly showStopped = signal(false);
   protected readonly sorting = signal(false);
 
@@ -42,7 +45,7 @@ export class MedicinesPage {
 
   private warning(pack: Pack): string {
     return pastUseBy(pack, this.store.today())
-      ? 'Past its date'
-      : `Use by ${useByText(pack, true).replace(/ \d{4}$/, '')}`;
+      ? tr('Past its date')
+      : tr('Use by {0}', useByText(pack, true).replace(/ \d{4}$/, ''));
   }
 }

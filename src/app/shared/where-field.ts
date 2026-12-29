@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { sideOf, sides, spotsText, whereOf } from '../core/med-types';
 import { Med } from '../core/models';
 import { BodyFigure } from './body-figure';
+import { tr } from '../core/i18n';
 
 /** Where a medicine was used: on the body figure, or left, right or both. */
 @Component({
@@ -10,7 +11,11 @@ import { BodyFigure } from './body-figure';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (options(); as list) {
-      <div class="sides" role="group" [attr.aria-label]="'Which ' + sideOf(med())">
+      <div
+        class="sides"
+        role="group"
+        [attr.aria-label]="tr(sideOf(med()) === 'eye' ? 'Which eye?' : 'Which ear?')"
+      >
         @for (o of list; track o.label) {
           <button
             type="button"
@@ -18,7 +23,7 @@ import { BodyFigure } from './body-figure';
             [attr.aria-pressed]="o.spots.join() === spots().join()"
             (click)="spots.set(o.spots)"
           >
-            {{ o.label }}
+            {{ tr(o.label) }}
           </button>
         }
       </div>
@@ -53,6 +58,7 @@ import { BodyFigure } from './body-figure';
   `,
 })
 export class WhereField {
+  protected readonly tr = tr;
   readonly med = input.required<Med>();
   readonly spots = model.required<string[]>();
 
@@ -61,7 +67,7 @@ export class WhereField {
     const side = sideOf(this.med());
     return side && sides(side);
   });
-  protected readonly text = computed(() => spotsText(this.spots()) || 'Nothing picked yet');
+  protected readonly text = computed(() => spotsText(this.spots()) || tr('Nothing picked yet'));
 
   /** Adds a spot, or takes it away when it was picked already. A patch is in one place only. */
   protected toggle(name: string): void {

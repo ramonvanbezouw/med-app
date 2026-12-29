@@ -18,6 +18,7 @@ import {
   lastAdded,
   needsAttention,
   newPack,
+  placeText,
   stacks,
   useBy,
   useByText,
@@ -46,7 +47,8 @@ import { MedIcon } from '../../shared/med-icon';
 import { Stairs } from '../../shared/stairs';
 import { Times } from '../../shared/times';
 import { History } from './history';
-import { PackSheet, packPlace } from './pack-sheet';
+import { PackSheet } from './pack-sheet';
+import { count, tr } from '../../core/i18n';
 
 @Component({
   selector: 'app-detail',
@@ -68,6 +70,7 @@ import { PackSheet, packPlace } from './pack-sheet';
   styleUrl: './detail.css',
 })
 export class DetailPage {
+  protected readonly tr = tr;
   protected readonly store = inject(Store);
   protected readonly logger = inject(Logger);
   protected readonly timeOf = timeOf;
@@ -96,7 +99,7 @@ export class DetailPage {
     return {
       plan,
       day,
-      count: at < 0 ? daysText(total) : `Step ${at + 1} of ${plan.steps.length}`,
+      count: at < 0 ? daysText(total) : tr('Step {0} of {1}', at + 1, plan.steps.length),
       steps: plan.steps.map((s, i) => {
         const from = stepStart(plan, i);
         const last = i === plan.steps.length - 1;
@@ -108,10 +111,10 @@ export class DetailPage {
           past: i < at,
           when:
             last && plan.keepLast
-              ? `From ${shortDay(from, from)}`
+              ? tr('From {0}', shortDay(from, from))
               : i === at
-                ? `Until ${end}`
-                : `${shortDay(from, from)} to ${end}`,
+                ? tr('Until {0}', end)
+                : tr('{0} to {1}', shortDay(from, from), end),
         };
       }),
     };
@@ -123,10 +126,10 @@ export class DetailPage {
     if (!med || latestPlan(med).kind !== 'alternating') return '';
     return latestPlan(med)
       .steps.map((s) => {
-        const what = s.amount > 0 ? amountText(med, s.amount).toLowerCase() : 'none';
-        return `${what} for ${s.days} ${s.days === 1 ? 'day' : 'days'}`;
+        const what = s.amount > 0 ? amountText(med, s.amount).toLowerCase() : tr('none');
+        return tr('{0} for {1}', what, count(s.days, 'day', 'days'));
       })
-      .join(', then ');
+      .join(`, ${tr('then')} `);
   });
 
   /** How often each body part was used in the last seven days. */
@@ -151,19 +154,20 @@ export class DetailPage {
   protected readonly shown = signal(5);
   protected readonly latest = computed(() => this.logs().slice(0, this.shown()));
 
-  protected readonly place = packPlace;
+  protected readonly placeText = placeText;
   protected readonly openedText = (p: Pack) =>
-    p.opened ? `Opened ${shortDay(p.opened, this.store.today())}` : '';
-  protected readonly expiry = (p: Pack) => (useBy(p) ? `Use by ${useByText(p, true)}` : 'No date');
+    p.opened ? tr('Opened {0}', shortDay(p.opened, this.store.today())) : '';
+  protected readonly expiry = (p: Pack) =>
+    useBy(p) ? tr('Use by {0}', useByText(p, true)) : tr('No date');
   protected readonly urgent = (p: Pack) => needsAttention(p, this.store.today());
 
   protected when(l: Log): string {
     const day = relativeDay(l.day, this.store.today());
-    return `${day}, ${l.moment ? MOMENT_LABEL[l.moment].toLowerCase() : 'extra'}`;
+    return `${day}, ${l.moment ? tr(MOMENT_LABEL[l.moment]).toLowerCase() : tr('extra')}`;
   }
 
   protected what(l: Log): string {
-    if (l.status === 'skipped') return 'Skipped';
+    if (l.status === 'skipped') return tr('Skipped');
     return logText(this.med()!, l);
   }
 
@@ -192,7 +196,7 @@ export class DetailPage {
     const next = med.stopped ? resumed(med, today) : { ...med, stopped: today };
     if (!(await this.store.saveMed(next))) return;
     this.toast.show(
-      med.stopped ? 'In use again' : `${callName(med)} stopped`,
+      med.stopped ? tr('In use again') : tr('{0} stopped', callName(med)),
       () => void this.store.saveMed(med),
     );
   }
@@ -200,8 +204,11 @@ export class DetailPage {
   protected async remove(): Promise<void> {
     const med = this.med()!;
     const yes = await this.confirm().ask(
-      `Delete ${callName(med)} with its packages and everything you logged? This can't be undone.`,
-      'Delete',
+      tr(
+        "Delete {0} with its packages and everything you logged? This can't be undone.",
+        callName(med),
+      ),
+      tr('Delete'),
     );
     if (yes && (await this.store.deleteMed(med.id)))
       void this.router.navigate(['/medicines'], { replaceUrl: true });

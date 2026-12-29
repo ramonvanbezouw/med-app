@@ -1,3 +1,5 @@
+import { lang, tr } from './i18n';
+
 /** A calendar day as YYYY-MM-DD, in local time. Sorts and compares as text. */
 export type Day = string;
 
@@ -75,16 +77,26 @@ export const MONTHS = [
   'December',
 ] as const;
 
+/** Two or three letters of a weekday, from 0 = Monday. */
+export function shortWeekday(i: number): string {
+  const name = tr(WEEKDAYS[i]);
+  return lang() === 'nl' ? name.slice(0, 2).toLowerCase() : name.slice(0, 3);
+}
+/** "Dec", from 0 = January. */
+export function shortMonth(i: number): string {
+  return lang() === 'nl' && i === 2 ? 'mrt' : tr(MONTHS[i]).slice(0, 3);
+}
+
 /** "Friday 25 December" */
 export function longDay(day: Day): string {
   const [, m, d] = day.split('-').map(Number);
-  return `${WEEKDAYS[weekday(day)]} ${d} ${MONTHS[m - 1]}`;
+  return `${tr(WEEKDAYS[weekday(day)])} ${d} ${tr(MONTHS[m - 1])}`;
 }
 
 /** "25 Dec", with the year when it isn't the year of `today`. */
 export function shortDay(day: Day, today: Day): string {
   const [y, m, d] = day.split('-').map(Number);
-  const text = `${d} ${MONTHS[m - 1].slice(0, 3)}`;
+  const text = `${d} ${shortMonth(m - 1)}`;
   return day.slice(0, 4) === today.slice(0, 4) ? text : `${text} ${y}`;
 }
 
@@ -92,15 +104,14 @@ export function shortDay(day: Day, today: Day): string {
 export function weekRange(days: readonly Day[]): string {
   const [, m1, d1] = days[0].split('-').map(Number);
   const [, m2, d2] = days[days.length - 1].split('-').map(Number);
-  return m1 === m2
-    ? `${d1} to ${d2} ${MONTHS[m2 - 1]}`
-    : `${d1} ${MONTHS[m1 - 1]} to ${d2} ${MONTHS[m2 - 1]}`;
+  const first = m1 === m2 ? d1 : `${d1} ${tr(MONTHS[m1 - 1])}`;
+  return tr('{0} to {1}', first, `${d2} ${tr(MONTHS[m2 - 1])}`);
 }
 
 /** Today, yesterday, or a short date. */
 export function relativeDay(day: Day, today: Day): string {
   const n = daysBetween(day, today);
-  return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : shortDay(day, today);
+  return n === 0 ? tr('Today') : n === 1 ? tr('Yesterday') : shortDay(day, today);
 }
 
 /** The time of a moment on the clock here, as HH:MM. */

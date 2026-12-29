@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { Med } from '../core/models';
 import { unitOf } from '../core/schedule';
 import { NumberField } from './number-field';
+import { tr } from '../core/i18n';
 
 /** How much was used, in the unit of the medicine. */
 @Component({
@@ -9,9 +10,9 @@ import { NumberField } from './number-field';
   imports: [NumberField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span>Amount</span>
+    <span>{{ tr('Amount') }}</span>
     <span class="right">
-      <app-number-field label="Amount" [by]="by()" [min]="min()" [(value)]="amount" />
+      <app-number-field [label]="tr('Amount')" [by]="by()" [min]="min()" [(value)]="amount" />
       <span class="soft">{{ unit() }}</span>
     </span>
   `,
@@ -32,6 +33,7 @@ import { NumberField } from './number-field';
   `,
 })
 export class AmountField {
+  protected readonly tr = tr;
   readonly med = input.required<Med>();
   readonly amount = model.required<number>();
   protected readonly unit = computed(() => unitOf(this.med(), this.amount()));

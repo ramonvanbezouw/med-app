@@ -1,5 +1,6 @@
 import { BODY_AREAS } from '../shared/body-shape';
-import { doneText, spotsText } from './med-types';
+import { setLang } from './i18n';
+import { doneText, spotName, spotsText } from './med-types';
 
 const names = BODY_AREAS.map((a) => a.name);
 const leg = (side: string) =>
@@ -45,4 +46,11 @@ describe('spotsText', () => {
       expect(names).toEqual(expect.arrayContaining([...leg(s), ...arm(s)]));
     expect(spotsText(names)).toBe('Head, neck, chest, belly, back, shoulders, arms, legs');
   });
+});
+
+it('has a Dutch name for every part of the figure', () => {
+  setLang('nl');
+  expect(names.filter((n) => spotName(n) === n)).toEqual([]);
+  expect(spotsText(names)).toBe('Hoofd, nek, borst, buik, rug, schouders, armen, benen');
+  setLang('en');
 });

@@ -21,6 +21,7 @@ import {
   stepDoses,
   withPlan,
 } from '../../core/schedule';
+import { Text, tr } from '../../core/i18n';
 import { PALETTE } from '../../shared/colors';
 
 /** `none` is a medicine without a schedule that can't be used whenever you like either. */
@@ -34,7 +35,7 @@ export type Draft = Omit<Med, 'plans' | 'id' | 'stopped'> &
     past: boolean;
   };
 
-export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
+export const SHAPES_FOR: Record<MedType, { shape: Shape; label: Text }[]> = {
   pill: [
     { shape: 'round', label: 'Round' },
     { shape: 'oval', label: 'Oval' },
@@ -43,7 +44,7 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
     { shape: 'diamond', label: 'Diamond' },
   ],
   liquid: [
-    { shape: 'drops', label: 'Drops' },
+    { shape: 'drops', label: 'Drops|shape' },
     { shape: 'bottle', label: 'Bottle' },
   ],
   topical: [
@@ -54,12 +55,12 @@ export const SHAPES_FOR: Record<MedType, { shape: Shape; label: string }[]> = {
   inhaler: [{ shape: 'inhaler', label: 'Inhaler' }],
   eye: [
     { shape: 'eye', label: 'Eye' },
-    { shape: 'drops', label: 'Drops' },
+    { shape: 'drops', label: 'Drops|shape' },
     { shape: 'bottle', label: 'Bottle' },
   ],
   ear: [
     { shape: 'ear', label: 'Ear' },
-    { shape: 'drops', label: 'Drops' },
+    { shape: 'drops', label: 'Drops|shape' },
     { shape: 'bottle', label: 'Bottle' },
   ],
   patch: [{ shape: 'patch', label: 'Patch' }],
@@ -180,30 +181,30 @@ export function toggleMoment(d: Draft, moment: Moment): Draft {
 export function scheduleProblem(d: Draft): string {
   if (d.kind === 'none') return '';
   if (d.kind === 'needed')
-    return isCounted(d) && d.extraAmount <= 0 ? 'Fill in an amount above zero.' : '';
+    return isCounted(d) && d.extraAmount <= 0 ? tr('Fill in an amount above zero.') : '';
   if (d.kind === 'taper') {
     const i = d.steps.findIndex((s) => !Object.keys(s.doses ?? d.doses).length);
-    if (i >= 0) return `Pick at least one moment for step ${i + 1}.`;
+    if (i >= 0) return tr('Pick at least one moment for step {0}.', i + 1);
     const j = d.steps.findIndex((s) => s.weekdays && !s.weekdays.length);
-    if (j >= 0) return `Pick at least one day for step ${j + 1}.`;
+    if (j >= 0) return tr('Pick at least one day for step {0}.', j + 1);
     if (!d.steps.some((s) => perWeek(d, s) > 0))
-      return 'At least one step needs an amount above zero.';
+      return tr('At least one step needs an amount above zero.');
     return extraProblem(d);
   }
   const moments = MOMENTS.filter((m) => d.doses[m] !== undefined);
-  if (!moments.length) return 'Pick at least one moment.';
-  if (d.kind === 'weekdays' && !d.weekdays.length) return 'Pick at least one day.';
+  if (!moments.length) return tr('Pick at least one moment.');
+  if (d.kind === 'weekdays' && !d.weekdays.length) return tr('Pick at least one day.');
   if (d.kind === 'daily' || d.kind === 'weekdays') {
-    if (moments.some((m) => d.doses[m]! <= 0)) return 'Fill in an amount above zero.';
+    if (moments.some((m) => d.doses[m]! <= 0)) return tr('Fill in an amount above zero.');
   } else if (!d.steps.some((s) => s.amount > 0)) {
-    return 'At least one step needs an amount above zero.';
+    return tr('At least one step needs an amount above zero.');
   }
   return extraProblem(d);
 }
 
 function extraProblem(d: Draft): string {
   return d.extra && isCounted(d) && d.extraAmount <= 0
-    ? 'Fill in an amount above zero for extra uses.'
+    ? tr('Fill in an amount above zero for extra uses.')
     : '';
 }
 

@@ -42,6 +42,16 @@ through Fontsource. A strict Content Security Policy blocks any outside connecti
   so the database is called `doosje` and the theme setting `doosje-theme`. The app was called Doosje before 0.25.0. Renaming these, or
   `app: 'doosje'` in backup files, would lose the stored data or refuse older backups.
 
+## Languages
+
+The app is in English and Dutch. The English text is the key: `tr('Add a step')` shows it, or its
+Dutch text from `core/nl.ts`. The build fails on a text without a Dutch one. Texts that are the same
+in English only are told apart by what follows a `|`, as in `tr('Back|body')`.
+
+Texts are translated when they are shown and never stored. Body parts and the places "Home" and
+"Work bag" are stored in English, so a log and a backup work in both languages. The choice is kept
+as `smeerbeer-language`.
+
 ## Colors of the installed app
 
 Android colors the strip behind its gesture bar with `theme_color` from `manifest.webmanifest`. It
