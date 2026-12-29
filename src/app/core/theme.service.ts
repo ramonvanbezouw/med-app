@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 export type ThemeChoice = 'light' | 'dark' | 'auto';
 /** Also read by public/theme.js before the app starts. */
+// From when the app was called Doosje, kept so that the choice isn't lost.
 const KEY = 'doosje-theme';
 
 @Injectable({ providedIn: 'root' })

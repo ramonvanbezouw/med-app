@@ -1,12 +1,12 @@
-<img src="public/icons/icon-192x192.png" alt="Doosje logo: a solid white box with a checkmark on a blue tile" width="96" height="96">
+<img src="public/icons/bear-icon-192x192.png" alt="Smeerbeer logo: a white bear with a hand on its belly on a blue tile" width="96" height="96">
 
-# Doosje
+# Smeerbeer
 
 Keeps track of medicines and supplements: what to take today, what was taken, and which
 packages are at hand. Phone first, installable as a PWA, and fully offline.
 
 Everything stays on the device, in IndexedDB and unencrypted. There is no server, no account
-and no analytics. Clearing the browser's data also clears Doosje,
+and no analytics. Clearing the browser's data also clears Smeerbeer,
 so Settings can save a backup file and restore it.
 
 ## Development
@@ -38,8 +38,9 @@ through Fontsource. A strict Content Security Policy blocks any outside connecti
   schedule they had.
 - **Body parts are stored by name.** `shared/body-shape.ts` holds the drawing and the names.
   The drawing can change freely, but renaming an area needs a step that updates the log.
-- **Storage names are Doosje's own.** Apps on the same github.io address share browser storage,
-  so the database is called `doosje` and the theme setting `doosje-theme`.
+- **Storage names are the app's own, and keep the old name.** Apps on the same github.io address share browser storage,
+  so the database is called `doosje` and the theme setting `doosje-theme`. The app was called Doosje before 0.25.0. Renaming these, or
+  `app: 'doosje'` in backup files, would lose the stored data or refuse older backups.
 
 ## Colors of the installed app
 

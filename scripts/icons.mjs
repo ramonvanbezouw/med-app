@@ -1,10 +1,12 @@
 // Draws the PNG app icons from public/favicon.svg. Run after changing the logo:
 //   node scripts/icons.mjs
+// Chrome only notices a new icon in an installed app when its file name changes, so rename the
+// files here, in manifest.webmanifest, index.html and README.md when the logo changes.
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const svg = readFileSync('public/favicon.svg', 'utf8');
-/** Full-bleed background with the box inside the safe zone, for masks and iOS. */
+/** Full-bleed background with the bear inside the safe zone, for masks and iOS. */
 const bleed = svg
   .replace('viewBox="-54 -54 108 108"', 'viewBox="-62 -62 124 124"')
   .replace(
@@ -12,11 +14,11 @@ const bleed = svg
     '<rect x="-62" y="-62" width="124" height="124" fill="#2F54C8"/>',
   );
 const files = [
-  ['icon-192x192', 192, svg],
-  ['icon-512x512', 512, svg],
-  ['maskable-192x192', 192, bleed],
-  ['maskable-512x512', 512, bleed],
-  ['apple-touch-icon', 180, bleed],
+  ['bear-icon-192x192', 192, svg],
+  ['bear-icon-512x512', 512, svg],
+  ['bear-maskable-192x192', 192, bleed],
+  ['bear-maskable-512x512', 512, bleed],
+  ['bear-apple-touch-icon', 180, bleed],
 ];
 
 const browser = await chromium.launch(

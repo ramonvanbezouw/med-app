@@ -24,7 +24,7 @@ function readLast(): string | null {
   template: `
     <div class="card">
       <p>
-        Everything stays on this phone. Clearing your browser data also clears Doosje, so save a
+        Everything stays on this phone. Clearing your browser data also clears Smeerbeer, so save a
         backup now and then and keep it somewhere else. Anyone who has the file can read it.
       </p>
       <p class="soft last">
@@ -102,7 +102,7 @@ export class BackupCard {
     this.error.set('');
     const backup = parseBackup(content);
     if (!backup) {
-      this.error.set("That isn't a complete Doosje backup. Nothing was changed.");
+      this.error.set("That isn't a complete Smeerbeer backup. Nothing was changed.");
       return;
     }
     if (this.store.meds().length) {

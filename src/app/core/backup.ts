@@ -18,6 +18,7 @@ export interface BackupData {
   logs: Log[];
 }
 export interface Backup extends BackupData {
+  /** The app's name before 0.25.0, kept so that older backups can still be restored. */
   app: 'doosje';
   format: 1;
   /** When it was made (ISO). */
@@ -25,7 +26,7 @@ export interface Backup extends BackupData {
 }
 
 export function backupName(today: Day): string {
-  return `doosje-backup-${today}.json`;
+  return `smeerbeer-backup-${today}.json`;
 }
 
 export function makeBackup(data: BackupData, now: Date): Backup {

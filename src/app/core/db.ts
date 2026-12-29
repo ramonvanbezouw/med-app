@@ -1,9 +1,10 @@
 /**
- * A small promise wrapper around IndexedDB. Everything Doosje stores lives here, on the device.
- * Apps on the same github.io address share storage, so the name must stay unique to Doosje.
+ * A small promise wrapper around IndexedDB. Everything Smeerbeer stores lives here, on the device.
+ * Apps on the same github.io address share storage, so the name must stay unique to Smeerbeer.
  */
 import { Log, Med, Pack } from './models';
 
+// The app was called Doosje before 0.25.0. Renaming the database would lose what is stored in it.
 const DB_NAME = 'doosje';
 const DB_VERSION = 1;
 
