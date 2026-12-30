@@ -484,14 +484,14 @@ test('shows the friendly name everywhere, and the full name on its own page', as
   await expect(page.getByRole('heading', { name: 'Prednisolone' })).toBeVisible();
 });
 
-test('tapers off an ointment in steps with their own days', async ({ page }) => {
+test('plans an ointment in steps with their own days', async ({ page }) => {
   await openSeeded(page);
   await page.getByRole('link', { name: 'Medicines' }).click();
   await page.getByRole('link', { name: /^Ointment/ }).click();
   await page.getByRole('link', { name: 'Edit' }).click();
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: /^Next/ }).click();
-  await page.getByRole('button', { name: 'Tapering off' }).click();
+  await page.getByRole('button', { name: 'In steps', exact: true }).click();
   const [one, two, three] = [1, 2, 3].map((n) =>
     page.getByRole('group', { name: `Step ${n}`, exact: true }),
   );

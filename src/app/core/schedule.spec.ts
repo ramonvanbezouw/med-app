@@ -136,10 +136,10 @@ describe('slotsOn', () => {
     expect(planned('2027-01-21')).toBe(0);
     expect(text(m, '2026-12-30')).toBe('Step 2 of 3, every other day');
     expect(text(m, '2027-01-06')).toBe('Step 3 of 3, Mon and Thu');
-    expect(text(m, '2027-01-20')).toBe('Finished tapering 18 Jan');
+    expect(text(m, '2027-01-20')).toBe('Steps finished 18 Jan');
     const kept = med({ plans: [{ ...taper, keepLast: true }] });
     expect(day(kept, '2027-03-01', '2027-03-01')).toEqual(['dinner 1 open']);
-    expect(text(kept, '2027-03-01')).toBe('Tapered off to Mon and Thu');
+    expect(text(kept, '2027-03-01')).toBe('Steps finished, now Mon and Thu');
   });
 
   it('keeps past days and logged doses when the schedule changes', () => {

@@ -131,7 +131,7 @@ export class EditPage implements OnInit {
         { value: 'daily', label: 'Every day' },
         { value: 'weekdays', label: 'Certain days' },
         { value: 'alternating', label: 'Alternating' },
-        { value: 'taper', label: 'Tapering off' },
+        { value: 'taper', label: 'In steps' },
         { value: 'needed', label: 'As needed' },
         { value: 'none', label: 'No schedule yet' },
       ] satisfies { value: DraftKind; label: Text }[],
