@@ -613,6 +613,8 @@ test('opens the list of a day from its date in the week view', async ({ page }) 
 
 /** Swipes with a finger, starting in the middle of something that a tap would act on. */
 async function swipe(page: Page, start: Locator, dx: number, dy = 0): Promise<void> {
+  // An earlier swipe can leave the page rolling, which would carry the start off the screen.
+  await start.first().scrollIntoViewIfNeeded();
   const box = (await start.first().boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   const at = (n: number) => [{ x: x + (dx * n) / 5, y: y + (dy * n) / 5 }];
