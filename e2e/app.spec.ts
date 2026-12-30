@@ -1307,8 +1307,11 @@ test('changes the theme, and keeps it', async ({ page }) => {
   const body = page.locator('body');
   await expect(body).toHaveCSS('background-color', 'rgb(248, 239, 243)');
   await page.goto('/#/settings');
+  const logo = page.locator('app-mark svg');
+  await expect(logo).toHaveCSS('background-color', 'rgb(168, 50, 106)');
   await page.getByRole('button', { name: 'Bluebearry' }).click();
   await expect(body).toHaveCSS('background-color', 'rgb(238, 242, 249)');
+  await expect(logo).toHaveCSS('background-color', 'rgb(47, 84, 200)');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Bluebearry' })).toHaveAttribute(
     'aria-pressed',
