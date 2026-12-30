@@ -64,8 +64,9 @@ A new theme also needs its page color in `theme.js`, `index.html` and `theme.ser
 ## Colors of the installed app
 
 Android colors the strip behind its gesture bar with `theme_color` from `manifest.webmanifest`. It
-takes one color for all themes, and the page can't change it, so it is the tab bar's color
-in dark Raspbearry (`--card`). An installed app picks up a change late, or after installing it again.
+takes one color for all themes, and the page can't change it, so it is black, which goes
+with every theme and suits OLED screens. `background_color` is the same, because some versions of
+Chrome show that one in the strip. An installed app picks up a change late, or after installing it again.
 
 ## Deployment
 
