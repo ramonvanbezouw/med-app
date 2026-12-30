@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ThemeChoice, ThemeService } from '../../core/theme.service';
+import { Palette, ThemeChoice, ThemeService } from '../../core/theme.service';
 import { UpdateService } from '../../core/update.service';
 import { AppMark } from '../../shared/app-mark';
 import { Icon } from '../../shared/icon';
@@ -47,6 +47,20 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
         }
       </div>
 
+      <h2 class="field-title">{{ tr('Theme') }}</h2>
+      <div class="switch palettes" role="group" [attr.aria-label]="tr('Theme')">
+        @for (p of palettes; track p.value) {
+          <button
+            type="button"
+            class="palette"
+            [attr.aria-pressed]="theme.palette() === p.value"
+            (click)="theme.setPalette(p.value)"
+          >
+            <i [style.background]="p.color"></i>{{ tr(p.label) }}
+          </button>
+        }
+      </div>
+
       <h2 class="field-title">{{ tr('Updates') }}</h2>
       <div class="card update">
         <span role="status">{{ status() }}</span>
@@ -83,6 +97,24 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
     .card {
       margin-bottom: 28px;
     }
+    .palettes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .palette {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .palette i {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--card);
+      box-sizing: content-box;
+    }
     .update {
       display: flex;
       align-items: center;
@@ -116,6 +148,16 @@ export class SettingsPage {
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     { value: 'auto', label: 'Auto' },
+  ];
+
+  protected readonly palettes: { value: Palette; label: Text; color: string }[] = [
+    { value: 'raspbearry', label: 'Raspbearry', color: '#A8326A' },
+    { value: 'bluebearry', label: 'Bluebearry', color: '#2F54C8' },
+    { value: 'sulfur', label: 'Sulfur', color: '#F2CF1D' },
+    { value: 'pawple', label: 'Pawple', color: '#6B3FA0' },
+    { value: 'ambear', label: 'Ambear', color: '#F08A1D' },
+    { value: 'umbear', label: 'Umbear', color: '#7A4E36' },
+    { value: 'forest', label: 'Furest', color: '#2F8F4A' },
   ];
 
   protected readonly status = computed(() => {

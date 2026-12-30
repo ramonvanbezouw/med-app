@@ -1301,9 +1301,50 @@ test('works offline once installed', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'No medicines yet' })).toBeVisible();
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`has no accessibility problems, ${colorScheme}`, async ({ page }) => {
+test('changes the theme, and keeps it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openSeeded(page);
+  const body = page.locator('body');
+  await expect(body).toHaveCSS('background-color', 'rgb(248, 239, 243)');
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Bluebearry' }).click();
+  await expect(body).toHaveCSS('background-color', 'rgb(238, 242, 249)');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Bluebearry' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(body).toHaveCSS('background-color', 'rgb(238, 242, 249)');
+  await page.getByRole('button', { name: 'Dark' }).click();
+  await expect(body).toHaveCSS('background-color', 'rgb(15, 19, 32)');
+  await page.getByRole('button', { name: 'Raspbearry' }).click();
+  await expect(body).toHaveCSS('background-color', 'rgb(26, 15, 21)');
+  await page.getByRole('button', { name: 'Nederlands' }).click();
+  await expect(page.getByRole('button', { name: 'Frambeer' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+for (const [palette, colorScheme] of [
+  ['raspbearry', 'light'],
+  ['raspbearry', 'dark'],
+  ['bluebearry', 'light'],
+  ['bluebearry', 'dark'],
+  ['sulfur', 'light'],
+  ['sulfur', 'dark'],
+  ['pawple', 'light'],
+  ['pawple', 'dark'],
+  ['ambear', 'light'],
+  ['ambear', 'dark'],
+  ['umbear', 'light'],
+  ['umbear', 'dark'],
+  ['forest', 'light'],
+  ['forest', 'dark'],
+] as const) {
+  test(`has no accessibility problems, ${palette} ${colorScheme}`, async ({ page }) => {
     test.slow();
+    await page.addInitScript((p) => localStorage.setItem('smeerbeer-palette', p), palette);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await openSeeded(page);
     const check = async (where: string) => {

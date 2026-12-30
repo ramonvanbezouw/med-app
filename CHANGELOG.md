@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.31.0] - 2026-12-30
+
+### Added
+
+- Seven themes to choose from in Settings, each in light and dark: Raspbearry (the berry red of the logo), Bluebearry (the blue the app had before), Sulfur (yellow), Pawple (purple), Ambear (orange), Umbear (brown) and Furest (green). In Dutch they have names of their own: Frambeer, Blauwbeer, Goudbeer, Moerbeer, Beernsteen, Ombeer and Kruisbeer. The app starts in Raspbearry.
+
 ## [0.30.0] - 2026-12-30
 
 ### Changed

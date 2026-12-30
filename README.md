@@ -52,11 +52,18 @@ Texts are translated when they are shown and never stored. Body parts and the pl
 "Work bag" are stored in English, so a log and a backup work in both languages. The choice is kept
 as `smeerbeer-language`.
 
+## Themes
+
+The colors are CSS variables in `src/styles.css`. Raspbearry is the default and the others override
+it, each in light and dark. The choice is kept as `smeerbeer-palette`, and the logo is berry red in
+all of them. The names are puns, with their own Dutch versions in `core/nl.ts`.
+A new theme also needs its page color in `theme.js`, `index.html` and `theme.service.ts`.
+
 ## Colors of the installed app
 
 Android colors the strip behind its gesture bar with `theme_color` from `manifest.webmanifest`. It
-takes one color for light and dark mode, and the page can't change it, so it is the tab bar's color
-in dark mode (`--card`). An installed app picks up a change late, or after installing it again.
+takes one color for all themes, and the page can't change it, so it is the tab bar's color
+in dark Raspbearry (`--card`). An installed app picks up a change late, or after installing it again.
 
 ## Deployment
 
