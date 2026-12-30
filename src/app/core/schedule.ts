@@ -260,13 +260,13 @@ export function describe(med: Med, today: Day): string {
     case 'taper': {
       const total = stepsLength(plan.steps);
       const n = daysBetween(plan.start, today) + 1;
-      if (n < 1) return tr('Tapering off, from {0}', shortDay(plan.start, today)) + optional;
+      if (n < 1) return tr('In steps, from {0}', shortDay(plan.start, today)) + optional;
       if (n > total && !plan.keepLast)
-        return tr('Finished tapering {0}', shortDay(addDays(plan.start, total - 1), today));
+        return tr('Steps finished {0}', shortDay(addDays(plan.start, total - 1), today));
       const at = stepIndex(plan, today);
       const short = stepShort(med, plan, plan.steps[at]);
       return n > total
-        ? tr('Tapered off to {0}', short) + optional
+        ? tr('Steps finished, now {0}', short) + optional
         : `${tr('Step {0} of {1}', at + 1, plan.steps.length)}, ${short}${optional}`;
     }
   }

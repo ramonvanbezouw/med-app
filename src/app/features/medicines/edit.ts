@@ -69,7 +69,8 @@ export class EditPage implements OnInit {
   readonly step = input<string>();
   private readonly newId = crypto.randomUUID();
 
-  protected readonly draft = signal<Draft>(newDraft(this.store.today()));
+  /** A new medicine starts as the first type in the list. */
+  protected readonly draft = signal<Draft>(withType(newDraft(this.store.today()), MED_TYPES[0]));
   protected readonly packs = signal<Pack[]>([]);
   protected readonly openPack = signal<{ pack: Pack; isNew: boolean } | null>(null);
   protected readonly problem = signal('');
@@ -130,7 +131,7 @@ export class EditPage implements OnInit {
         { value: 'daily', label: 'Every day' },
         { value: 'weekdays', label: 'Certain days' },
         { value: 'alternating', label: 'Alternating' },
-        { value: 'taper', label: 'Tapering off' },
+        { value: 'taper', label: 'In steps' },
         { value: 'needed', label: 'As needed' },
         { value: 'none', label: 'No schedule yet' },
       ] satisfies { value: DraftKind; label: Text }[],

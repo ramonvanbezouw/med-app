@@ -9,6 +9,13 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.29.3] - 2026-12-30
+
+### Changed
+
+- When you add a medicine, topical is the type that is selected at the start.
+- The schedule "Tapering off" (afbouwen) is now called "In steps" (in stappen), because the steps can also go up.
+
 ## [0.29.2] - 2026-12-30
 
 ### Changed
