@@ -2,9 +2,9 @@ import { Day, toDay, toTime } from './days';
 import { Text, tr } from './i18n';
 
 export const MED_TYPES = [
+  'topical',
   'pill',
   'liquid',
-  'topical',
   'spray',
   'inhaler',
   'eye',
