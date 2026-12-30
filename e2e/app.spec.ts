@@ -5,6 +5,7 @@ import { NOW, openSeeded } from './seed';
 test('adds a medicine step by step and logs it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Add a medicine' }).click();
+  await page.getByRole('button', { name: 'Pill', exact: true }).click();
 
   await page.getByRole('button', { name: /^Next/ }).click();
   await expect(page.getByRole('alert')).toHaveText('Give it a name first.');
@@ -45,9 +46,27 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Vitamin D3.*Work bag.*Exp Mar/ })).toBeVisible();
 });
 
-test('offers topicals first when adding a medicine', async ({ page }) => {
+test('starts with a topical when adding a medicine', async ({ page }) => {
   await page.goto('/#/medicines/new');
-  await expect(page.locator('.types button').first()).toHaveText('Topical');
+  const first = page.locator('.types button').first();
+  await expect(first).toHaveText('Topical');
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  const toSchedule = async () => {
+    await page.getByLabel('Name', { exact: true }).fill('Test');
+    await page.getByRole('button', { name: /^Next/ }).click();
+    await page.getByRole('button', { name: /^Next/ }).click();
+  };
+  const extra = page.getByRole('switch', { name: 'Also use whenever you like' });
+  await toSchedule();
+  await expect(extra).toBeChecked();
+
+  // Another type has its own usual settings, as if it was there from the start.
+  await page.goBack();
+  await page.goBack();
+  await page.getByRole('button', { name: 'Pill', exact: true }).click();
+  await toSchedule();
+  await expect(extra).not.toBeChecked();
+  await expect(page.getByLabel('Morning, amount', { exact: true })).toHaveValue('1');
 });
 
 test('adds a nasal spray, counted in sprays', async ({ page }) => {
@@ -680,6 +699,7 @@ test('swipes between weeks', async ({ page }) => {
 test('logs days from before a medicine was added, with an earlier start', async ({ page }) => {
   await openSeeded(page);
   await page.goto('/#/medicines/new');
+  await page.getByRole('button', { name: 'Pill', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('Zinc');
   await page.getByRole('button', { name: /^Next/ }).click();
   await page.getByRole('button', { name: /^Next/ }).click();
