@@ -1,4 +1,4 @@
-<img src="public/icons/bear-icon-192x192.png" alt="Smeerbeer logo: a white bear with a hand on its belly on a blue tile" width="96" height="96">
+<img src="public/icons/splat-icon-192x192.png" alt="Smeerbeer logo: a white bear with a hand on its belly, a splat of ointment, on a berry red tile" width="96" height="96">
 
 # Smeerbeer
 

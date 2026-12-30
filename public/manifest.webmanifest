@@ -12,25 +12,25 @@
   "theme_color": "#1A2031",
   "icons": [
     {
-      "src": "icons/bear-icon-192x192.png",
+      "src": "icons/splat-icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/bear-icon-512x512.png",
+      "src": "icons/splat-icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/bear-round-192x192.png",
+      "src": "icons/splat-round-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/bear-round-512x512.png",
+      "src": "icons/splat-round-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
