@@ -45,6 +45,11 @@ test('adds a medicine step by step and logs it', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Vitamin D3.*Work bag.*Exp Mar/ })).toBeVisible();
 });
 
+test('offers topicals first when adding a medicine', async ({ page }) => {
+  await page.goto('/#/medicines/new');
+  await expect(page.locator('.types button').first()).toHaveText('Topical');
+});
+
 test('adds a nasal spray, counted in sprays', async ({ page }) => {
   await page.goto('/#/medicines/new');
   await page.getByRole('button', { name: 'Nasal spray' }).click();

@@ -22,9 +22,9 @@ interface TypeInfo {
 
 /** Everything that differs between the types of medicine, in the order they are offered. */
 export const TYPES: Record<MedType, TypeInfo> = {
+  topical: { label: 'Topical', counted: false, where: 'spots', strength: '1%' },
   pill: { label: 'Pill', counted: true, taken: true, strength: '25 µg' },
   liquid: { label: 'Liquid', counted: true, taken: true, strength: '20 mg/ml' },
-  topical: { label: 'Topical', counted: false, where: 'spots', strength: '1%' },
   spray: { label: 'Nasal spray', units: ['spray', 'sprays'], counted: true, strength: '50 µg' },
   inhaler: { label: 'Inhaler', units: ['puff', 'puffs'], counted: true, strength: '100 µg' },
   eye: {
