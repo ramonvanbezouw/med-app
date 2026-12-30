@@ -8,17 +8,17 @@ import { chromium } from '@playwright/test';
 const svg = readFileSync('public/favicon.svg', 'utf8');
 /** Full-bleed background with room around the bear, because Android cuts the icon into a circle. */
 const bleed = svg
-  .replace('viewBox="-54 -54 108 108"', 'viewBox="-72 -74 144 144"')
+  .replace('viewBox="-54 -54 108 108"', 'viewBox="-78 -78 156 156"')
   .replace(
     /<rect x="-54"[^>]*\/>/,
-    '<rect x="-72" y="-74" width="144" height="144" fill="#2F54C8"/>',
+    '<rect x="-78" y="-78" width="156" height="156" fill="#2F54C8"/>',
   );
 const files = [
-  ['bear-icon-192x192', 192, svg],
-  ['bear-icon-512x512', 512, svg],
-  ['bear-round-192x192', 192, bleed],
-  ['bear-round-512x512', 512, bleed],
-  ['bear-apple-touch-icon', 180, bleed],
+  ['splat-icon-192x192', 192, svg],
+  ['splat-icon-512x512', 512, svg],
+  ['splat-round-192x192', 192, bleed],
+  ['splat-round-512x512', 512, bleed],
+  ['splat-apple-touch-icon', 180, bleed],
 ];
 
 const browser = await chromium.launch(
