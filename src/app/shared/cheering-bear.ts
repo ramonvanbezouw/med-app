@@ -30,12 +30,12 @@ const LEAVE = 450;
     <button type="button" [class.bye]="leaving()" (click)="leave()">
       <svg viewBox="-54 -54 108 108" aria-hidden="true">
         <clipPath id="cheer-disc"><circle r="54" /></clipPath>
-        <circle class="disc blue" r="54" />
+        <circle class="disc berry" r="54" />
         <g clip-path="url(#cheer-disc)">
           <g class="body">
             <g transform="translate(4 -4) scale(0.9)">
               <path class="white" [attr.d]="belly" />
-              <path class="hand blue" [attr.d]="hand" />
+              <path class="hand berry" [attr.d]="hand" />
               <g transform="translate(-1 -9)">
                 <g class="head">
                   <g transform="rotate(-9) scale(1.3)">
@@ -43,7 +43,7 @@ const LEAVE = 450;
                     <circle class="white" cx="-15.5" cy="-11.5" r="7.8" />
                     <circle class="white" cx="15.5" cy="-11.5" r="7.8" />
                     <ellipse class="white" rx="19.5" ry="16" />
-                    <g class="eyes blue">
+                    <g class="eyes berry">
                       <circle cx="-7.5" cy="-4.2" r="2.2" />
                       <circle cx="7.5" cy="-4.2" r="2.2" />
                     </g>
@@ -51,7 +51,7 @@ const LEAVE = 450;
                       class="line shut"
                       d="M-10.3 -3.3Q-7.5 -6.7 -4.7 -3.3M4.7 -3.3Q7.5 -6.7 10.3 -3.3"
                     />
-                    <ellipse class="blue" cy="1.5" rx="4.8" ry="3.5" />
+                    <ellipse class="berry" cy="1.5" rx="4.8" ry="3.5" />
                     <path class="line" d="M-3.8 9.3Q1.8 11.7 6.3 7.6" />
                   </g>
                 </g>
@@ -91,20 +91,20 @@ const LEAVE = 450;
       width: min(240px, 58vw, 38vh);
       overflow: visible;
     }
-    /* The blue and white of the logo, also in the dark. */
-    .blue {
-      fill: #2f54c8;
+    /* The berry and white of the logo, also in the dark. */
+    .berry {
+      fill: #a8326a;
     }
     .white {
       fill: #ffffff;
     }
     .neck {
-      stroke: #2f54c8;
+      stroke: #a8326a;
       stroke-width: 5.23;
     }
     .line {
       fill: none;
-      stroke: #2f54c8;
+      stroke: #a8326a;
       stroke-width: 1.9;
       stroke-linecap: round;
     }

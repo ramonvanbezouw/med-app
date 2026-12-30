@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Changed
 
-- The bear in the logo has a splat of ointment for a belly. The bear that celebrates the last dose of the day has the same belly.
+- The logo is berry red instead of blue, and its bear has a splat of ointment for a belly. The bear that celebrates the last dose of the day has the same belly and color.
 
 ## [0.29.3] - 2026-12-30
 

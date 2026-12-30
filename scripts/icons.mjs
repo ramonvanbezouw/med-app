@@ -11,7 +11,7 @@ const bleed = svg
   .replace('viewBox="-54 -54 108 108"', 'viewBox="-78 -78 156 156"')
   .replace(
     /<rect x="-54"[^>]*\/>/,
-    '<rect x="-78" y="-78" width="156" height="156" fill="#2F54C8"/>',
+    '<rect x="-78" y="-78" width="156" height="156" fill="#A8326A"/>',
   );
 const files = [
   ['splat-icon-192x192', 192, svg],
