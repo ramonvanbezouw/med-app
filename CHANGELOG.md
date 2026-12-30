@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.32.0] - 2026-12-30
+
+### Changed
+
+- The logo in the app and the bear that celebrates the last dose of the day take the color of the theme. The icon on the home screen stays berry red.
+
 ## [0.31.0] - 2026-12-30
 
 ### Added

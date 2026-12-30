@@ -234,6 +234,31 @@
   --tint-base: #16231a;
 }
 
+/* The logo in each theme, the same in light and dark. */
+:root {
+  --logo: #a8326a;
+  --on-logo: #ffffff;
+}
+[data-palette='bluebearry'] {
+  --logo: #2f54c8;
+}
+[data-palette='sulfur'] {
+  --logo: #f2cf1d;
+  --on-logo: #2c2710;
+}
+[data-palette='pawple'] {
+  --logo: #6b3fa0;
+}
+[data-palette='ambear'] {
+  --logo: #cf6a00;
+}
+[data-palette='umbear'] {
+  --logo: #7a4e36;
+}
+[data-palette='forest'] {
+  --logo: #2b8544;
+}
+
 /* ---------- Base ---------- */
 *,
 *::before,
