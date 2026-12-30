@@ -13,7 +13,7 @@ and publishes a GitHub release with these notes.
 
 ### Fixed
 
-- The strip behind Android's gesture bar is a neutral dark gray instead of dark berry red, so it no longer clashes with the other themes. Android allows an installed app only one color there, so it can't follow the theme. The screen while the app starts has the same color. An installed app can take a day or so to pick this up.
+- The strip behind Android's gesture bar is black instead of dark berry red, so it goes with every theme and blends into the edge of an OLED screen. Android allows an installed app only one color there, so it can't follow the theme. The screen while the app starts has the same color. An installed app can take a day or so to pick this up.
 
 ## [0.32.0] - 2026-12-30
 
