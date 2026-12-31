@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { BELLY, HAND } from './bear-shape';
 
 /** The Smeerbeer logo in the colors of the theme: a bear with a hand on its belly. */
@@ -6,7 +6,13 @@ import { BELLY, HAND } from './bear-shape';
   selector: 'app-mark',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg aria-hidden="true" viewBox="-54 -54 108 108" [attr.width]="size()" [attr.height]="size()">
+    <svg
+      aria-hidden="true"
+      [class.round]="round()"
+      [attr.viewBox]="round() ? '-65 -65 130 130' : '-54 -54 108 108'"
+      [attr.width]="size()"
+      [attr.height]="size()"
+    >
       <g transform="translate(5.982 -8.979) scale(1.06)">
         <path [attr.d]="belly" />
         <path class="tile" [attr.d]="hand" />
@@ -30,6 +36,9 @@ import { BELLY, HAND } from './bear-shape';
       background: var(--logo);
       fill: var(--on-logo);
     }
+    .round {
+      border-radius: 50%;
+    }
     .tile {
       fill: var(--logo);
     }
@@ -47,6 +56,8 @@ import { BELLY, HAND } from './bear-shape';
 })
 export class AppMark {
   readonly size = input(104);
+  /** A circle with more room around the bear, like the icon on an Android home screen. */
+  readonly round = input(false, { transform: booleanAttribute });
   protected readonly belly = BELLY;
   protected readonly hand = HAND;
 }

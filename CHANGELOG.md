@@ -9,6 +9,12 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
+## [0.32.2] - 2026-12-31
+
+### Changed
+
+- The logo at the bottom of Settings is round, like the icon on the home screen.
+
 ## [0.32.1] - 2026-12-30
 
 ### Fixed

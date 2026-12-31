@@ -84,7 +84,7 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
       <app-backup-card />
 
       <div class="about">
-        <app-mark />
+        <app-mark round [size]="120" />
         <b>Smeerbeer</b>
         <span class="soft version"
           >{{ tr('Version {0}', update.version) }} ({{ update.build }})</span
