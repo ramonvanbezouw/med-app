@@ -48,7 +48,7 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
       </div>
 
       <h2 class="field-title">{{ tr('Theme') }}</h2>
-      <div class="switch palettes" role="group" [attr.aria-label]="tr('Theme')">
+      <div class="switch" role="group" [attr.aria-label]="tr('Theme')">
         @for (p of palettes; track p.value) {
           <button
             type="button"
@@ -84,7 +84,7 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
       <app-backup-card />
 
       <div class="about">
-        <app-mark />
+        <app-mark round [size]="120" />
         <b>Smeerbeer</b>
         <span class="soft version"
           >{{ tr('Version {0}', update.version) }} ({{ update.build }})</span
@@ -96,10 +96,6 @@ import { LANGUAGES, Text, lang, setLang, tr } from '../../core/i18n';
     .switch,
     .card {
       margin-bottom: 28px;
-    }
-    .palettes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
     }
     .palette {
       display: flex;
@@ -153,11 +149,6 @@ export class SettingsPage {
   protected readonly palettes: { value: Palette; label: Text; color: string }[] = [
     { value: 'raspbearry', label: 'Raspbearry', color: '#A8326A' },
     { value: 'bluebearry', label: 'Bluebearry', color: '#2F54C8' },
-    { value: 'sulfur', label: 'Sulfur', color: '#F2CF1D' },
-    { value: 'pawple', label: 'Pawple', color: '#6B3FA0' },
-    { value: 'ambear', label: 'Ambear', color: '#F08A1D' },
-    { value: 'umbear', label: 'Umbear', color: '#7A4E36' },
-    { value: 'forest', label: 'Furest', color: '#2F8F4A' },
   ];
 
   protected readonly status = computed(() => {

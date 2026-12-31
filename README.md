@@ -54,7 +54,7 @@ as `smeerbeer-language`.
 
 ## Themes
 
-The colors are CSS variables in `src/styles.css`. Raspbearry is the default and the others override
+The colors are CSS variables in `src/styles.css`. Raspbearry is the default and Bluebearry overrides
 it, each in light and dark. The choice is kept as `smeerbeer-palette`. The names are puns,
 with their own Dutch versions in `core/nl.ts`. The logo in the app follows the theme (`--logo`, drawn
 from `shared/bear-shape.ts`). The installed icon and the favicon stay berry red: Chrome wants one

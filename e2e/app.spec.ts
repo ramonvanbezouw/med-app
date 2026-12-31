@@ -1327,6 +1327,17 @@ test('changes the theme, and keeps it', async ({ page }) => {
     'aria-pressed',
     'true',
   );
+  await expect(page.getByRole('button', { name: 'Bosbeer' })).toBeVisible();
+});
+
+test('goes back to Raspbearry when the chosen theme no longer exists', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('smeerbeer-palette', 'sulfur'));
+  await page.goto('/#/settings');
+  await expect(page.getByRole('button', { name: 'Raspbearry' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'raspbearry');
 });
 
 for (const [palette, colorScheme] of [
@@ -1334,16 +1345,6 @@ for (const [palette, colorScheme] of [
   ['raspbearry', 'dark'],
   ['bluebearry', 'light'],
   ['bluebearry', 'dark'],
-  ['sulfur', 'light'],
-  ['sulfur', 'dark'],
-  ['pawple', 'light'],
-  ['pawple', 'dark'],
-  ['ambear', 'light'],
-  ['ambear', 'dark'],
-  ['umbear', 'light'],
-  ['umbear', 'dark'],
-  ['forest', 'light'],
-  ['forest', 'dark'],
 ] as const) {
   test(`has no accessibility problems, ${palette} ${colorScheme}`, async ({ page }) => {
     test.slow();
