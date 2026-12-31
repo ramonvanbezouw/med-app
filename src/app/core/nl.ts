@@ -201,12 +201,7 @@ export const NL = {
   Theme: 'Thema',
   // Puns on berries and pigments. The Dutch ones are puns of their own, not translations.
   Raspbearry: 'Frambeer',
-  Bluebearry: 'Blauwbeer',
-  Sulfur: 'Goudbeer',
-  Pawple: 'Moerbeer',
-  Ambear: 'Beernsteen',
-  Umbear: 'Ombeer',
-  Furest: 'Kruisbeer',
+  Bluebearry: 'Bosbeer',
   Light: 'Licht',
   Dark: 'Donker',
   Auto: 'Auto',

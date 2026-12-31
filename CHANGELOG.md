@@ -9,11 +9,16 @@ Every pull request that changes the app raises the version in `package.json` and
 section here; CI checks both. After a merge to `main` deploys, CI tags the commit `vX.Y.Z`
 and publishes a GitHub release with these notes.
 
-## [0.32.2] - 2026-12-31
+## [0.33.0] - 2026-12-31
 
 ### Changed
 
 - The logo at the bottom of Settings is round, like the icon on the home screen.
+- In Dutch the theme Bluebearry is called Bosbeer instead of Blauwbeer.
+
+### Removed
+
+- The themes Sulfur, Pawple, Ambear, Umbear and Furest. Raspbearry and Bluebearry stay, each in light and dark. If you used one of the others, the app goes back to Raspbearry.
 
 ## [0.32.1] - 2026-12-30
 
